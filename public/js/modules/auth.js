@@ -177,10 +177,6 @@ function updateAuthUI() {
         </button>
       `;
     }
-          <i class="fa-solid fa-arrow-right-to-bracket"></i> เข้าสู่ระบบนักเรียน (เลข 5 หลัก)
-        </button>
-      `;
-    }
     if (mNavProfileText) {
       mNavProfileText.innerText = 'เข้าสู่ระบบ';
     }
