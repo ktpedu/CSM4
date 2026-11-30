@@ -1,7 +1,27 @@
 // --- 10. TEACHER DASHBOARD DATA ---
 let currentTeacherSubmissionsFilter = 'all';
-let currentTeacherSubmissionsStatus = 'submitted'; // 'submitted' (รอตรวจ) | 'graded' (ตรวจแล้ว)
-let currentTeacherSubmissionsCategory = 'all';
+let currentTeacherSubmissionsStatus = 'submitted'; // 'submitted' (รอตรวจ) | 'returned' (ส่งกลับแก้ไข) | 'graded' (ตรวจแล้ว)
+let currentTeacherSubmissionsCategory = 'theory'; // 'theory' (ทฤษฎี & โครงงาน) | 'practical' (ผังงาน Lab) | 'all' (ทั้งหมด)
+let currentTeacherAssignmentFilter = 'all'; // filter by specific assignment ID / Title
+
+function isPracticalSubmission(s) {
+  if (!s) return false;
+  const aid = String(s.assignment_id || '').toLowerCase().trim();
+  const title = String(s.assignment_title || '').toLowerCase();
+  const file = String(s.file_url || '').toLowerCase();
+  const content = String(s.content || '').toLowerCase();
+
+  if (aid.startsWith('asg-flow-') || aid.startsWith('ws-flow-') || aid.includes('flowchart') || aid.includes('flow-')) {
+    return true;
+  }
+  if (title.includes('ปฏิบัติ') || title.includes('flowchart') || title.includes('ผังงาน') || title.includes('flowgorithm') || title.includes('lab')) {
+    return true;
+  }
+  if (file.includes('.fprg') || content.includes('.fprg')) {
+    return true;
+  }
+  return false;
+}
 
 function filterTeacherSubmissions(room) {
   currentTeacherSubmissionsFilter = room;
@@ -11,140 +31,282 @@ function filterTeacherSubmissions(room) {
 function setTeacherSubmissionsStatus(status) {
   currentTeacherSubmissionsStatus = status;
   currentTeacherSubmissionsFilter = 'all';
+  currentTeacherAssignmentFilter = 'all';
+  renderTeacherPendingSubmissions();
+}
+
+function filterTeacherByAssignment(asgVal) {
+  currentTeacherAssignmentFilter = asgVal || 'all';
+  currentTeacherSubmissionsFilter = 'all';
   renderTeacherPendingSubmissions();
 }
 
 function filterTeacherSubmissionsCategory(category) {
   currentTeacherSubmissionsCategory = category || 'all';
+  currentTeacherSubmissionsFilter = 'all';
+  currentTeacherAssignmentFilter = 'all';
   if (typeof window !== 'undefined') {
     window.currentTeacherSubmissionsCategory = currentTeacherSubmissionsCategory;
   }
-  ['all', 'theory', 'practical'].forEach(cat => {
-    const btn = document.getElementById(`btn-t-subs-cat-${cat}`);
-    if (btn) {
-      if (cat === currentTeacherSubmissionsCategory) {
-        btn.style.background = 'var(--thairath-green)';
-        btn.style.color = '#fff';
-      } else {
-        btn.style.background = 'transparent';
-        btn.style.color = 'var(--text-muted)';
-      }
-    }
-  });
+  updateTeacherCategoryTabsUI();
   renderTeacherPendingSubmissions();
+}
+
+function updateTeacherCategoryTabsUI() {
+  const btnTheory = document.getElementById('btn-t-subs-cat-theory');
+  const btnPractical = document.getElementById('btn-t-subs-cat-practical');
+  const btnAll = document.getElementById('btn-t-subs-cat-all');
+
+  if (btnTheory) {
+    if (currentTeacherSubmissionsCategory === 'theory') {
+      btnTheory.className = 'teacher-cat-card active-theory';
+      btnTheory.style.borderColor = '#107548';
+      btnTheory.style.background = '#f0fdf4';
+    } else {
+      btnTheory.className = 'teacher-cat-card';
+      btnTheory.style.borderColor = '#e2e8f0';
+      btnTheory.style.background = '#ffffff';
+    }
+  }
+
+  if (btnPractical) {
+    if (currentTeacherSubmissionsCategory === 'practical') {
+      btnPractical.className = 'teacher-cat-card active-practical';
+      btnPractical.style.borderColor = '#059669';
+      btnPractical.style.background = '#ecfdf5';
+    } else {
+      btnPractical.className = 'teacher-cat-card';
+      btnPractical.style.borderColor = '#e2e8f0';
+      btnPractical.style.background = '#ffffff';
+    }
+  }
+
+  if (btnAll) {
+    if (currentTeacherSubmissionsCategory === 'all') {
+      btnAll.className = 'teacher-cat-card active-all';
+      btnAll.style.borderColor = 'var(--thairath-green)';
+      btnAll.style.background = '#f0fdf4';
+    } else {
+      btnAll.className = 'teacher-cat-card';
+      btnAll.style.borderColor = '#e2e8f0';
+      btnAll.style.background = '#ffffff';
+    }
+  }
+
+  // Update Category Indicator Icon
+  const iconInd = document.getElementById('teacher-category-icon-indicator');
+  if (iconInd) {
+    if (currentTeacherSubmissionsCategory === 'practical') {
+      iconInd.innerHTML = '<i class="fa-solid fa-laptop-code"></i>';
+      iconInd.style.background = '#ecfdf5';
+      iconInd.style.color = '#059669';
+    } else if (currentTeacherSubmissionsCategory === 'theory') {
+      iconInd.innerHTML = '<i class="fa-solid fa-file-lines"></i>';
+      iconInd.style.background = '#f0fdf4';
+      iconInd.style.color = '#107548';
+    } else {
+      iconInd.innerHTML = '<i class="fa-solid fa-layer-group"></i>';
+      iconInd.style.background = '#f8fafc';
+      iconInd.style.color = '#64748b';
+    }
+  }
 }
 
 function renderTeacherPendingSubmissions() {
   const container = document.getElementById('teacher-pending-submissions');
   if (!container) return;
 
-  let allItems = allSubmissionsGlobalCache || [];
-  if (currentTeacherSubmissionsCategory === 'theory') {
-    allItems = allItems.filter(s => !s.assignment_id || (!s.assignment_id.startsWith('asg-flow-') && !s.assignment_id.startsWith('ws-flow-')));
-  } else if (currentTeacherSubmissionsCategory === 'practical') {
-    allItems = allItems.filter(s => s.assignment_id && (s.assignment_id.startsWith('asg-flow-') || s.assignment_id.startsWith('ws-flow-')));
-  }
+  const allItems = Array.isArray(allSubmissionsGlobalCache) ? allSubmissionsGlobalCache : [];
 
-  const submittedItems = allItems.filter(s => s.status === 'submitted');
-  const returnedItems = allItems.filter(s => s.status === 'returned' || s.status === 'revision_requested');
-  const gradedItems = allItems.filter(s => s.status === 'graded');
+  // 1. Overall counts by status
+  const totalSubmitted = allItems.filter(s => s.status === 'submitted' || (!s.status && (s.score === null || s.score === undefined))).length;
+  const totalReturned = allItems.filter(s => s.status === 'returned' || s.status === 'revision_requested').length;
+  const totalGraded = allItems.filter(s => s.status === 'graded').length;
 
-  const pendingCount = submittedItems.length;
-  const returnedCount = returnedItems.length;
-  const gradedCount = gradedItems.length;
-
-  const targetList = currentTeacherSubmissionsStatus === 'graded' 
-    ? gradedItems 
-    : currentTeacherSubmissionsStatus === 'returned'
-      ? returnedItems
-      : submittedItems;
-
-  // Update Badge & Title
-  const badge = document.getElementById('teacher-pending-badge');
-  if (badge) {
-    if (currentTeacherSubmissionsStatus === 'graded') {
-      badge.innerText = `${gradedCount} รายการ (ตรวจแล้ว)`;
-      badge.style.background = 'rgba(16, 185, 129, 0.15)';
-      badge.style.color = '#059669';
-    } else if (currentTeacherSubmissionsStatus === 'returned') {
-      badge.innerText = `${returnedCount} รายการ (ส่งกลับแก้ไข)`;
-      badge.style.background = 'rgba(249, 115, 22, 0.15)';
-      badge.style.color = '#ea580c';
-    } else {
-      badge.innerText = `${pendingCount} รายการ (รอตรวจ)`;
-      badge.style.background = 'rgba(245, 158, 11, 0.15)';
-      badge.style.color = '#d97706';
-    }
-  }
-
-  const titleEl = document.getElementById('teacher-submissions-title');
-  if (titleEl) {
-    titleEl.innerText = currentTeacherSubmissionsStatus === 'graded' 
-      ? 'รายการส่งงานที่ตรวจแล้ว' 
-      : currentTeacherSubmissionsStatus === 'returned'
-        ? 'รายการส่งงานที่ส่งกลับให้นักเรียนแก้ไข'
-        : 'รายการส่งงานที่รอครูตรวจ';
-  }
-
-  // Update Toggle Button styles
+  // 2. Update status toggle buttons
   const btnSubmitted = document.getElementById('btn-subs-status-submitted');
   const btnReturned = document.getElementById('btn-subs-status-returned');
   const btnGraded = document.getElementById('btn-subs-status-graded');
-  
+
   if (btnSubmitted) {
     btnSubmitted.className = currentTeacherSubmissionsStatus === 'submitted' ? 'btn-status-toggle active-submitted' : 'btn-status-toggle';
-    btnSubmitted.innerHTML = `<i class="fa-solid fa-clock-rotate-left mr-1"></i> รอตรวจ (${pendingCount})`;
+    btnSubmitted.innerHTML = `<i class="fa-solid fa-clock-rotate-left mr-1"></i> รอตรวจ (${totalSubmitted})`;
   }
   if (btnReturned) {
     btnReturned.className = currentTeacherSubmissionsStatus === 'returned' ? 'btn-status-toggle active-returned' : 'btn-status-toggle';
-    btnReturned.innerHTML = `<i class="fa-solid fa-rotate-left mr-1"></i> ส่งกลับแก้ไข (${returnedCount})`;
+    btnReturned.innerHTML = `<i class="fa-solid fa-rotate-left mr-1"></i> ส่งกลับแก้ไข (${totalReturned})`;
   }
   if (btnGraded) {
     btnGraded.className = currentTeacherSubmissionsStatus === 'graded' ? 'btn-status-toggle active-graded' : 'btn-status-toggle';
-    btnGraded.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ตรวจแล้ว (${gradedCount})`;
+    btnGraded.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ตรวจแล้ว (${totalGraded})`;
   }
 
-  // Render classroom filter buttons based on active status tab
+  // 3. Filter items by active status first
+  const statusItems = allItems.filter(s => {
+    if (currentTeacherSubmissionsStatus === 'graded') return s.status === 'graded';
+    if (currentTeacherSubmissionsStatus === 'returned') return s.status === 'returned' || s.status === 'revision_requested';
+    return s.status === 'submitted' || (!s.status && (s.score === null || s.score === undefined));
+  });
+
+  // 4. Calculate Category Counts for current status
+  const theoryItems = statusItems.filter(s => !isPracticalSubmission(s));
+  const practicalItems = statusItems.filter(s => isPracticalSubmission(s));
+
+  const badgeTheory = document.getElementById('badge-cat-theory-count');
+  const badgePractical = document.getElementById('badge-cat-practical-count');
+  const badgeAll = document.getElementById('badge-cat-all-count');
+
+  if (badgeTheory) {
+    badgeTheory.innerText = `${theoryItems.length} รายการ`;
+    if (currentTeacherSubmissionsCategory === 'theory') {
+      badgeTheory.style.background = '#dcfce7';
+      badgeTheory.style.color = '#107548';
+      badgeTheory.style.border = '1px solid #bbf7d0';
+    } else {
+      badgeTheory.style.background = '#f1f5f9';
+      badgeTheory.style.color = '#64748b';
+      badgeTheory.style.border = 'none';
+    }
+  }
+  if (badgePractical) {
+    badgePractical.innerText = `${practicalItems.length} รายการ`;
+    if (currentTeacherSubmissionsCategory === 'practical') {
+      badgePractical.style.background = '#ccfbf1';
+      badgePractical.style.color = '#047857';
+      badgePractical.style.border = '1px solid #99f6e4';
+    } else {
+      badgePractical.style.background = '#f1f5f9';
+      badgePractical.style.color = '#64748b';
+      badgePractical.style.border = 'none';
+    }
+  }
+  if (badgeAll) {
+    badgeAll.innerText = `${statusItems.length} รายการ`;
+  }
+
+  updateTeacherCategoryTabsUI();
+
+  // 5. Filter items by category
+  let catItems = statusItems;
+  if (currentTeacherSubmissionsCategory === 'theory') {
+    catItems = theoryItems;
+  } else if (currentTeacherSubmissionsCategory === 'practical') {
+    catItems = practicalItems;
+  }
+
+  // 6. Update Assignment Dropdown Options
+  const asgSelect = document.getElementById('teacher-asg-filter');
+  if (asgSelect) {
+    const asgMap = new Map();
+    catItems.forEach(s => {
+      const key = s.assignment_id || s.assignment_title || 'other';
+      const title = s.assignment_title || s.assignment_id || 'ใบงาน';
+      if (!asgMap.has(key)) {
+        asgMap.set(key, { key, title, count: 0 });
+      }
+      asgMap.get(key).count++;
+    });
+
+    const currentVal = currentTeacherAssignmentFilter;
+    let optionsHtml = `<option value="all">ทุกใบงานในหมวดนี้ (${catItems.length} รายการ)</option>`;
+    asgMap.forEach(asg => {
+      const isSelected = currentVal === asg.key ? 'selected' : '';
+      optionsHtml += `<option value="${escapeHtml(asg.key)}" ${isSelected}>${escapeHtml(asg.title)} (${asg.count} รายการ)</option>`;
+    });
+    asgSelect.innerHTML = optionsHtml;
+  }
+
+  // 7. Filter items by specific assignment
+  let asgItems = catItems;
+  if (currentTeacherAssignmentFilter && currentTeacherAssignmentFilter !== 'all') {
+    asgItems = catItems.filter(s => (s.assignment_id === currentTeacherAssignmentFilter || s.assignment_title === currentTeacherAssignmentFilter));
+  }
+
+  // 8. Render classroom filter pills
   const filterContainer = document.getElementById('teacher-submissions-filter-container');
   if (filterContainer) {
     const roomCounts = {};
-    targetList.forEach(s => {
+    asgItems.forEach(s => {
       const r = s.class_room || 'อื่นๆ';
       roomCounts[r] = (roomCounts[r] || 0) + 1;
     });
 
     const rooms = Object.keys(roomCounts).sort();
     filterContainer.innerHTML = `
-      <button type="button" onclick="filterTeacherSubmissions('all')" style="padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid var(--border-color); cursor: pointer; background: ${currentTeacherSubmissionsFilter === 'all' ? 'var(--thairath-green)' : 'var(--surface-secondary)'}; color: ${currentTeacherSubmissionsFilter === 'all' ? '#fff' : 'var(--text-main)'};">
-        ทั้งหมด (${targetList.length})
+      <button type="button" onclick="filterTeacherSubmissions('all')" class="teacher-room-pill ${currentTeacherSubmissionsFilter === 'all' ? 'active' : ''}">
+        ทั้งหมด (${asgItems.length})
       </button>
       ${rooms.map(r => `
-        <button type="button" onclick="filterTeacherSubmissions('${r}')" style="padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid var(--border-color); cursor: pointer; background: ${currentTeacherSubmissionsFilter === r ? 'var(--thairath-green)' : 'var(--surface-secondary)'}; color: ${currentTeacherSubmissionsFilter === r ? '#fff' : 'var(--text-main)'};">
+        <button type="button" onclick="filterTeacherSubmissions('${r}')" class="teacher-room-pill ${currentTeacherSubmissionsFilter === r ? 'active' : ''}">
           ${r} (${roomCounts[r]})
         </button>
       `).join('')}
     `;
   }
 
-  // Filter items by classroom
-  const filtered = currentTeacherSubmissionsFilter === 'all' 
-    ? targetList 
-    : targetList.filter(s => (s.class_room || 'อื่นๆ') === currentTeacherSubmissionsFilter);
+  // 9. Filter items by classroom
+  const filtered = currentTeacherSubmissionsFilter === 'all'
+    ? asgItems
+    : asgItems.filter(s => (s.class_room || 'อื่นๆ') === currentTeacherSubmissionsFilter);
 
-  // Cache currently viewed teacher list for seamless next/prev navigation in viewer modal
+  // Update modal navigation cache
   window.__teacherCurrentFilteredSubmissions = filtered;
 
-  if (filtered.length === 0) {
+  // 10. Update Title & Status Badge
+  const badge = document.getElementById('teacher-pending-badge');
+  const titleEl = document.getElementById('teacher-submissions-title');
+  const catLabel = currentTeacherSubmissionsCategory === 'theory' 
+    ? 'งานทฤษฎี & โครงงาน' 
+    : currentTeacherSubmissionsCategory === 'practical' 
+      ? 'งานปฏิบัติการ Flowchart Lab' 
+      : 'งานทั้งหมด';
+
+  const statusLabel = currentTeacherSubmissionsStatus === 'graded' 
+    ? 'ที่ตรวจแล้ว' 
+    : currentTeacherSubmissionsStatus === 'returned' 
+      ? 'ที่ส่งกลับให้นักเรียนแก้ไข' 
+      : 'ที่รอครูตรวจ';
+
+  if (titleEl) {
+    titleEl.innerText = `${catLabel} (${statusLabel})`;
+  }
+
+  if (badge) {
+    badge.innerText = `${filtered.length} รายการ`;
     if (currentTeacherSubmissionsStatus === 'graded') {
-      container.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center"><i class="fa-solid fa-clipboard-check text-slate-400 text-lg block mb-1"></i>ยังไม่มีรายการที่ตรวจแล้วในตัวกรองนี้</p>`;
+      badge.style.background = 'rgba(16, 185, 129, 0.15)';
+      badge.style.color = '#059669';
     } else if (currentTeacherSubmissionsStatus === 'returned') {
-      container.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center"><i class="fa-solid fa-rotate-left text-slate-400 text-lg block mb-1"></i>ไม่มีรายการที่ส่งกลับให้แก้ไขในตัวกรองนี้</p>`;
+      badge.style.background = 'rgba(249, 115, 22, 0.15)';
+      badge.style.color = '#ea580c';
     } else {
-      container.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center"><i class="fa-solid fa-circle-check text-emerald-500 text-lg block mb-1"></i>ไม่มีงานค้างตรวจในขณะนี้</p>`;
+      badge.style.background = 'rgba(245, 158, 11, 0.15)';
+      badge.style.color = '#d97706';
     }
+  }
+
+  // 11. Empty state
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; padding: 48px 20px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 16px;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; color: #64748b; margin-bottom: 12px;">
+          <i class="fa-solid ${currentTeacherSubmissionsStatus === 'graded' ? 'fa-clipboard-check' : currentTeacherSubmissionsStatus === 'returned' ? 'fa-rotate-left' : 'fa-circle-check'}"></i>
+        </div>
+        <h4 style="font-family: 'Kanit', sans-serif; font-size: 1rem; font-weight: 700; color: #334155; margin-bottom: 6px;">
+          ${currentTeacherSubmissionsStatus === 'graded' ? 'ยังไม่มีรายการที่ตรวจแล้วในตัวกรองนี้' : currentTeacherSubmissionsStatus === 'returned' ? 'ไม่มีงานที่ส่งกลับให้แก้ไขในตัวกรองนี้' : 'ไม่มีงานค้างตรวจในหมวดหมู่นี้'}
+        </h4>
+        <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 16px;">
+          หมวด: <strong>${catLabel}</strong> • สถานะ: <strong>${statusLabel.replace('ที่', '')}</strong> • ห้อง: <strong>${currentTeacherSubmissionsFilter === 'all' ? 'ทุกห้อง' : currentTeacherSubmissionsFilter}</strong>
+        </p>
+        <button type="button" onclick="filterTeacherSubmissionsCategory('all'); setTeacherSubmissionsStatus('submitted'); filterTeacherSubmissions('all');" class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 16px; border-radius: 999px;">
+          <i class="fa-solid fa-arrows-rotate mr-1"></i> รีเซ็ตตัวกรองเป็นงานรอตรวจทั้งหมด
+        </button>
+      </div>
+    `;
     return;
   }
 
+  // 12. Render Cards
   container.innerHTML = filtered.map(sub => {
     const formattedDate = sub.submitted_at 
       ? new Date(sub.submitted_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })
@@ -154,22 +316,25 @@ function renderTeacherPendingSubmissions() {
     const isReturned = sub.status === 'returned' || sub.status === 'revision_requested';
     const scoreVal = (sub.score !== undefined && sub.score !== null) ? sub.score : 10;
     const fileInfo = analyzeSubmissionFile(sub.file_url, sub.content);
+    const isPractical = isPracticalSubmission(sub);
 
     let fileBtnHtml = '';
     if (sub.file_url && sub.file_url.startsWith('http')) {
       fileBtnHtml = `
-        <a href="${escapeHtml(sub.file_url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg border border-blue-200">
+        <a href="${escapeHtml(sub.file_url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.78rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: #1d4ed8; padding: 6px 12px; border-radius: 8px; border: 1px solid #bfdbfe; transition: all 0.2s;">
           <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดลิงก์ ${fileInfo.label} ↗
         </a>
       `;
     } else {
       fileBtnHtml = `
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button type="button" onclick="previewSubmissionWork('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.assignment_id)}')" class="text-xs text-emerald-700 font-bold hover:bg-emerald-100 inline-flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300 cursor-pointer shadow-sm">
-            <i class="fa-solid fa-eye text-emerald-600"></i> ${fileInfo.isMultiple ? `เปิดดูผลงาน (${fileInfo.filesCount} ไฟล์)` : `เปิดดูผลงาน (${fileInfo.ext.toUpperCase()})`}
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <button type="button" onclick="previewSubmissionWork('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.assignment_id)}')" style="font-size: 0.78rem; font-weight: 700; background: #ecfdf5; color: #047857; padding: 6px 12px; border-radius: 8px; border: 1px solid #a7f3d0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+            <i class="fa-solid fa-eye" style="color: #059669;"></i>
+            <span>${fileInfo.isMultiple ? `เปิดดูผลงาน (${fileInfo.filesCount} ไฟล์)` : `เปิดดูผลงาน (${fileInfo.ext.toUpperCase()})`}</span>
           </button>
-          <button type="button" onclick="downloadSubmissionFileById('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.class_room)}', '${escapeHtml(sub.assignment_id)}')" class="text-xs text-slate-700 font-semibold hover:bg-slate-100 inline-flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer" title="ดาวน์โหลดเก็บลงเครื่อง">
-            <i class="fa-solid fa-download text-slate-500"></i> ${fileInfo.isMultiple ? 'โหลดทั้งหมด (.zip)' : `โหลด .${fileInfo.ext}`}
+          <button type="button" onclick="downloadSubmissionFileById('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.class_room)}', '${escapeHtml(sub.assignment_id)}')" style="font-size: 0.76rem; font-weight: 600; background: #f8fafc; color: #475569; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;" title="ดาวน์โหลดเก็บลงเครื่อง">
+            <i class="fa-solid fa-download" style="color: #64748b;"></i>
+            <span>${fileInfo.isMultiple ? 'โหลดทั้งหมด (.zip)' : `โหลด .${fileInfo.ext}`}</span>
           </button>
         </div>
       `;
@@ -177,44 +342,97 @@ function renderTeacherPendingSubmissions() {
 
     let statusBadgeHtml = '';
     if (isGraded) {
-      statusBadgeHtml = `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ตรวจแล้ว: ${sub.score}/10 คะแนน</span>`;
+      statusBadgeHtml = `<span style="font-family: 'Kanit', sans-serif; font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-circle-check"></i> ตรวจแล้ว: ${sub.score}/10 คะแนน</span>`;
     } else if (isReturned) {
-      statusBadgeHtml = `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200"><i class="fa-solid fa-rotate-left mr-1"></i>ส่งกลับแก้ไข</span>`;
+      statusBadgeHtml = `<span style="font-family: 'Kanit', sans-serif; font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-rotate-left"></i> ส่งกลับแก้ไข</span>`;
     } else {
-      statusBadgeHtml = `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">รอตรวจ</span>`;
+      statusBadgeHtml = `<span style="font-family: 'Kanit', sans-serif; font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fef3c7; color: #b45309; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-clock-rotate-left"></i> รอตรวจ</span>`;
     }
 
     return `
-      <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2 shadow-sm transition hover:shadow-md">
-        <div class="flex justify-between items-center flex-wrap gap-2">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-sm text-slate-800">${escapeHtml(sub.student_name)}</span>
-            ${sub.class_room ? `<span class="text-[10px] font-extrabold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">${escapeHtml(sub.class_room)}</span>` : ''}
+      <div class="teacher-sub-card ${isPractical ? 'is-practical' : 'is-theory'}" style="
+        padding: 16px 18px; 
+        border-radius: 16px; 
+        border: 1px solid #e2e8f0; 
+        border-left: 6px solid ${isPractical ? '#059669' : '#107548'}; 
+        background: #ffffff; 
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04); 
+        margin-bottom: 4px;
+      ">
+        <!-- Top row: Category tag + Classroom + Student name + Date & Status -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; ${isPractical ? 'background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;' : 'background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;'}">
+              <i class="fa-solid ${isPractical ? 'fa-laptop-code' : 'fa-file-lines'}"></i>
+              ${isPractical ? 'งานปฏิบัติ Flowchart' : 'งานทฤษฎี & โครงงาน'}
+            </span>
+            ${sub.class_room ? `
+              <span style="font-size: 0.74rem; font-weight: 800; background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 6px; border: 1px solid #bfdbfe;">
+                ${escapeHtml(sub.class_room)}
+              </span>
+            ` : ''}
+            <span style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.95rem; color: #0f172a;">
+              ${escapeHtml(sub.student_name)}
+            </span>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${formattedDate}</span>
+
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 0.75rem; color: #64748b; display: inline-flex; align-items: center; gap: 4px;">
+              <i class="fa-regular fa-clock"></i> ${formattedDate}
+            </span>
             ${statusBadgeHtml}
           </div>
         </div>
-        <p class="text-xs font-semibold text-emerald-700"><i class="fa-solid fa-book-open mr-1.5"></i>${escapeHtml(sub.assignment_title || sub.assignment_id)}</p>
-        <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 whitespace-pre-line">${escapeHtml(sub.content || '(ไม่มีรายละเอียดเพิ่มเติม)')}</p>
-        
+
+        <!-- Assignment Title -->
+        <div style="margin-bottom: 8px;">
+          <div style="font-family: 'Kanit', sans-serif; font-size: 0.92rem; font-weight: 700; color: ${isPractical ? '#047857' : '#107548'}; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid ${isPractical ? 'fa-code-branch' : 'fa-book-open'}"></i>
+            <span>${escapeHtml(sub.assignment_title || sub.assignment_id)}</span>
+          </div>
+        </div>
+
+        <!-- Content details if available -->
+        ${sub.content && sub.content !== '(ไม่มีรายละเอียดเพิ่มเติม)' ? `
+          <div style="font-size: 0.78rem; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; line-height: 1.5; white-space: pre-line;">
+            ${escapeHtml(sub.content)}
+          </div>
+        ` : ''}
+
+        <!-- Feedback notes if returned or graded -->
         ${isReturned && sub.feedback ? `
-          <div class="text-xs bg-orange-50 text-orange-950 p-2.5 rounded-xl border border-orange-200">
-            <strong class="text-orange-800"><i class="fa-solid fa-triangle-exclamation mr-1"></i>แจ้งให้นักเรียนแก้ไข:</strong> ${escapeHtml(sub.feedback)}
+          <div style="font-size: 0.8rem; background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px;">
+            <strong><i class="fa-solid fa-triangle-exclamation mr-1 text-orange-600"></i>คำแนะนำให้แก้ไข:</strong> ${escapeHtml(sub.feedback)}
           </div>
         ` : ''}
 
         ${isGraded && sub.feedback ? `
-          <div class="text-xs bg-emerald-50 text-emerald-900 p-2.5 rounded-xl border border-emerald-200">
-            <strong>ข้อเสนอแนะครู:</strong> ${escapeHtml(sub.feedback)}
+          <div style="font-size: 0.8rem; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px;">
+            <strong><i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i>ข้อเสนอแนะครู:</strong> ${escapeHtml(sub.feedback)}
           </div>
         ` : ''}
 
-        <div class="flex justify-between items-center pt-2 flex-wrap gap-2">
-          ${fileBtnHtml}
-          <button type="button" onclick="openGradeModal('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', ${isGraded ? scoreVal : 'null'})" class="${isGraded ? 'bg-slate-700 hover:bg-slate-800' : isReturned ? 'bg-orange-600 hover:bg-orange-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs px-4 py-2 rounded-xl transition shadow-md inline-flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-solid ${isGraded ? 'fa-pen-to-square' : isReturned ? 'fa-pen' : 'fa-check-double'}"></i> ${isGraded ? 'แก้ไขคะแนน' : isReturned ? 'จัดการผล/ส่งใหม่' : 'ตรวจและให้คะแนน'}
+        <!-- Bottom row: File previews & Grade button -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px dashed #e2e8f0;">
+          <div>${fileBtnHtml}</div>
+          <button type="button" onclick="openGradeModal('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', ${isGraded ? scoreVal : 'null'})" style="
+            background: ${isGraded ? '#334155' : isReturned ? '#ea580c' : '#107548'};
+            color: #ffffff;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 7px 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+          ">
+            <i class="fa-solid ${isGraded ? 'fa-pen-to-square' : isReturned ? 'fa-pen' : 'fa-check-double'}"></i>
+            <span>${isGraded ? 'แก้ไขคะแนน' : isReturned ? 'จัดการผล/ส่งใหม่' : 'ตรวจและให้คะแนน'}</span>
           </button>
         </div>
       </div>
@@ -936,5 +1154,8 @@ if (typeof window !== 'undefined') {
   window.filterTeacherSubmissions = filterTeacherSubmissions;
   window.setTeacherSubmissionsStatus = setTeacherSubmissionsStatus;
   window.filterTeacherSubmissionsCategory = filterTeacherSubmissionsCategory;
+  window.filterTeacherByAssignment = filterTeacherByAssignment;
+  window.isPracticalSubmission = isPracticalSubmission;
+  window.updateTeacherCategoryTabsUI = updateTeacherCategoryTabsUI;
   window.renderTeacherPendingSubmissions = renderTeacherPendingSubmissions;
 }

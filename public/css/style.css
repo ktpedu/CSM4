@@ -7662,3 +7662,93 @@ textarea::placeholder {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ==========================================================================
+   TEACHER CONSOLE: GRADING DASHBOARD (THEORY & PRACTICAL SEPARATION)
+   ========================================================================== */
+.teacher-grading-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(320px, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .teacher-grading-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.teacher-cat-switcher-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .teacher-cat-switcher-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.teacher-cat-card {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.teacher-cat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.teacher-cat-card.active-theory {
+  border-color: #107548 !important;
+  background: #f0fdf4 !important;
+  box-shadow: 0 0 0 1px #107548, 0 4px 12px rgba(16, 117, 72, 0.12) !important;
+}
+
+.teacher-cat-card.active-practical {
+  border-color: #059669 !important;
+  background: #ecfdf5 !important;
+  box-shadow: 0 0 0 1px #059669, 0 4px 12px rgba(5, 150, 105, 0.12) !important;
+}
+
+.teacher-cat-card.active-all {
+  border-color: var(--thairath-green) !important;
+  background: #f0fdf4 !important;
+  box-shadow: 0 0 0 1px var(--thairath-green), 0 4px 12px rgba(16, 117, 72, 0.12) !important;
+}
+
+.teacher-room-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+  background: #ffffff;
+  color: #334155;
+  transition: all 0.15s ease;
+}
+
+.teacher-room-pill:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.teacher-room-pill.active {
+  background: var(--thairath-green) !important;
+  color: #ffffff !important;
+  border-color: var(--thairath-green) !important;
+  box-shadow: 0 2px 6px rgba(16, 117, 72, 0.3) !important;
+}
+
+.teacher-sub-card {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.teacher-sub-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
+}
+

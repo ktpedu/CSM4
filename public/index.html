@@ -50,7 +50,7 @@
     </script>
     
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css?v=7.4" />
+    <link rel="stylesheet" href="css/style.css?v=7.5" />
       <style>
       /* Ensure Font Awesome icons ALWAYS render correctly and never get overridden */
       .fa-solid, .fas, i.fa-solid, i.fas {
@@ -1150,47 +1150,112 @@
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px;">
-            <div class="card">
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
-                <h3 style="font-size: 1.15rem; margin: 0; display: flex; align-items: center; gap: 10px; font-weight: 700;">
-                  <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-amber);"></i>
-                  <span id="teacher-submissions-title">รายการส่งงานที่รอครูตรวจ</span>
-                  <span id="teacher-pending-badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-size: 0.78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px;">0 รายการ</span>
-                  <button type="button" onclick="loadTeacherData(true)" class="btn btn-outline" style="padding: 2px 10px; font-size: 0.72rem; border-radius: 999px; margin-left: 6px; cursor: pointer;" title="ดึงข้อมูลล่าสุดจาก Supabase Cloud">
-                    <i class="fa-solid fa-arrows-rotate mr-1"></i> รีเฟรช
-                  </button>
-                </h3>
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                  <!-- Submissions Status Toggle: รอตรวจ vs ตรวจแล้ว -->
-                  <div style="display: inline-flex; background: var(--surface-secondary); padding: 3px; border-radius: 999px; border: 1px solid var(--border-color);">
-                    <button type="button" id="btn-subs-status-submitted" onclick="setTeacherSubmissionsStatus('submitted')" class="btn-status-toggle active-submitted" style="padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s;">
+          <div class="teacher-grading-grid">
+            <div class="card" style="padding: 20px;">
+              
+              <!-- 1. CATEGORY SELECTION TABS (ทฤษฎี & โครงงาน VS ปฏิบัติการ Flowchart Lab VS รวมทุกงาน) -->
+              <div class="teacher-cat-switcher-grid" style="margin-bottom: 16px;">
+                <!-- Tab 1: Theory -->
+                <button type="button" id="btn-t-subs-cat-theory" onclick="filterTeacherSubmissionsCategory('theory')" class="teacher-cat-card active-theory" style="padding: 12px 14px; border-radius: 14px; border: 2px solid #107548; background: #f0fdf4; cursor: pointer; text-align: left; transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #107548; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                      <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div>
+                      <div style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.95rem; color: #0f172a;">1. งานทฤษฎี & โครงงาน</div>
+                      <div style="font-size: 0.74rem; color: #64748b;">ใบงาน 1.1-2.3 (6 ฉบับ) • โครงงาน 5 บท</div>
+                    </div>
+                  </div>
+                  <span id="badge-cat-theory-count" style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.8rem; padding: 3px 9px; border-radius: 999px; background: #dcfce7; color: #107548; border: 1px solid #bbf7d0; white-space: nowrap;">
+                    0 รายการ
+                  </span>
+                </button>
+
+                <!-- Tab 2: Practical (Flowchart Lab) -->
+                <button type="button" id="btn-t-subs-cat-practical" onclick="filterTeacherSubmissionsCategory('practical')" class="teacher-cat-card" style="padding: 12px 14px; border-radius: 14px; border: 2px solid #e2e8f0; background: #ffffff; cursor: pointer; text-align: left; transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #059669; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                      <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <div>
+                      <div style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.95rem; color: #0f172a;">2. งานปฏิบัติการ Flowchart Lab</div>
+                      <div style="font-size: 0.74rem; color: #64748b;">ใบงานปฏิบัติ 3 ชุด (30 ข้อ) • ไฟล์ .fprg</div>
+                    </div>
+                  </div>
+                  <span id="badge-cat-practical-count" style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.8rem; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #64748b; white-space: nowrap;">
+                    0 รายการ
+                  </span>
+                </button>
+
+                <!-- Tab 3: All -->
+                <button type="button" id="btn-t-subs-cat-all" onclick="filterTeacherSubmissionsCategory('all')" class="teacher-cat-card" style="padding: 12px 16px; border-radius: 14px; border: 2px solid #e2e8f0; background: #ffffff; cursor: pointer; text-align: center; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 95px;">
+                  <div style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.88rem; color: #334155; display: flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-layer-group" style="color: #64748b;"></i> รวมทุกงาน
+                  </div>
+                  <span id="badge-cat-all-count" style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.76rem; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #64748b; margin-top: 3px;">
+                    0 รายการ
+                  </span>
+                </button>
+              </div>
+
+              <!-- 2. CONTROLS TOOLBAR (Status Toggles + Assignment Dropdown + Classroom Filter) -->
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                  <!-- Status Toggle: รอตรวจ vs ส่งกลับแก้ไข vs ตรวจแล้ว -->
+                  <div style="display: inline-flex; background: #ffffff; padding: 3px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
+                    <button type="button" id="btn-subs-status-submitted" onclick="setTeacherSubmissionsStatus('submitted')" class="btn-status-toggle active-submitted" style="padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s;">
                       <i class="fa-solid fa-clock-rotate-left mr-1"></i> รอตรวจ
                     </button>
-                    <button type="button" id="btn-subs-status-returned" onclick="setTeacherSubmissionsStatus('returned')" class="btn-status-toggle" style="padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s;">
+                    <button type="button" id="btn-subs-status-returned" onclick="setTeacherSubmissionsStatus('returned')" class="btn-status-toggle" style="padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s;">
                       <i class="fa-solid fa-rotate-left mr-1"></i> ส่งกลับแก้ไข
                     </button>
-                    <button type="button" id="btn-subs-status-graded" onclick="setTeacherSubmissionsStatus('graded')" class="btn-status-toggle" style="padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s;">
+                    <button type="button" id="btn-subs-status-graded" onclick="setTeacherSubmissionsStatus('graded')" class="btn-status-toggle" style="padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s;">
                       <i class="fa-solid fa-circle-check mr-1"></i> ตรวจแล้ว
                     </button>
                   </div>
-                  <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
-                    <div id="teacher-submissions-cat-filter" style="display: inline-flex; background: var(--surface-secondary); padding: 3px; border-radius: 999px; border: 1px solid var(--border-color); margin-right: 4px;">
-                      <button type="button" id="btn-t-subs-cat-all" onclick="filterTeacherSubmissionsCategory('all')" style="padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; border: none; cursor: pointer; background: var(--thairath-green); color: #fff;">
-                        ทั้งหมด
-                      </button>
-                      <button type="button" id="btn-t-subs-cat-theory" onclick="filterTeacherSubmissionsCategory('theory')" style="padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; border: none; cursor: pointer; background: transparent; color: var(--text-muted);">
-                        📄 ทฤษฎี (6)
-                      </button>
-                      <button type="button" id="btn-t-subs-cat-practical" onclick="filterTeacherSubmissionsCategory('practical')" style="padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; border: none; cursor: pointer; background: transparent; color: var(--text-muted);">
-                        💻 ผังงาน (3)
-                      </button>
+
+                  <!-- Assignment Selector & Refresh Button -->
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                      <label for="teacher-asg-filter" style="font-size: 0.78rem; font-weight: 700; color: #475569; white-space: nowrap;">
+                        <i class="fa-solid fa-filter"></i> ใบงาน:
+                      </label>
+                      <select id="teacher-asg-filter" onchange="filterTeacherByAssignment(this.value)" style="padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; font-size: 0.78rem; color: #0f172a; max-width: 260px; font-family: 'Sarabun', sans-serif;">
+                        <option value="all">ทุกใบงาน</option>
+                      </select>
                     </div>
-                    <div id="teacher-submissions-filter-container" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+                    <button type="button" onclick="loadTeacherData(true)" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.74rem; border-radius: 8px; cursor: pointer; background: #ffffff;" title="ดึงข้อมูลล่าสุดจาก Supabase Cloud">
+                      <i class="fa-solid fa-arrows-rotate mr-1"></i> รีเฟรช
+                    </button>
                   </div>
                 </div>
+
+                <!-- Classroom Filter Pills -->
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed #e2e8f0;">
+                  <span style="font-size: 0.76rem; font-weight: 700; color: #64748b; margin-right: 2px;">
+                    <i class="fa-solid fa-users"></i> ห้องเรียน:
+                  </span>
+                  <div id="teacher-submissions-filter-container" style="display: flex; gap: 5px; flex-wrap: wrap;"></div>
+                </div>
               </div>
-              <div id="teacher-pending-submissions" style="display: flex; flex-direction: column; gap: 14px; max-height: 600px; overflow-y: auto; padding-right: 4px;">
+
+              <!-- 3. SECTION HEADER -->
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding: 0 2px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="teacher-category-icon-indicator" style="width: 28px; height: 28px; border-radius: 8px; background: #f0fdf4; color: #107548; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
+                    <i class="fa-solid fa-file-lines"></i>
+                  </span>
+                  <h3 style="font-size: 1.05rem; margin: 0; font-family: 'Kanit', sans-serif; font-weight: 700; color: #0f172a;" id="teacher-submissions-title">
+                    งานทฤษฎี & โครงงาน (ที่รอครูตรวจ)
+                  </h3>
+                </div>
+                <span id="teacher-pending-badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-size: 0.78rem; font-weight: 700; padding: 3px 12px; border-radius: 999px;">
+                  0 รายการ
+                </span>
+              </div>
+
+              <!-- 4. SUBMISSIONS LIST -->
+              <div id="teacher-pending-submissions" style="display: flex; flex-direction: column; gap: 12px; max-height: 720px; overflow-y: auto; padding-right: 4px;">
                 <!-- Rendered via JS -->
               </div>
             </div>
@@ -2589,17 +2654,17 @@
       </div>
     </div>
 
-    <!-- App Modular JavaScript Suite (v7.4) -->
+    <!-- App Modular JavaScript Suite (v7.5) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="js/config.js?v=7.4"></script>
-    <script src="js/modules/auth.js?v=7.4"></script>
-    <script src="js/modules/lessons.js?v=7.4"></script>
-    <script src="js/modules/worksheets.js?v=7.4"></script>
-    <script src="js/modules/assignments.js?v=7.4"></script>
-    <script src="js/modules/quizzes.js?v=7.4"></script>
-    <script src="js/modules/teacher.js?v=7.4"></script>
-    <script src="js/modules/pwa.js?v=7.4"></script>
-    <script src="js/app.js?v=7.4"></script>
+    <script src="js/config.js?v=7.5"></script>
+    <script src="js/modules/auth.js?v=7.5"></script>
+    <script src="js/modules/lessons.js?v=7.5"></script>
+    <script src="js/modules/worksheets.js?v=7.5"></script>
+    <script src="js/modules/assignments.js?v=7.5"></script>
+    <script src="js/modules/quizzes.js?v=7.5"></script>
+    <script src="js/modules/teacher.js?v=7.5"></script>
+    <script src="js/modules/pwa.js?v=7.5"></script>
+    <script src="js/app.js?v=7.5"></script>
 
     <!-- MOBILE & TABLET STICKY BOTTOM NAVIGATION BAR -->
     <nav id="mobile-bottom-nav" class="mobile-bottom-nav">
