@@ -50,7 +50,7 @@
     </script>
     
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css?v=7.5" />
+    <link rel="stylesheet" href="css/style.css?v=7.6" />
       <style>
       /* Ensure Font Awesome icons ALWAYS render correctly and never get overridden */
       .fa-solid, .fas, i.fa-solid, i.fas {
@@ -1897,37 +1897,40 @@
 
 
     <!-- View Submission Work Modal (ดูผลงานนักเรียนแบบทันที ไม่ต้องดาวน์โหลด) -->
-    <div id="modal-view-submission-work" style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 2100; display: none; align-items: center; justify-content: center; padding: 20px;">
-      <div class="card" style="max-width: 960px; width: 100%; max-height: 92vh; display: flex; flex-direction: column; padding: 22px; border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.5); background: var(--surface-primary);">
+    <div id="modal-view-submission-work" style="position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 2100; display: none; align-items: center; justify-content: center; padding: 14px;">
+      <div id="modal-view-submission-card" class="card" style="max-width: 1400px; width: 96vw; max-height: 96vh; height: 96vh; display: flex; flex-direction: column; padding: 18px 22px; border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.5); background: #ffffff;">
         
         <!-- Header with Student Info and Next/Prev Navigation -->
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; gap: 10px; flex-wrap: wrap;">
           <div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <h3 id="viewer-student-name" style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0;"></h3>
-              <span id="viewer-student-room" style="background: rgba(2, 132, 199, 0.15); color: #0284c7; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;"></span>
-              <span id="viewer-file-type-badge" style="background: rgba(16, 185, 129, 0.15); color: #059669; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;"></span>
+              <h3 id="viewer-student-name" style="font-size: 1.18rem; font-weight: 800; color: #0f172a; margin: 0; font-family: 'Kanit', sans-serif;"></h3>
+              <span id="viewer-student-room" style="background: rgba(2, 132, 199, 0.15); color: #0284c7; font-size: 0.76rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;"></span>
+              <span id="viewer-file-type-badge" style="background: rgba(16, 185, 129, 0.15); color: #059669; font-size: 0.76rem; font-weight: 700; padding: 2px 8px; border-radius: 6px;"></span>
             </div>
-            <p id="viewer-asg-title" style="font-size: 0.82rem; color: var(--text-muted); margin: 3px 0 0 0;"></p>
+            <p id="viewer-asg-title" style="font-size: 0.84rem; color: #64748b; margin: 3px 0 0 0; font-weight: 600;"></p>
           </div>
 
           <!-- Student Navigation Controls for Teachers -->
           <div id="viewer-nav-container" style="display: flex; align-items: center; gap: 6px;">
-            <button type="button" id="btn-viewer-prev" onclick="navigateViewerSubmission(-1)" class="btn" style="background: var(--surface-secondary); color: var(--text-main); border: 1px solid var(--border-color); font-size: 0.78rem; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;" title="ตรวจคนก่อนหน้า">
+            <button type="button" id="btn-viewer-prev" onclick="navigateViewerSubmission(-1)" class="btn" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; font-size: 0.78rem; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;" title="ตรวจคนก่อนหน้า">
               <i class="fa-solid fa-chevron-left"></i> ก่อนหน้า
             </button>
-            <span id="viewer-nav-counter" style="font-size: 0.78rem; font-weight: 800; color: var(--text-muted); padding: 4px 10px; background: rgba(0,0,0,0.2); border-radius: 6px; border: 1px solid var(--border-color);">1 / 1</span>
-            <button type="button" id="btn-viewer-next" onclick="navigateViewerSubmission(1)" class="btn" style="background: var(--surface-secondary); color: var(--text-main); border: 1px solid var(--border-color); font-size: 0.78rem; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;" title="ตรวจคนถัดไป">
+            <span id="viewer-nav-counter" style="font-size: 0.78rem; font-weight: 800; color: #1e293b; padding: 4px 10px; background: #f1f5f9; border-radius: 6px; border: 1px solid #cbd5e1;">1 / 1</span>
+            <button type="button" id="btn-viewer-next" onclick="navigateViewerSubmission(1)" class="btn" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; font-size: 0.78rem; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;" title="ตรวจคนถัดไป">
               ถัดไป <i class="fa-solid fa-chevron-right"></i>
             </button>
-            <button onclick="closeModal('modal-view-submission-work')" style="background: none; border: none; font-size: 1.4rem; color: var(--text-muted); cursor: pointer; padding: 4px 8px; margin-left: 6px;" title="ปิด">
+            <button type="button" id="btn-viewer-fullscreen" onclick="toggleViewerFullscreen()" class="btn" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.8rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; margin-left: 4px;" title="ขยายเต็มหน้าจอ">
+              <i class="fa-solid fa-expand"></i>
+            </button>
+            <button onclick="closeModal('modal-view-submission-work')" style="background: none; border: none; font-size: 1.4rem; color: #64748b; cursor: pointer; padding: 4px 8px; margin-left: 4px;" title="ปิด">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
         </div>
 
         <!-- Body / Content Area -->
-        <div id="viewer-content-area" style="flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; background: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; min-height: 440px; padding: 12px; text-align: center;">
+        <div id="viewer-content-area" style="flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; background: #ffffff; border: 1px solid var(--border-color); border-radius: 12px; min-height: 480px; padding: 12px; text-align: center;">
           <!-- Dynamically filled with image, PDF object, or link -->
         </div>
 
@@ -2654,17 +2657,17 @@
       </div>
     </div>
 
-    <!-- App Modular JavaScript Suite (v7.5) -->
+    <!-- App Modular JavaScript Suite (v7.6) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="js/config.js?v=7.5"></script>
-    <script src="js/modules/auth.js?v=7.5"></script>
-    <script src="js/modules/lessons.js?v=7.5"></script>
-    <script src="js/modules/worksheets.js?v=7.5"></script>
-    <script src="js/modules/assignments.js?v=7.5"></script>
-    <script src="js/modules/quizzes.js?v=7.5"></script>
-    <script src="js/modules/teacher.js?v=7.5"></script>
-    <script src="js/modules/pwa.js?v=7.5"></script>
-    <script src="js/app.js?v=7.5"></script>
+    <script src="js/config.js?v=7.6"></script>
+    <script src="js/modules/auth.js?v=7.6"></script>
+    <script src="js/modules/lessons.js?v=7.6"></script>
+    <script src="js/modules/worksheets.js?v=7.6"></script>
+    <script src="js/modules/assignments.js?v=7.6"></script>
+    <script src="js/modules/quizzes.js?v=7.6"></script>
+    <script src="js/modules/teacher.js?v=7.6"></script>
+    <script src="js/modules/pwa.js?v=7.6"></script>
+    <script src="js/app.js?v=7.6"></script>
 
     <!-- MOBILE & TABLET STICKY BOTTOM NAVIGATION BAR -->
     <nav id="mobile-bottom-nav" class="mobile-bottom-nav">

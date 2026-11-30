@@ -518,27 +518,96 @@ async function downloadAllSubmissionFiles(files, studentName, classRoom, asgId) 
   }
 }
 
+// --- VIEWER IMAGE ZOOM CONTROLLER ---
+let currentViewerZoom = 100;
+
+function setViewerZoomPercent(pct) {
+  currentViewerZoom = Math.max(40, Math.min(300, pct));
+  const img = document.getElementById('viewer-active-image');
+  const label = document.getElementById('viewer-zoom-label');
+  if (img) {
+    if (currentViewerZoom === 100) {
+      img.style.maxWidth = '100%';
+      img.style.maxHeight = 'calc(85vh - 300px)';
+      img.style.width = 'auto';
+      img.style.height = 'auto';
+    } else {
+      img.style.maxWidth = 'none';
+      img.style.maxHeight = 'none';
+      img.style.width = `${currentViewerZoom}%`;
+      img.style.height = 'auto';
+    }
+  }
+  if (label) {
+    label.innerText = `${currentViewerZoom}%`;
+  }
+}
+
+function adjustViewerZoom(delta) {
+  setViewerZoomPercent(currentViewerZoom + delta);
+}
+
+function resetViewerZoom() {
+  setViewerZoomPercent(100);
+}
+
+function fitViewerImageWidth() {
+  const img = document.getElementById('viewer-active-image');
+  const container = document.getElementById('viewer-image-scroll-wrap');
+  if (img && container) {
+    const containerWidth = container.clientWidth - 40;
+    const naturalWidth = img.naturalWidth || 800;
+    const ratio = Math.round((containerWidth / naturalWidth) * 100);
+    setViewerZoomPercent(Math.max(60, ratio));
+  } else {
+    setViewerZoomPercent(140);
+  }
+}
+
+function toggleViewerImageClickZoom() {
+  if (currentViewerZoom === 100) {
+    setViewerZoomPercent(150);
+  } else {
+    setViewerZoomPercent(100);
+  }
+}
+
+function toggleViewerFullscreen() {
+  const card = document.getElementById('modal-view-submission-card');
+  const btn = document.getElementById('btn-viewer-fullscreen');
+  if (!card) return;
+  const isFull = card.classList.toggle('viewer-card-fullscreen');
+  if (btn) {
+    btn.innerHTML = isFull ? '<i class="fa-solid fa-compress"></i>' : '<i class="fa-solid fa-expand"></i>';
+    btn.title = isFull ? 'ย่อขนาดหน้าต่าง' : 'ขยายเต็มหน้าจอ';
+  }
+}
+
 // Multi-file Viewer renderer
 function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab) {
   let activeIdx = 0;
+  currentViewerZoom = 100;
 
   function updateView(idx) {
     activeIdx = idx;
+    currentViewerZoom = 100;
     const file = files[idx];
     if (!file) return;
 
-    // Update tab styles
+    // Update tab styles - Crystal clear contrast for permanent Light Mode
     const tabs = document.querySelectorAll('.multi-file-tab-btn');
     tabs.forEach((tab, tIdx) => {
       if (tIdx === idx) {
-        tab.style.background = '#059669';
+        tab.className = 'multi-file-tab-btn active';
+        tab.style.background = '#107548';
         tab.style.color = '#ffffff';
-        tab.style.borderColor = '#34d399';
-        tab.style.boxShadow = '0 2px 10px rgba(16, 185, 129, 0.45)';
+        tab.style.borderColor = '#107548';
+        tab.style.boxShadow = '0 2px 8px rgba(16, 117, 72, 0.35)';
       } else {
-        tab.style.background = 'rgba(255, 255, 255, 0.08)';
-        tab.style.color = '#cbd5e1';
-        tab.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+        tab.className = 'multi-file-tab-btn';
+        tab.style.background = '#ffffff';
+        tab.style.color = '#1e293b';
+        tab.style.borderColor = '#cbd5e1';
         tab.style.boxShadow = 'none';
       }
     });
@@ -553,16 +622,51 @@ function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab
 
     if (isImg) {
       fileContentEl.innerHTML = `
-        <div style="max-height: 60vh; overflow: auto; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 4px;">
-          <div style="background: #020617; padding: 10px; border-radius: 12px; border: 1.5px solid #1e293b; max-width: 100%; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.6);">
-            <img src="${file.url}" alt="${escapeHtml(file.name)}" style="max-width: 100%; max-height: 52vh; object-fit: contain; border-radius: 6px; cursor: zoom-in;" onclick="openInNewTab('${file.url}', { mime: '${file.type || 'image/png'}' })" title="คลิกเปิดดูรูปขนาดเต็ม" />
+        <div style="display: flex; flex-direction: column; width: 100%; height: 100%; gap: 10px;">
+          <!-- Interactive Zoom Toolbar -->
+          <div class="viewer-zoom-toolbar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span style="font-size: 0.78rem; font-weight: 700; color: #475569; display: inline-flex; align-items: center; gap: 4px;">
+                <i class="fa-solid fa-magnifying-glass"></i> ขนาดภาพ:
+              </span>
+              <button type="button" onclick="adjustViewerZoom(-20)" class="btn btn-outline" style="padding: 4px 9px; font-size: 0.76rem; border-radius: 6px; background: #ffffff;" title="ซูมออก (-20%)">
+                <i class="fa-solid fa-minus"></i>
+              </button>
+              <button type="button" onclick="resetViewerZoom()" id="viewer-zoom-label" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.76rem; font-weight: 800; border-radius: 6px; min-width: 58px; background: #ffffff; color: #107548;" title="คลิกเพื่อรีเซ็ตเป็น 100%">
+                100%
+              </button>
+              <button type="button" onclick="adjustViewerZoom(20)" class="btn btn-outline" style="padding: 4px 9px; font-size: 0.76rem; border-radius: 6px; background: #ffffff;" title="ซูมเข้า (+20%)">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <button type="button" onclick="setViewerZoomPercent(150)" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; background: #ffffff;" title="ซูม 150% อ่านผังงานชัดเจน">
+                150%
+              </button>
+              <button type="button" onclick="setViewerZoomPercent(200)" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; background: #ffffff;" title="ซูม 200% ชัดพิเศษ">
+                200%
+              </button>
+              <button type="button" onclick="fitViewerImageWidth()" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; background: #ffffff;" title="พอดีความกว้างหน้าจอ">
+                <i class="fa-solid fa-arrows-left-right mr-1"></i> พอดีกว้าง
+              </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 0.72rem; color: #64748b;"><i class="fa-regular fa-hand-pointer mr-1"></i>คลิกที่รูปเพื่อซูมเข้า/ออก</span>
+              <button type="button" onclick="openInNewTab('${file.url}', { mime: '${file.type || 'image/png'}' })" class="btn" style="background: #ffffff; color: #0284c7; border: 1px solid #bfdbfe; font-size: 0.76rem; font-weight: 700; padding: 4px 12px; border-radius: 6px;" title="เปิดดูภาพความละเอียดต้นฉบับในแท็บใหม่">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> ดูภาพต้นฉบับ ↗
+              </button>
+            </div>
           </div>
-          <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
-            <span style="font-size: 0.82rem; color: #38bdf8; font-weight: 700; background: rgba(56, 189, 248, 0.12); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.3);">
+
+          <!-- Image Canvas Container -->
+          <div id="viewer-image-scroll-wrap" style="width: 100%; flex: 1; max-height: calc(88vh - 300px); min-height: 460px; overflow: auto; display: flex; justify-content: center; align-items: flex-start; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; cursor: zoom-in;" onclick="if(event.target.tagName==='IMG')toggleViewerImageClickZoom();">
+            <img id="viewer-active-image" src="${file.url}" alt="${escapeHtml(file.name)}" style="max-width: 100%; max-height: calc(85vh - 320px); object-fit: contain; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); transition: width 0.15s ease, max-width 0.15s ease;" title="คลิกเพื่อซูมขยายขนาดรูป" />
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 0.8rem; color: #0284c7; font-weight: 700; background: #eff6ff; padding: 4px 12px; border-radius: 6px; border: 1px solid #bfdbfe;">
               <i class="fa-solid fa-image mr-1"></i> ${escapeHtml(file.name)} (${(file.size / 1024).toFixed(1)} KB)
             </span>
-            <button type="button" onclick="openInNewTab('${file.url}', { mime: '${file.type || 'image/png'}' })" class="btn" style="background: rgba(255,255,255,0.1); color: #ffffff; font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-magnifying-glass-plus"></i> ดูรูปขนาดเต็ม (แท็บใหม่)
+            <button type="button" onclick="downloadSingleFileRecord(window.__currentMultiFiles[${idx}], '${escapeHtml(sub?.student_name)}', '${escapeHtml(sub?.class_room)}', '${escapeHtml(asgId)}', ${idx})" class="btn btn-outline" style="padding: 4px 12px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; background: #ffffff;">
+              <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลดเฉพาะไฟล์นี้
             </button>
           </div>
         </div>
@@ -571,8 +675,8 @@ function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab
       const pdfBlob = dataUrlToBlob(file.url, 'application/pdf');
       const pdfBlobUrl = URL.createObjectURL(pdfBlob);
       fileContentEl.innerHTML = `
-        <object data="${pdfBlobUrl}" type="application/pdf" style="width: 100%; height: 55vh; border-radius: 8px; border: none;">
-          <div style="color: #cbd5e1; padding: 30px 20px;">
+        <object data="${pdfBlobUrl}" type="application/pdf" style="width: 100%; height: 60vh; border-radius: 8px; border: none;">
+          <div style="color: #334155; padding: 30px 20px;">
             <i class="fa-solid fa-file-pdf text-4xl text-rose-500 mb-2 block"></i>
             <p style="font-weight: 700; margin-bottom: 8px;">${escapeHtml(file.name)}</p>
             <a href="${pdfBlobUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 8px 18px; display: inline-flex; align-items: center; gap: 6px;">
@@ -596,25 +700,25 @@ function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab
       } catch (e) {}
 
       fileContentEl.innerHTML = `
-        <div style="padding: 16px; color: #cbd5e1; max-width: 720px; margin: 0 auto; text-align: center;">
-          <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #107548, #059669); color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 10px; box-shadow: 0 4px 16px rgba(16, 117, 72, 0.4);">
+        <div style="padding: 20px; color: #334155; max-width: 760px; margin: 0 auto; text-align: center;">
+          <div style="width: 60px; height: 60px; border-radius: 16px; background: linear-gradient(135deg, #107548, #059669); color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 12px; box-shadow: 0 4px 16px rgba(16, 117, 72, 0.3);">
             <i class="fa-solid fa-diagram-project"></i>
           </div>
-          <h4 style="font-size: 1.15rem; font-weight: 800; color: #ffffff; margin-bottom: 4px;">${escapeHtml(file.name)}</h4>
-          <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px;">
+          <h4 style="font-size: 1.2rem; font-weight: 800; color: #0f172a; margin-bottom: 4px;">${escapeHtml(file.name)}</h4>
+          <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 14px;">
             ไฟล์ผังงาน Flowgorithm • ${(file.size / 1024).toFixed(1)} KB
           </p>
-          <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
             <button type="button" onclick="downloadSingleFileRecord(window.__currentMultiFiles[${idx}], '${escapeHtml(sub?.student_name)}', '${escapeHtml(sub?.class_room)}', '${escapeHtml(asgId)}', ${idx})" class="btn btn-primary" style="padding: 8px 18px; font-weight: 700; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
               <i class="fa-solid fa-download"></i> ดาวน์โหลด ${escapeHtml(file.name)}
             </button>
-            <a href="flowgorithm-guide.html" target="_blank" class="btn" style="background: rgba(2, 132, 199, 0.15); color: #38bdf8; border: 1.5px solid rgba(16, 117, 72, 0.4); padding: 8px 16px; font-weight: 700; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; border-radius: 8px;">
+            <a href="flowgorithm-guide.html" target="_blank" class="btn btn-outline" style="padding: 8px 16px; font-weight: 700; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; border-radius: 8px;">
               <i class="fa-solid fa-book-open"></i> คู่มือ Flowgorithm ↗
             </a>
           </div>
           ${previewCode ? `
-            <div style="text-align: left; background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 14px; font-family: monospace; font-size: 0.74rem; color: #94a3b8; max-height: 200px; overflow: auto; white-space: pre-wrap; line-height: 1.45;">
-              <div style="color: #38bdf8; font-weight: 700; margin-bottom: 4px; border-bottom: 1px solid #1e293b; padding-bottom: 2px;">โครงสร้างไฟล์ Flowgorithm XML (.fprg):</div>
+            <div style="text-align: left; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px 14px; font-family: monospace; font-size: 0.74rem; color: #a5f3fc; max-height: 220px; overflow: auto; white-space: pre-wrap; line-height: 1.45;">
+              <div style="color: #38bdf8; font-weight: 700; margin-bottom: 6px; border-bottom: 1px solid #334155; padding-bottom: 4px;">โครงสร้างไฟล์ Flowgorithm XML (.fprg):</div>
               ${escapeHtml(previewCode)}
             </div>
           ` : ''}
@@ -622,10 +726,10 @@ function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab
       `;
     } else {
       fileContentEl.innerHTML = `
-        <div style="padding: 30px; text-align: center; color: #cbd5e1;">
-          <i class="fa-solid fa-file text-4xl text-blue-400 mb-2 block"></i>
-          <h4 style="font-weight: 700; margin-bottom: 6px;">${escapeHtml(file.name)}</h4>
-          <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 14px;">ขนาด: ${(file.size / 1024).toFixed(1)} KB</p>
+        <div style="padding: 30px; text-align: center; color: #334155;">
+          <i class="fa-solid fa-file text-4xl text-blue-500 mb-2 block"></i>
+          <h4 style="font-weight: 700; margin-bottom: 6px; color: #0f172a;">${escapeHtml(file.name)}</h4>
+          <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 14px;">ขนาด: ${(file.size / 1024).toFixed(1)} KB</p>
           <button type="button" onclick="downloadSingleFileRecord(window.__currentMultiFiles[${idx}], '${escapeHtml(sub?.student_name)}', '${escapeHtml(sub?.class_room)}', '${escapeHtml(asgId)}', ${idx})" class="btn btn-primary" style="padding: 8px 18px;">
             <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลดไฟล์นี้
           </button>
@@ -655,27 +759,32 @@ function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab
     <div style="display: flex; flex-direction: column; width: 100%; height: 100%; gap: 10px;">
       
       <!-- Multi-file Tabs Bar -->
-      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-        <div style="display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 4px;">
-          ${files.map((f, i) => {
-            const ext = (f.ext || '').toLowerCase();
-            const icon = ext === 'fprg' ? 'fa-diagram-project' : ['png','jpg','jpeg','webp'].includes(ext) ? 'fa-image' : ext === 'pdf' ? 'fa-file-pdf' : 'fa-file';
-            return `
-              <button type="button" class="multi-file-tab-btn" onclick="window.__currentMultiFileSwitcher(${i})" style="padding: 7px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; border: 1.5px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.2s;">
-                <i class="fa-solid ${icon}"></i>
-                <span>${i + 1}. ${escapeHtml(f.name.length > 24 ? f.name.slice(0, 22) + '...' : f.name)}</span>
-              </button>
-            `;
-          }).join('')}
+      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; flex-wrap: wrap; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 0.8rem; font-weight: 800; color: #334155; display: inline-flex; align-items: center; gap: 5px;">
+            <i class="fa-solid fa-folder-open" style="color: #107548;"></i> ไฟล์แนบ (${files.length} ไฟล์):
+          </span>
+          <div style="display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 2px;">
+            ${files.map((f, i) => {
+              const ext = (f.ext || '').toLowerCase();
+              const icon = ext === 'fprg' ? 'fa-diagram-project' : ['png','jpg','jpeg','webp'].includes(ext) ? 'fa-image' : ext === 'pdf' ? 'fa-file-pdf' : 'fa-file';
+              return `
+                <button type="button" class="multi-file-tab-btn ${i === 0 ? 'active' : ''}" onclick="window.__currentMultiFileSwitcher(${i})" style="padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; border: 1.5px solid ${i === 0 ? '#107548' : '#cbd5e1'}; background: ${i === 0 ? '#107548' : '#ffffff'}; color: ${i === 0 ? '#ffffff' : '#1e293b'}; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.2s;">
+                  <i class="fa-solid ${icon}"></i>
+                  <span>${i + 1}. ${escapeHtml(f.name.length > 22 ? f.name.slice(0, 20) + '...' : f.name)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
         </div>
 
-        <button type="button" onclick="downloadAllSubmissionFiles(window.__currentMultiFiles, '${escapeHtml(sub?.student_name)}', '${escapeHtml(sub?.class_room)}', '${escapeHtml(asgId)}')" class="btn" style="background: linear-gradient(135deg, #107548, #059669); color: white; font-size: 0.8rem; font-weight: 800; padding: 7px 16px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer; box-shadow: 0 2px 8px rgba(16, 117, 72, 0.3);">
-          <i class="fa-solid fa-file-zipper"></i> ดาวน์โหลดทุกไฟล์ (${files.length} ไฟล์ .zip)
+        <button type="button" onclick="downloadAllSubmissionFiles(window.__currentMultiFiles, '${escapeHtml(sub?.student_name)}', '${escapeHtml(sub?.class_room)}', '${escapeHtml(asgId)}')" class="btn" style="background: linear-gradient(135deg, #107548, #059669); color: white; font-size: 0.8rem; font-weight: 800; padding: 6px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer; box-shadow: 0 2px 8px rgba(16, 117, 72, 0.25);">
+          <i class="fa-solid fa-file-zipper"></i> ดาวน์โหลดทั้งหมด (${files.length} ไฟล์ .zip)
         </button>
       </div>
 
       <!-- Active File Viewer Area -->
-      <div id="multi-file-active-content" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 420px;">
+      <div id="multi-file-active-content" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 440px;">
       </div>
     </div>
   `;
@@ -960,9 +1069,46 @@ async function previewSubmissionWork(subId, studentName, asgId) {
 // Render preview inside areaEl
   if (areaEl) {
     if (fileInfo.isImage) {
+      currentViewerZoom = 100;
       areaEl.innerHTML = `
-        <div style="max-height: 65vh; overflow: auto; width: 100%; display: flex; justify-content: center; align-items: center;">
-          <img src="${fileUrl}" alt="ผลงานของนักเรียน" style="max-width: 100%; max-height: 65vh; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);" />
+        <div style="display: flex; flex-direction: column; width: 100%; height: 100%; gap: 10px;">
+          <!-- Interactive Zoom Toolbar -->
+          <div class="viewer-zoom-toolbar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 12px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span style="font-size: 0.78rem; font-weight: 700; color: #475569; display: inline-flex; align-items: center; gap: 4px;">
+                <i class="fa-solid fa-magnifying-glass"></i> ขนาดภาพ:
+              </span>
+              <button type="button" onclick="adjustViewerZoom(-20)" class="btn btn-outline" style="padding: 4px 9px; font-size: 0.76rem; border-radius: 6px; background: #ffffff;" title="ซูมออก (-20%)">
+                <i class="fa-solid fa-minus"></i>
+              </button>
+              <button type="button" onclick="resetViewerZoom()" id="viewer-zoom-label" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.76rem; font-weight: 800; border-radius: 6px; min-width: 58px; background: #ffffff; color: #107548;" title="คลิกเพื่อรีเซ็ตเป็น 100%">
+                100%
+              </button>
+              <button type="button" onclick="adjustViewerZoom(20)" class="btn btn-outline" style="padding: 4px 9px; font-size: 0.76rem; border-radius: 6px; background: #ffffff;" title="ซูมเข้า (+20%)">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <button type="button" onclick="setViewerZoomPercent(150)" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; background: #ffffff;" title="ซูม 150% อ่านผังงานชัดเจน">
+                150%
+              </button>
+              <button type="button" onclick="setViewerZoomPercent(200)" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; background: #ffffff;" title="ซูม 200% ชัดพิเศษ">
+                200%
+              </button>
+              <button type="button" onclick="fitViewerImageWidth()" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; background: #ffffff;" title="พอดีความกว้างหน้าจอ">
+                <i class="fa-solid fa-arrows-left-right mr-1"></i> พอดีกว้าง
+              </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 0.72rem; color: #64748b;"><i class="fa-regular fa-hand-pointer mr-1"></i>คลิกที่รูปเพื่อซูมเข้า/ออก</span>
+              <button type="button" onclick="openInNewTab('${fileUrl}', { mime: 'image/png' })" class="btn" style="background: #ffffff; color: #0284c7; border: 1px solid #bfdbfe; font-size: 0.76rem; font-weight: 700; padding: 4px 12px; border-radius: 6px;" title="เปิดดูภาพความละเอียดต้นฉบับในแท็บใหม่">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> ดูภาพต้นฉบับ ↗
+              </button>
+            </div>
+          </div>
+
+          <!-- Image Canvas Container -->
+          <div id="viewer-image-scroll-wrap" style="width: 100%; flex: 1; max-height: calc(88vh - 280px); min-height: 480px; overflow: auto; display: flex; justify-content: center; align-items: flex-start; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; cursor: zoom-in;" onclick="if(event.target.tagName==='IMG')toggleViewerImageClickZoom();">
+            <img id="viewer-active-image" src="${fileUrl}" alt="ผลงานของนักเรียน" style="max-width: 100%; max-height: calc(85vh - 300px); object-fit: contain; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); transition: width 0.15s ease, max-width 0.15s ease;" title="คลิกเพื่อซูมขยายขนาดรูป" />
+          </div>
         </div>
       `;
     } else if (fileInfo.isPdf) {
@@ -1938,6 +2084,12 @@ if (typeof window !== 'undefined') {
   window.openOrDownloadSubmissionFile = openOrDownloadSubmissionFile;
   window.doSubmitAssignment = doSubmitAssignment;
   window.isMySubmission = isMySubmission;
+  window.setViewerZoomPercent = setViewerZoomPercent;
+  window.adjustViewerZoom = adjustViewerZoom;
+  window.resetViewerZoom = resetViewerZoom;
+  window.fitViewerImageWidth = fitViewerImageWidth;
+  window.toggleViewerImageClickZoom = toggleViewerImageClickZoom;
+  window.toggleViewerFullscreen = toggleViewerFullscreen;
 }
 
 

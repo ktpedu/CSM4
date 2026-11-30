@@ -7752,3 +7752,41 @@ textarea::placeholder {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
 }
 
+/* ==========================================================================
+   SUBMISSION WORK VIEWER: ZOOM & FULLSCREEN CONTROLS
+   ========================================================================== */
+.viewer-card-fullscreen {
+  max-width: 100vw !important;
+  width: 100vw !important;
+  max-height: 100vh !important;
+  height: 100vh !important;
+  border-radius: 0 !important;
+  padding: 14px 20px !important;
+  margin: 0 !important;
+}
+
+.viewer-card-fullscreen #viewer-image-scroll-wrap {
+  max-height: calc(100vh - 270px) !important;
+}
+
+.multi-file-tab-btn {
+  transition: all 0.15s ease-in-out;
+}
+
+.multi-file-tab-btn:hover {
+  border-color: #107548 !important;
+}
+
+.multi-file-tab-btn.active {
+  background: #107548 !important;
+  color: #ffffff !important;
+  border-color: #107548 !important;
+  box-shadow: 0 2px 8px rgba(16, 117, 72, 0.35) !important;
+}
+
+.viewer-zoom-toolbar button:hover {
+  border-color: #107548 !important;
+  color: #107548 !important;
+}
+
+
