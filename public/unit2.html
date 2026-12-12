@@ -1681,11 +1681,11 @@
       updateThemeBtn(next);
     }
 
-    function updateThemeBtn() { const icon = document.getElementById("theme-icon"); const txt = document.getElementById("theme-text"); if (icon) icon.className = "fa-solid fa-sun"; if (txt) txt.textContent = "สว่าง"; } else {
-        icon.className = 'fa-solid fa-moon';
-        icon.style.color = 'inherit';
-        text.innerText = 'โหมดมืด';
-      }
+    function updateThemeBtn() {
+      const icon = document.getElementById("theme-icon");
+      const txt = document.getElementById("theme-text");
+      if (icon) icon.className = "fa-solid fa-sun";
+      if (txt) txt.textContent = "สว่าง";
     }
 
     // Restore saved theme (Default: dark mode standby)

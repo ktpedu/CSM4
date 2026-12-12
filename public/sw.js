@@ -4,8 +4,8 @@
 // School: Wangnamyenwittayakom School
 // ====================================================================
 
-const CACHE_NAME = 'csm4-pwa-v10.2';
-const RUNTIME_CACHE = 'csm4-runtime-v10.2';
+const CACHE_NAME = 'csm4-pwa-v10.3';
+const RUNTIME_CACHE = 'csm4-runtime-v10.3';
 
 // Core App Shell Assets for Offline Access (Modular Architecture)
 const CORE_ASSETS = [
