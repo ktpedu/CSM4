@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ใบงานปฏิบัติที่ 1.5: ใบงานปฏิบัติที่ 1.5: การออกแบบผังงานแบบมีเงื่อนไข (Selection Flowchart)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 14mm 16mm 14mm 16mm;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-family: 'Sarabun', 'TH Sarabun New', sans-serif;
+      font-size: 11.5pt;
+      line-height: 1.4;
+      color: #0f172a;
+      background: #f8fafc;
+      margin: 0;
+      padding: 0;
+    }
+    .page-container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 24px 30px;
+      min-height: 100vh;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    .header-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #059669;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      gap: 14px;
+    }
+    .header-left {
+      flex: 1;
+    }
+    .header-doc-type {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #059669;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .header-title {
+      font-family: 'Kanit', sans-serif;
+      font-size: 15pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+    .header-school {
+      font-size: 10pt;
+      color: #475569;
+    }
+    .score-badge {
+      background: #05966915;
+      border: 1.5px solid #059669;
+      border-radius: 8px;
+      padding: 6px 14px;
+      text-align: center;
+      min-width: 105px;
+    }
+    .score-badge-points {
+      font-family: 'Kanit', sans-serif;
+      font-size: 13pt;
+      font-weight: 800;
+      color: #059669;
+      line-height: 1.1;
+    }
+    .score-badge-label {
+      font-size: 8.5pt;
+      color: #475569;
+      font-weight: 600;
+    }
+    .student-info-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 10pt;
+    }
+    .instructions-box {
+      margin-bottom: 14px;
+      font-size: 10.5pt;
+      background: #f8fafc;
+      border-left: 4px solid #059669;
+      padding: 8px 12px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+    .scenario-box {
+      margin-bottom: 14px;
+      font-size: 10.5pt;
+      border: 1.5px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      line-height: 1.4;
+    }
+    .task-item {
+      margin-bottom: 16px;
+      page-break-inside: avoid;
+    }
+    .task-header {
+      font-weight: 700;
+      font-size: 11pt;
+      color: #0f172a;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .task-desc {
+      font-size: 10pt;
+      color: #334155;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+    .writing-line {
+      border-bottom: 1px dotted #94a3b8;
+      height: 24px;
+      margin-bottom: 2px;
+    }
+    .signature-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10pt;
+      page-break-inside: avoid;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .signature-col {
+      text-align: center;
+      min-width: 200px;
+      line-height: 1.5;
+    }
+    @media print {
+      .page-container {
+        padding: 0;
+        max-width: 100%;
+        box-shadow: none;
+      }
+      body {
+        background: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="header-box">
+      <div class="header-left">
+        <div class="header-doc-type">
+          ใบงานปฏิบัติ • วิทยาการคำนวณ ม.4
+        </div>
+        <div class="header-title">ใบงานปฏิบัติที่ 1.5: ใบงานปฏิบัติที่ 1.5: การออกแบบผังงานแบบมีเงื่อนไข (Selection Flowchart)</div>
+        <div class="header-school">
+          กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี โรงเรียนกุดชุมวิทยาคม
+        </div>
+      </div>
+      <div class="score-badge">
+        <div class="score-badge-points">10 คะแนน</div>
+        <div class="score-badge-label">คะแนนเต็ม</div>
+      </div>
+    </div>
+
+    <div class="student-info-bar">
+      <div><strong>ชื่อ-สกุล:</strong> ............................................................</div>
+      <div><strong>ชั้น ม.4 /</strong> ........</div>
+      <div><strong>เลขที่:</strong> ........</div>
+      <div><strong>วันที่:</strong> .... / .... / ........</div>
+    </div>
+
+    <div class="instructions-box">
+      <strong>คำชี้แจง:</strong> ให้นักเรียนอ่านสถานการณ์ที่กำหนดให้ทั้ง 10 ข้อ วิเคราะห์ลำดับขั้นตอนการทำงาน และเขียนผังงานโดยใช้สัญลักษณ์มาตรฐาน ANSI พร้อมระบุเงื่อนไขและการแตกกิ่ง True (จริง) และ False (เท็จ) ให้ถูกต้อง โดยใช้โปรแกรม Flowgorithm หรือวาดผังงาน จากนั้นอัปโหลดไฟล์ Flowgorithm (.fprg) หรือรูปภาพ (.png, .jpg) ส่งในระบบ
+    </div>
+
+    
+    <div class="scenario-box">
+      <strong>สถานการณ์ / บริบทการเรียนรู้:</strong> การออกแบบผังงานแบบมีเงื่อนไข (Selection Flowchart) มีจุดตัดสินใจ (Decision Symbol) สี่เหลี่ยมขนมเปียกปูน เพื่อตรวจสอบเงื่อนไขทางตรรกศาสตร์ และแยกสายการทำงานออกเป็น 2 ทิศทาง คือ กรณีเงื่อนไขเป็นจริง (True) และกรณีเงื่อนไขเป็นเท็จ (False) ให้นักเรียนฝึกออกแบบระบบตัดสินใจ 10 สถานการณ์
+    </div>
+    
+
+    <div class="tasks-container">
+      
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 1:</span>
+          <span>ระบบตรวจสอบการสอบผ่าน</span>
+        </div>
+        <div class="task-desc">รับคะแนนสอบจากผู้ใช้ หากได้คะแนนตั้งแต่ 50 คะแนนขึ้นไป (คะแนน ≥ 50) แสดงข้อความ "สอบผ่าน" หากต่ำกว่า 50 แสดง "สอบไม่ผ่าน"</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 2:</span>
+          <span>ระบบตรวจสอบอายุผู้มีสิทธิเลือกตั้ง</span>
+        </div>
+        <div class="task-desc">รับอายุของบุคคล หากมีอายุตั้งแต่ 18 ปีขึ้นไป (อายุ ≥ 18) แสดงข้อความ "มีสิทธิเลือกตั้ง" หากต่ำกว่า 18 แสดง "ไม่มีสิทธิเลือกตั้ง"</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 3:</span>
+          <span>ระบบคำนวณส่วนลดสินค้า</span>
+        </div>
+        <div class="task-desc">หากลูกค้าซื้อสินค้าตั้งแต่ 1,000 บาทขึ้นไป (ราคา ≥ 1,000) ได้รับส่วนลด 10% หากไม่ถึง 1,000 ไม่ได้รับส่วนลด คำนวณราคาสุทธิที่ต้องจ่าย</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 4:</span>
+          <span>ระบบตรวจสอบอุณหภูมิ</span>
+        </div>
+        <div class="task-desc">รับค่าอุณหภูมิภายในห้องเรียน หากอุณหภูมิมากกว่า 30 องศาเซลเซียส (อุณหภูมิ > 30) แสดง "อากาศร้อน" หากไม่เกิน 30 แสดง "อุณหภูมิปกติ"</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 5:</span>
+          <span>ระบบตรวจสอบเลขคู่และเลขคี่</span>
+        </div>
+        <div class="task-desc">รับจำนวนเต็มจากผู้ใช้ ตรวจสอบว่าหารด้วย 2 เหลือเศษ 0 หรือไม่ (จำนวน MOD 2 = 0) หากเป็น 0 แสดง "เลขคู่" หากมีเศษ แสดง "เลขคี่"</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 6:</span>
+          <span>ระบบตรวจสอบรหัสผ่าน</span>
+        </div>
+        <div class="task-desc">กำหนดรหัสผ่านถูกต้องคือ 123456 เมื่อผู้ใช้ป้อนรหัสผ่าน หากตรงกันแสดง "เข้าสู่ระบบสำเร็จ" หากไม่ตรงแสดง "รหัสผ่านไม่ถูกต้อง"</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 7:</span>
+          <span>ระบบตรวจสอบระดับน้ำในถัง</span>
+        </div>
+        <div class="task-desc">รับค่าระดับน้ำจากเซนเซอร์ หากระดับน้ำต่ำกว่า 20 เซนติเมตร (ระดับน้ำ < 20) เปิดปั๊มน้ำ หากตั้งแต่ 20 ซม. ขึ้นไป ให้ปิดปั๊มน้ำ</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 8:</span>
+          <span>ระบบตรวจสอบการเข้าแถวของนักเรียน</span>
+        </div>
+        <div class="task-desc">รับเวลาที่นักเรียนมาถึง หากมาถึงก่อนหรือเวลา 07.50 น. (เวลา ≤ 07:50) แสดง "มาทันเวลา" หากมาหลัง 07.50 น. แสดง "มาสาย"</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 9:</span>
+          <span>ระบบควบคุมพัดลมอัตโนมัติ</span>
+        </div>
+        <div class="task-desc">รับค่าอุณหภูมิจากเซนเซอร์ หากอุณหภูมิตั้งแต่ 28 องศาเซลเซียสขึ้นไป (อุณหภูมิ ≥ 28) ให้เปิดพัดลม หากต่ำกว่า 28 ให้ปิดพัดลม พร้อมแสดงสถานะ</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+      <div class="task-item">
+        <div class="task-header">
+          <span style="color: #059669; font-weight: 700;">ข้อที่ 10:</span>
+          <span>ระบบตรวจสอบยอดเงินคงเหลือ</span>
+        </div>
+        <div class="task-desc">รับยอดเงินคงเหลือและจำนวนเงินที่ต้องการถอน หากเงินถอน ≤ ยอดคงเหลือ แสดง "ถอนเงินสำเร็จ" และแสดงยอดเงินคงเหลือใหม่ หากเงินถอน > ยอดคงเหลือ แสดง "ยอดเงินไม่เพียงพอ"</div>
+        
+        <div class="student-work-area">
+          <div style="font-size: 9.5pt; font-weight: 600; color: #64748b; margin-bottom: 4px;">
+            พื้นที่ร่างผังงาน (Flowchart) หรือระบุชื่อไฟล์ .fprg ที่ส่ง:
+          </div>
+          <div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div><div class="writing-line"></div>
+        </div>
+      </div>
+    
+    </div>
+
+    <div class="signature-row">
+      <div class="signature-col">
+        ลงชื่อ ............................................................ นักเรียนผู้ส่งงาน<br />
+        (............................................................)<br />
+        วันที่ ......../......../............
+      </div>
+      <div class="signature-col">
+        ลงชื่อ ............................................................ ครูผู้สอน/ผู้ตรวจ<br />
+        (นางสาวปณิฏฐา บุญยงค์)<br />
+        ผลการประเมิน: [ &nbsp; ] ผ่าน &nbsp; [ &nbsp; ] ปรับปรุง &nbsp; คะแนนได้: ........ / 10
+      </div>
+    </div>
+  </div>
+</body>
+</html>

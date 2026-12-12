@@ -1,0 +1,2697 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <title>Computing science • บทเรียนออนไลน์ รายวิชาเทคโนโลยี (วิทยาการคำนวณ) ม.4</title>
+    <link rel="icon" type="image/gif" href="img/LOGOprofile.gif" />
+
+    <!-- Progressive Web App (PWA) Meta & Manifest -->
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#107548" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="CS-M4" />
+    <meta name="application-name" content="CS-M4 วังน้ำเย็น" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="img/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="img/icon-512.png" />
+    
+    <!-- Google Fonts: Kanit (Headings) & IBM Plex Sans Thai (Body) — krusite.com Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    
+    
+    <!-- Chart.js (Pinned) & Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    
+    <!-- Supabase JS Client (Single Local Bundle) -->
+    <script src="vendor/supabase/supabase.js"></script>
+
+    <!-- Tailwind CSS (Utilities with preflight disabled so custom CSS is preserved) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        corePlugins: { preflight: false }
+      }
+    </script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css?v=10.9" />
+      <style>
+      /* Ensure Font Awesome icons ALWAYS render correctly and never get overridden */
+      .fa-solid, .fas, i.fa-solid, i.fas {
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        font-style: normal !important;
+      }
+      .fa-regular, .far, i.fa-regular, i.far {
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 400 !important;
+        font-style: normal !important;
+      }
+      .fa-brands, .fab, i.fa-brands, i.fab {
+        font-family: "Font Awesome 6 Brands" !important;
+        font-weight: 400 !important;
+        font-style: normal !important;
+      }
+          .btn-status-toggle {
+        background: transparent;
+        color: var(--text-muted);
+      }
+      .btn-status-toggle.active-submitted {
+        background: #f59e0b !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
+      }
+      .btn-status-toggle.active-returned {
+        background: #f97316 !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 6px rgba(249, 115, 22, 0.35);
+      }
+      .btn-status-toggle.active-graded {
+        background: #10b981 !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- PWA OFFLINE STATUS BANNER -->
+    <div id="pwa-offline-banner" style="display: none; background: linear-gradient(90deg, #b45309, #d97706); color: white; padding: 8px 16px; text-align: center; font-size: 0.82rem; font-weight: 600; z-index: 9999; position: sticky; top: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.3); align-items: center; justify-content: center; gap: 8px;">
+      <i class="fa-solid fa-wifi-slash"></i>
+      <span>คุณกำลังใช้งานในโหมดออฟไลน์ — สามารถเปิดอ่านบทเรียน สไลด์ และคู่มือที่แคชไว้ได้ตามปกติ</span>
+    </div>
+
+    <!-- UNIFIED SINGLE-ROW FLAGSHIP NAVIGATION HEADER -->
+    <header class="thairath-main-header flagship-navbar">
+      <div class="container flagship-navbar-inner">
+        
+        <!-- Left: Brand Logo (krusite.com style) -->
+        <a href="javascript:void(0)" onclick="switchTab('home')" class="thairath-brand-logo flagship-brand">
+          <img src="img/LOGOprofile.gif" alt="Computing science Logo" class="brand-logo-img" style="width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid #d6e1cf; flex-shrink: 0;" />
+          <div class="thairath-brand-text">
+            <span class="thairath-brand-title"><span class="brand-green">วิทยาการคำนวณ</span><span class="brand-ink"> ม.4</span></span>
+            <span class="thairath-brand-sub">โรงเรียนวังน้ำเย็นวิทยาคม • ว 4.2</span>
+          </div>
+        </a>
+
+        <!-- Center: Clean Single-Row Navigation -->
+        <nav class="flagship-nav-wrap" aria-label="เมนูหลัก">
+          <ul class="thairath-cat-list flagship-nav-list" id="nav-links">
+            <li>
+              <a href="javascript:void(0)" onclick="switchTab('home')" class="thairath-cat-item active" id="nav-home">
+                <i class="fa-solid fa-house"></i> <span>หน้าแรก</span>
+              </a>
+            </li>
+            <!-- 2. บทเรียน + เมนูย่อย -->
+            <li class="thairath-cat-dropdown kru-nav-dropdown">
+              <a href="javascript:void(0)" onclick="toggleNavDropdown(this, event)" class="thairath-cat-item kru-drop-trigger" id="nav-lessons">
+                <i class="fa-solid fa-book-open"></i> <span>บทเรียน</span> <i class="fa-solid fa-chevron-down kru-caret"></i>
+              </a>
+              <div class="kru-dropdown-menu">
+                <a href="javascript:void(0)" onclick="switchTab('lessons'); closeAllNavDropdowns();" class="kru-drop-item">
+                  <span class="kru-drop-ico"><i class="fa-solid fa-layer-group"></i></span>
+                  <span class="kru-drop-txt"><strong>ภาพรวมหลักสูตร ม.4</strong><small>ดูหน่วยการเรียนรู้และสไลด์ทั้งหมด</small></span>
+                </a>
+                <a href="unit1.html" target="_blank" onclick="closeAllNavDropdowns();" class="kru-drop-item">
+                  <span class="kru-drop-ico"><i class="fa-solid fa-1"></i></span>
+                  <span class="kru-drop-txt"><strong>หน่วยที่ 1: แนวคิดเชิงคำนวณ ↗</strong><small>ผังงาน อัลกอริทึม และพื้นฐาน Python</small></span>
+                </a>
+                <a href="unit2.html" target="_blank" onclick="closeAllNavDropdowns();" class="kru-drop-item">
+                  <span class="kru-drop-ico"><i class="fa-solid fa-2"></i></span>
+                  <span class="kru-drop-txt"><strong>หน่วยที่ 2: โครงงาน &amp; SDLC ↗</strong><small>การพัฒนาโครงงานและรายงาน 5 บท</small></span>
+                </a>
+              </div>
+            </li>
+
+            <!-- 3. ใบงาน & Lab + เมนูย่อย -->
+            <li class="thairath-cat-dropdown kru-nav-dropdown">
+              <a href="javascript:void(0)" onclick="toggleNavDropdown(this, event)" class="thairath-cat-item kru-drop-trigger" id="nav-worksheets">
+                <i class="fa-solid fa-file-pen"></i> <span>ใบงาน &amp; Lab</span> <i class="fa-solid fa-chevron-down kru-caret"></i>
+              </a>
+              <div class="kru-dropdown-menu">
+                <a href="javascript:void(0)" onclick="openWorksheetsMenu('theory')" class="kru-drop-item">
+                  <span class="kru-drop-ico"><i class="fa-solid fa-file-lines"></i></span>
+                  <span class="kru-drop-txt"><strong>ใบงานทฤษฎี &amp; โครงงาน</strong><small>ใบงาน 1.1–1.3 และ 2.1–2.3 (6 ฉบับ)</small></span>
+                </a>
+                <a href="javascript:void(0)" onclick="openWorksheetsMenu('practical')" class="kru-drop-item">
+                  <span class="kru-drop-ico"><i class="fa-solid fa-laptop-code"></i></span>
+                  <span class="kru-drop-txt"><strong>ใบงานปฏิบัติ ผังงาน &amp; Python</strong><small>4 ชุด รวม 40 โจทย์ (ผังงาน 30 + Python 10)</small></span>
+                </a>
+              </div>
+            </li>
+
+            <!-- 4. ส่งการบ้าน (คลิกเข้าหน้าส่งการบ้านโดยตรง) -->
+            <li>
+              <a href="javascript:void(0)" onclick="switchTab('assignments'); closeAllNavDropdowns();" class="thairath-cat-item" id="nav-assignments">
+                <i class="fa-solid fa-cloud-arrow-up"></i> <span>ส่งการบ้าน</span>
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" onclick="switchTab('quizzes')" class="thairath-cat-item" id="nav-quizzes">
+                <i class="fa-solid fa-clipboard-check"></i> <span>แบบทดสอบ</span>
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" onclick="switchTab('analytics')" class="thairath-cat-item" id="nav-analytics">
+                <i class="fa-solid fa-chart-line"></i> <span>คะแนน</span>
+              </a>
+            </li>
+            <li id="nav-teacher-li" style="display: none;">
+              <a href="javascript:void(0)" onclick="switchTab('teacher')" class="thairath-cat-item nav-teacher-pill" id="nav-teacher">
+                <i class="fa-solid fa-chalkboard-user"></i> <span>แดชบอร์ดครู</span>
+              </a>
+            </li>
+            <li id="nav-admin-li" style="display: none;">
+              <a href="javascript:void(0)" onclick="switchTab('admin')" class="thairath-cat-item nav-admin-pill" id="nav-admin">
+                <i class="fa-solid fa-user-shield"></i> <span>จัดการระบบ</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Right: Auth State (Login Button / User Profile Dropdown) -->
+        <div class="flagship-navbar-right">
+          
+          <!-- Hidden indicator placeholder for JS compatibility -->
+          <div id="admin-sheet-indicator" style="display: none;"></div>
+
+          <!-- Guest State: Login Button -->
+          <button id="btn-header-login" onclick="openLoginModal()" class="btn-thairath-login flagship-login-btn" style="display: inline-flex;">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            <span>เข้าสู่ระบบ</span>
+          </button>
+
+          <!-- Authenticated State: User Profile Pill with Dropdown -->
+          <div id="user-profile-container" class="user-profile-wrapper" style="position: relative; display: none;">
+            <button id="user-profile-btn" onclick="toggleUserDropdown(event)" class="user-profile-badge" type="button" aria-expanded="false" title="ข้อมูลผู้ใช้งานและตัวเลือก">
+              <img id="user-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Nattawut" style="width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #107548; object-fit: cover;" alt="Avatar" />
+              <div style="line-height: 1.15; text-align: left;" class="hidden-mobile">
+                <div id="user-fullname" style="font-size: 0.78rem; font-weight: 600; color: var(--text-main); white-space: nowrap;">นายณัฐวุฒิ เรียนดี</div>
+                <span id="user-role-badge" class="badge-student" style="font-size: 0.62rem; font-weight: 600;">นักเรียน</span>
+              </div>
+              <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem; color: var(--text-muted); margin-left: 2px;"></i>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div id="user-dropdown-menu" class="user-dropdown-menu hidden">
+              <div class="user-dropdown-header">
+                <div class="dropdown-avatar-wrapper" onclick="openAvatarModal(); closeUserDropdown();" title="คลิกเพื่อเปลี่ยนรูปโปรไฟล์">
+                  <img id="dropdown-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Nattawut" style="width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--thairath-green); object-fit: cover;" alt="Avatar" />
+                  <div class="avatar-edit-badge" title="คลิกเพื่อเปลี่ยนรูปโปรไฟล์"><i class="fa-solid fa-camera"></i></div>
+                </div>
+                <div style="overflow: hidden; text-align: left; flex: 1;">
+                  <div id="dropdown-fullname" style="font-weight: 600; font-size: 0.88rem; color: var(--text-main); white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">นายณัฐวุฒิ เรียนดี</div>
+                  <div id="dropdown-role-text" style="font-size: 0.74rem; color: var(--thairath-dark-green); font-weight: 500;">สถานะ: นักเรียน (ม.4)</div>
+                </div>
+              </div>
+              <div class="user-dropdown-divider"></div>
+              <a href="javascript:void(0)" onclick="openAvatarModal(); closeUserDropdown();" class="user-dropdown-item" style="color: var(--thairath-dark-green); font-weight: 500;">
+                <i class="fa-solid fa-camera text-emerald-600"></i>
+                <span>เปลี่ยนรูปโปรไฟล์ของฉัน</span>
+              </a>
+              <div class="user-dropdown-divider"></div>
+
+              <a href="javascript:void(0)" onclick="switchTab('assignments'); closeUserDropdown();" class="user-dropdown-item">
+                <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i>
+                <span>ประวัติการส่งผลงาน &amp; คะแนน</span>
+              </a>
+              <div id="dropdown-teacher-links" style="display: none;">
+                <div class="user-dropdown-divider"></div>
+                <a href="javascript:void(0)" onclick="switchTab('teacher'); closeUserDropdown();" class="user-dropdown-item">
+                  <i class="fa-solid fa-chalkboard-user text-emerald-600"></i>
+                  <span>แดชบอร์ดครูผู้สอน (ตรวจงาน/บันทึกคะแนน)</span>
+                </a>
+              </div>
+              <div id="dropdown-admin-links" style="display: none;">
+                <a href="javascript:void(0)" onclick="switchTab('admin'); closeUserDropdown();" class="user-dropdown-item">
+                  <i class="fa-solid fa-user-shield text-rose-600"></i>
+                  <span>ระบบผู้ดูแลระบบ (Admin Console)</span>
+                </a>
+                <a href="https://docs.google.com/spreadsheets/d/13n23D7lMUIwjwArmoOyOyY5eNSLz_a2Fw7Jkb2QqrWA/edit" target="_blank" class="user-dropdown-item">
+                  <i class="fa-solid fa-table text-emerald-600"></i>
+                  <span>เปิด Google Spreadsheet / Database</span>
+                </a>
+              </div>
+              <div class="user-dropdown-divider"></div>
+              <a href="javascript:void(0)" onclick="promptPwaInstall(); closeUserDropdown();" class="user-dropdown-item" id="menu-pwa-install">
+                <i class="fa-solid fa-mobile-screen-button text-emerald-600"></i>
+                <span>ติดตั้งแอปลงมือถือ / PC</span>
+              </a>
+              <a href="javascript:void(0)" onclick="openLoginModal(); closeUserDropdown();" class="user-dropdown-item">
+                <i class="fa-solid fa-repeat text-slate-500"></i>
+                <span>สลับบัญชีผู้ใช้ / เข้าสู่ระบบอื่น</span>
+              </a>
+              <a href="javascript:void(0)" onclick="handleLogout(); closeUserDropdown();" class="user-dropdown-item text-rose-600" style="color: #e11d48;">
+                <i class="fa-solid fa-arrow-right-from-bracket text-rose-600"></i>
+                <span style="font-weight: 600;">ออกจากระบบ</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Theme Toggle Retired -->
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-hidden="true" aria-label="สลับธีมสี" style="display: none !important;"></button>
+
+          <!-- Mobile Toggle -->
+          <button class="mobile-toggle" id="mobile-toggle" onclick="toggleMobileMenu()" aria-label="เปิดเมนู">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- MAIN WRAPPER -->
+    <main>
+
+      <!-- ====================================================================
+           TAB 1: HOME (KRUSITE BOTANICAL EDTECH — WARM SAGE HERO + 3-COL GALLERY)
+           ==================================================================== -->
+      <section id="tab-home" class="tab-content kru-home-section">
+
+        <!-- 1. FULL-BLEED WARM BOTANICAL SAGE-CREAM HERO BAND (#f2f6ec) -->
+        <div id="student-welcome-banner" class="kru-hero-band">
+          <div class="kru-hero-inner">
+
+            <!-- Left Column: Airy Editorial Copy & Dual CTAs -->
+            <div class="kru-hero-left">
+              <div class="kru-hero-eyebrow-row">
+                <div class="kru-hero-avatar" id="student-banner-avatar-wrap">
+                  <i id="student-banner-icon" class="fa-solid fa-graduation-cap"></i>
+                  <img id="student-banner-avatar-img" src="" alt="Profile" style="display: none;" />
+                </div>
+                <span id="student-banner-badge" class="kru-hero-eyebrow">
+                  COMPUTING SCIENCE M.4 · WANGNAMYENWITTAYAKOM
+                </span>
+              </div>
+
+              <h1 id="student-banner-title" class="kru-hero-h1">
+                เรียนวิทยาการคำนวณ ม.4<br />
+                <span>ฝึกคิด ออกแบบ และลงมือทำจริง</span>
+              </h1>
+
+              <p id="student-banner-sub" class="kru-hero-desc">
+                ศูนย์รวมบทเรียนออนไลน์ ใบงานทฤษฎี ห้องฝึกเขียนผังงานและภาษา Python พร้อมระบบส่งการบ้านและตรวจคะแนนออนไลน์ครบในที่เดียว
+              </p>
+
+              <div id="student-banner-actions" class="kru-hero-actions">
+                <button type="button" onclick="openLoginModal()" id="btn-banner-login" class="kru-btn-primary">
+                  <span>เข้าสู่ระบบนักเรียน</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button type="button" onclick="switchTab('lessons')" class="kru-btn-outline">
+                  <span>ภาพรวมบทเรียน ม.4</span>
+                  <i class="fa-solid fa-book-open" style="font-size: 0.78rem;"></i>
+                </button>
+                <button type="button" onclick="switchTab('worksheets')" class="kru-btn-outline">
+                  <span>ดูใบงาน &amp; Lab (10 ชุด)</span>
+                  <i class="fa-solid fa-file-pen" style="font-size: 0.78rem;"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Column: Frosted-White Showcase Card with 3 Real Thumbnails -->
+            <div id="home-hero-glass-panel" class="kru-showcase-card">
+              <div class="kru-showcase-kicker">จากห้องเรียน สู่สื่อที่ฝึกปฏิบัติได้จริง</div>
+              <div class="kru-preview-stack">
+                <a href="https://ktpedu.github.io/flowchart/" target="_blank" rel="noopener noreferrer" class="kru-preview-row">
+                  <img src="img/covers/hero-csm4-art.jpg" alt="ฝึกเขียนผังงานออนไลน์" class="kru-preview-thumb" />
+                  <div class="kru-preview-meta">
+                    <div class="kru-preview-title">ฝึกเขียนผังงานออนไลน์ (Flowchart Lab)</div>
+                    <div class="kru-preview-sub">หน่วยที่ 1 · ลากวางและทดสอบผังงานบนเว็บ</div>
+                  </div>
+                  <i class="fa-solid fa-arrow-right kru-preview-arrow"></i>
+                </a>
+                <a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="kru-preview-row">
+                  <img src="img/covers/hero-bg.jpg" alt="Google Colab เขียนโปรแกรม Python ออนไลน์" class="kru-preview-thumb" />
+                  <div class="kru-preview-meta">
+                    <div class="kru-preview-title">เขียนโปรแกรม Python ออนไลน์ (Google Colab)</div>
+                    <div class="kru-preview-sub">ฝึกเขียนและรันโค้ด Python บนเว็บทันที ไม่ต้องติดตั้ง</div>
+                  </div>
+                  <i class="fa-solid fa-arrow-right kru-preview-arrow"></i>
+                </a>
+                <button type="button" onclick="switchTab('ct-tools')" class="kru-preview-row">
+                  <img src="img/covers/unit2-cover.jpg" alt="CS Lab & เครื่องมือจำลอง Computational Thinking" class="kru-preview-thumb" />
+                  <div class="kru-preview-meta">
+                    <div class="kru-preview-title">CS Lab &amp; จำลอง Computational Thinking</div>
+                    <div class="kru-preview-sub">เครื่องมือแตกย่อยปัญหา · คำนวณวงจร SDLC 5 ขั้นตอน</div>
+                  </div>
+                  <i class="fa-solid fa-arrow-right kru-preview-arrow"></i>
+                </button>
+              </div>
+              <div class="kru-showcase-foot">
+                2 หน่วยการเรียนรู้ · 10 ใบงาน (ทฤษฎี 6 + ปฏิบัติ 4 ชุด รวม 40 โจทย์)
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 2. OVERLAPPING 4-CARD FEATURE STRIP (-mt-6 straddling Hero border) -->
+        <div class="kru-container kru-features-wrap">
+          <div class="kru-features-grid">
+            <button type="button" onclick="switchTab('lessons')" class="kru-feature-card">
+              <div class="kru-feature-icon"><i class="fa-solid fa-book-open"></i></div>
+              <div class="kru-feature-title">บทเรียนออนไลน์</div>
+              <div class="kru-feature-desc">ครบ 2 หน่วยเรียน สไลด์และสรุปอ่านง่าย</div>
+            </button>
+            <button type="button" onclick="switchTab('worksheets')" class="kru-feature-card">
+              <div class="kru-feature-icon"><i class="fa-solid fa-file-pen"></i></div>
+              <div class="kru-feature-title">10 ใบงาน &amp; Lab</div>
+              <div class="kru-feature-desc">ทฤษฎี 6 ฉบับ + ปฏิบัติ 40 โจทย์ (ผังงาน 30 · Python 10)</div>
+            </button>
+            <button type="button" onclick="switchTab('assignments')" class="kru-feature-card">
+              <div class="kru-feature-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+              <div class="kru-feature-title">ส่งการบ้าน 24 ชม.</div>
+              <div class="kru-feature-desc">อัปโหลดรูป PDF .fprg .py ได้จากมือถือ</div>
+            </button>
+            <button type="button" onclick="switchTab('quizzes')" class="kru-feature-card">
+              <div class="kru-feature-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+              <div class="kru-feature-title">แบบทดสอบ &amp; คะแนน</div>
+              <div class="kru-feature-desc">ทดสอบออนไลน์รู้ผลและเช็คคะแนนทันที</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. LIVE ROLE WORKSPACE (Student To-Do / Teacher Grading Queue — hidden for Guest) -->
+        <div class="kru-container">
+          <div id="home-live-dashboard" style="display: none; margin-top: 28px;"></div>
+        </div>
+
+        <!-- 4. CENTERED IMAGE-FIRST GALLERY SECTION (krusite.com signature 3-col cards!) -->
+        <div class="kru-container kru-gallery-section">
+          <div class="kru-gallery-header">
+            <h2 class="kru-gallery-title">คลังบทเรียนและสื่อฝึกปฏิบัติ ม.4</h2>
+            <p class="kru-gallery-sub">เลือกหน่วยการเรียนรู้ ห้องฝึกปฏิบัติ หรือเครื่องมือช่วยเรียนที่ต้องการใช้งานได้ทันที</p>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="kru-toolbar">
+            <div class="kru-search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="home-gallery-search" oninput="filterHomeGallery()" placeholder="ค้นหาบทเรียน ใบงาน ผังงาน หรือ Python..." />
+            </div>
+            <div class="kru-filter-pills" id="home-gallery-pills">
+              <button type="button" class="kru-pill active" data-cat="all" onclick="setHomeGalleryCat('all', this)">ทั้งหมด</button>
+              <button type="button" class="kru-pill" data-cat="unit1" onclick="setHomeGalleryCat('unit1', this)">หน่วยที่ 1</button>
+              <button type="button" class="kru-pill" data-cat="unit2" onclick="setHomeGalleryCat('unit2', this)">หน่วยที่ 2</button>
+              <button type="button" class="kru-pill" data-cat="lab" onclick="setHomeGalleryCat('lab', this)">ห้องฝึกปฏิบัติ</button>
+            </div>
+          </div>
+
+          <!-- 3-Column Image-First Card Grid -->
+          <div class="kru-card-grid" id="home-gallery-grid">
+
+            <!-- Card 1 -->
+            <article class="kru-media-card" data-cat="unit1" data-tags="หน่วยที่ 1 แนวคิดเชิงคำนวณ ผังงาน computational thinking flowchart บทเรียน">
+              <div class="kru-card-img-wrap" onclick="switchTab('lessons')">
+                <img src="img/covers/unit1-cover.jpg" alt="หน่วยที่ 1 แนวคิดเชิงคำนวณและอัลกอริทึม" loading="lazy" />
+              </div>
+              <div class="kru-card-body">
+                <h3 class="kru-card-title" onclick="switchTab('lessons')">หน่วยที่ 1: แนวคิดเชิงคำนวณ &amp; ผังงาน</h3>
+                <div class="kru-card-meta">
+                  <span class="kru-card-author">โดย ครูปณิฏฐา</span>
+                  <span><i class="fa-regular fa-folder-open"></i> 3 บทเรียน · 7 ใบงาน</span>
+                </div>
+                <button type="button" onclick="switchTab('lessons')" class="kru-card-cta">
+                  เข้าเรียนหน่วยที่ 1
+                </button>
+              </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="kru-media-card" data-cat="unit2" data-tags="หน่วยที่ 2 โครงงาน sdlc รายงาน 5 บท project บทเรียน">
+              <div class="kru-card-img-wrap" onclick="switchTab('lessons')">
+                <img src="img/covers/unit2-cover.jpg" alt="หน่วยที่ 2 การพัฒนาโครงงานคอมพิวเตอร์ SDLC" loading="lazy" />
+              </div>
+              <div class="kru-card-body">
+                <h3 class="kru-card-title" onclick="switchTab('lessons')">หน่วยที่ 2: พัฒนาโครงงาน &amp; วงจร SDLC 5 บท</h3>
+                <div class="kru-card-meta">
+                  <span class="kru-card-author">โดย ครูปณิฏฐา</span>
+                  <span><i class="fa-regular fa-folder-open"></i> 3 บทเรียน · 3 ใบงาน</span>
+                </div>
+                <button type="button" onclick="switchTab('lessons')" class="kru-card-cta">
+                  เข้าเรียนหน่วยที่ 2
+                </button>
+              </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article class="kru-media-card" data-cat="lab unit1" data-tags="ผังงาน flowchart ออนไลน์ วาดผังงาน ปฏิบัติ lab">
+              <a href="https://ktpedu.github.io/flowchart/" target="_blank" rel="noopener noreferrer" class="kru-card-img-wrap">
+                <img src="img/covers/hero-csm4-art.jpg" alt="ฝึกเขียนผังงานออนไลน์ Flowchart Lab" loading="lazy" />
+              </a>
+              <div class="kru-card-body">
+                <h3 class="kru-card-title">ฝึกเขียนผังงานออนไลน์ (Flowchart Lab)</h3>
+                <div class="kru-card-meta">
+                  <span class="kru-card-author">เครื่องมือฝึกปฏิบัติ</span>
+                  <span><i class="fa-solid fa-diagram-project"></i> ใช้งานบนเว็บทันที</span>
+                </div>
+                <a href="https://ktpedu.github.io/flowchart/" target="_blank" rel="noopener noreferrer" class="kru-card-cta">
+                  เปิดโปรแกรมฝึกเขียนผังงาน ↗
+                </a>
+              </div>
+            </article>
+
+            <!-- Card 4: Google Colab -->
+            <article class="kru-media-card" data-cat="lab unit1" data-tags="google colab python ไพทอน โค้ด เขียนโปรแกรม ออนไลน์ lab">
+              <a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="kru-card-img-wrap">
+                <img src="img/covers/hero-bg.jpg" alt="เขียนโปรแกรม Python ออนไลน์ด้วย Google Colab" loading="lazy" />
+              </a>
+              <div class="kru-card-body">
+                <h3 class="kru-card-title">เขียนโปรแกรม Python ออนไลน์ (Google Colab)</h3>
+                <div class="kru-card-meta">
+                  <span class="kru-card-author">เครื่องมือฝึกเขียนโค้ด</span>
+                  <span><i class="fa-brands fa-python"></i> รันโค้ดบนเว็บฟรี</span>
+                </div>
+                <a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="kru-card-cta">
+                  เปิด Google Colab ↗
+                </a>
+              </div>
+            </article>
+
+            <!-- Card 5 -->
+            <article class="kru-media-card" data-cat="lab" data-tags="cs lab ห้องทดลอง ตรรกะ stem workshop กิจกรรม">
+              <div class="kru-card-img-wrap" onclick="switchTab('ct-tools')">
+                <img src="img/covers/workshop-cover.jpg" alt="ห้องทดลอง CS Lab แนวคิดเชิงคำนวณ" loading="lazy" />
+              </div>
+              <div class="kru-card-body">
+                <h3 class="kru-card-title" onclick="switchTab('ct-tools')">ห้องทดลอง CS Lab &amp; จำลองตรรกะ</h3>
+                <div class="kru-card-meta">
+                  <span class="kru-card-author">โดย ครูปณิฏฐา</span>
+                  <span><i class="fa-solid fa-flask"></i> สื่อทดลองอินเทอร์แอคทีฟ</span>
+                </div>
+                <button type="button" onclick="switchTab('ct-tools')" class="kru-card-cta">
+                  เข้าสู่ห้องทดลอง CS Lab
+                </button>
+              </div>
+            </article>
+
+            <!-- Card 6 -->
+            <article class="kru-media-card" data-cat="unit1 unit2" data-tags="ebook หนังสือเรียน แบบทดสอบ ข้อสอบ กลางภาค ปลายภาค">
+              <div class="kru-card-img-wrap" onclick="openEbookModal()">
+                <img src="img/covers/quiz-ebook-cover.jpg" alt="หนังสือเรียน e-Book และแบบทดสอบออนไลน์" loading="lazy" />
+              </div>
+              <div class="kru-card-body">
+                <h3 class="kru-card-title" onclick="openEbookModal()">หนังสือเรียน e-Book &amp; คลังข้อสอบ ม.4</h3>
+                <div class="kru-card-meta">
+                  <span class="kru-card-author">โดย ครูปณิฏฐา</span>
+                  <span><i class="fa-solid fa-book-bookmark"></i> อ่านทบทวนออนไลน์</span>
+                </div>
+                <button type="button" onclick="openEbookModal()" class="kru-card-cta">
+                  เปิดหนังสือเรียน e-Book
+                </button>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- 5. CLEAN WHITE ANNOUNCEMENTS & TEACHER CONTACT BAND -->
+        <div class="kru-bottom-band">
+          <div class="kru-container">
+            <div class="kru-bottom-grid">
+
+              <!-- Announcements Column -->
+              <div class="kru-anc-panel">
+                <div class="kru-panel-head">
+                  <div>
+                    <h3 class="kru-panel-title"><i class="fa-solid fa-bullhorn"></i> ประกาศและกำหนดส่งงาน</h3>
+                    <p class="kru-panel-sub">ข่าวสารและกำหนดการล่าสุดจากครูผู้สอน</p>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <button onclick="loadAnnouncementsRealtime(true)" class="side-icon-btn" title="รีเฟรชประกาศ" aria-label="รีเฟรชประกาศ">
+                      <i class="fa-solid fa-rotate" id="btn-refresh-anc-icon"></i>
+                    </button>
+                    <button onclick="openAnnouncementModal()" id="btn-add-announcement" class="side-add-btn" style="display: none;">
+                      <i class="fa-solid fa-plus"></i> สร้างประกาศ
+                    </button>
+                  </div>
+                </div>
+                <div id="announcements-list" class="flagship-anc-list">
+                  <!-- Rendered dynamically via renderAnnouncementsUI -->
+                </div>
+              </div>
+
+              <!-- Teacher & Help Column -->
+              <div class="kru-teacher-panel">
+                <div class="kru-teacher-card">
+                  <img src="img/teacher_panittha.jpg" alt="ครูปณิฏฐา บุญยงค์" class="kru-teacher-photo" />
+                  <div class="kru-teacher-info">
+                    <div class="kru-teacher-role">ครูผู้สอนรายวิชาวิทยาการคำนวณ ม.4</div>
+                    <h3 class="kru-teacher-name">ครูปณิฏฐา บุญยงค์</h3>
+                    <p class="kru-teacher-school">กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี<br />โรงเรียนวังน้ำเย็นวิทยาคม</p>
+                  </div>
+                </div>
+
+                <div class="kru-contact-mini-grid">
+                  <button type="button" onclick="switchTab('contact')" class="kru-contact-tile">
+                    <span class="kru-tile-ico"><i class="fa-solid fa-comments"></i></span>
+                    <strong>ถามครูปณิฏฐา</strong>
+                    <small>สอบถามบทเรียนหรือแจ้งปัญหา</small>
+                  </button>
+                  <button type="button" onclick="switchTab('analytics')" class="kru-contact-tile">
+                    <span class="kru-tile-ico"><i class="fa-solid fa-chart-line"></i></span>
+                    <strong>ตรวจสอบคะแนน</strong>
+                    <small>ดูผลคะแนนใบงานและข้อสอบ</small>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </section>
+      <section id="tab-lessons" class="tab-content" style="display: none; padding: 20px 0 30px 0;">
+        <div class="container">
+          <div id="modules-container">
+
+  <!-- ============================================================== -->
+  <!-- SECTION: LESSONS (EMBEDDED-AI STYLE • GREEN - WHITE - BLACK)   -->
+  <!-- ============================================================== -->
+  <div class="lessons-embedded-wrapper" style="padding-top: 6px;">
+
+    <!-- 1. SECTION HEADER (depa-style / EmbeddedAI-style) -->
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap;">
+      <div>
+        <h2 class="text-2xl font-black text-[#0f172a] flex items-center gap-2.5 font-heading tracking-tight">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#107548] border border-emerald-200 flex items-center justify-center text-xl shadow-sm shrink-0">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <span>หลักสูตรบทเรียนออนไลน์</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+          วิทยาการคำนวณ ม.4 • ครอบคลุม 4 เสาหลักแนวคิดเชิงคำนวณ (Computational Thinking), วงจรการพัฒนาระบบ (SDLC 5 ขั้นตอน), การเขียนรายงานโครงงาน 5 บท และกรณีศึกษาเชิงประยุกต์
+        </p>
+      </div>
+      <div class="lessons-header-actions" style="display: flex; flex-direction: row; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%;">
+        <button onclick="openEbookModal()" class="btn-lesson-outline" style="white-space: nowrap; padding: 9px 16px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-book-bookmark text-[#107548]"></i> เปิด E-Book หนังสือเรียน
+        </button>
+        <a href="https://docs.google.com/presentation/d/1dD2oGk7sxJ4mDpGfcFwCwqtPf1bpyQzvPlNtX74Dw9Y/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn-lesson-dark" style="white-space: nowrap; padding: 9px 16px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-file-powerpoint text-amber-400"></i> สไลด์ประกอบการสอน ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- 2. QUICK LEARNING NOTICE BANNER -->
+    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 12px 18px; margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+      <div style="font-size: 0.84rem; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-circle-info text-[#107548]" style="font-size: 1.05rem;"></i>
+        <span><strong>คำแนะนำ:</strong> คลิก <strong>"เข้าเรียนฉบับเต็ม"</strong> เพื่อเปิดบทเรียนดิจิทัล หรือคลิก <strong>"สไลด์"</strong> เพื่อเปิด Google Slides ทบทวนเนื้อหา</span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-white border border-emerald-300 text-[#107548]">
+          <i class="fa-solid fa-shield-check mr-1"></i> ตัวชี้วัด ว 4.2 ม.4/1
+        </span>
+      </div>
+    </div>
+
+    <!-- 3. FLAGSHIP 2 MAJOR UNITS (2 หน่วยการเรียนรู้หลัก • คอลัมน์คู่เด่นชัด) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+      <!-- UNIT 1 CARD -->
+      <div class="lesson-card">
+        <div class="lesson-card-header">
+          <div class="flex items-center justify-between mb-3">
+            <span class="lesson-badge-chapter">
+              <i class="fa-solid fa-bookmark"></i> หน่วยการเรียนรู้ที่ 1
+            </span>
+            <span class="lesson-badge-clock">
+              <i class="fa-regular fa-clock"></i> 20 คาบ (ชั่วโมง)
+            </span>
+          </div>
+
+          <h3 class="lesson-card-title text-xl" onclick="window.open('unit1.html', '_blank')">
+            แนวคิดเชิงคำนวณในการพัฒนาโครงงาน
+          </h3>
+          <p class="lesson-card-subtitle">Computational Thinking in Project Development</p>
+          <p class="lesson-card-desc">
+            ศึกษา 4 องค์ประกอบของแนวคิดเชิงคำนวณ การแก้ปัญหาด้วยวงจรการพัฒนาระบบ SDLC 5 ขั้นตอน การวางแผนด้วย Gantt Chart แผนภาพ DFD พีระมิดการทดสอบ และโครงสร้างการเขียนรายงานโครงงานคอมพิวเตอร์ 5 บท
+          </p>
+
+          <!-- Key Subtopics List -->
+          <div class="lesson-topics-box">
+            <div class="lesson-topics-title">
+              <i class="fa-solid fa-list-check text-[#107548]"></i> สาระสำคัญประจำหน่วย (3 หัวข้อหลัก):
+            </div>
+            <ul class="lesson-topics-list">
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>1.1 แนวคิดเชิงคำนวณ 4 เสาหลัก:</strong> Decomposition, Pattern, Abstraction, Algorithm Design &amp; Flowgorithm</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>1.2 วงจรการพัฒนาระบบ (SDLC):</strong> 5 ขั้นตอน, ผัง Gantt Chart 20 สัปดาห์, แผนภาพ DFD, พีระมิดทดสอบ 4 ระดับ</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>1.3 การเขียนรายงานโครงงาน:</strong> โครงสร้าง 3 ส่วนหลัก 5 บท, ผังเค้าโครงโครงงาน (Proposal) &amp; บรรณานุกรม APA</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lesson-card-footer">
+          <div class="flex items-center gap-2 flex-wrap">
+            <a href="unit1.html" target="_blank" class="btn-lesson-primary">
+              <i class="fa-solid fa-book-open"></i> เข้าเรียนฉบับเต็ม
+            </a>
+            <a href="https://ktpedu.github.io/flowchart/" target="_blank" rel="noopener noreferrer" class="btn-lesson-outline" style="color: #059669; border-color: #a7f3d0; background: #ecfdf5;">
+              <i class="fa-solid fa-diagram-project"></i> การเขียนผังงาน ↗
+            </a>
+            <button onclick="openSlideModal('sld-1')" class="btn-lesson-outline">
+              <i class="fa-solid fa-file-powerpoint text-amber-500"></i> สไลด์
+            </button>
+          </div>
+          <a href="javascript:void(0)" onclick="switchTab('quizzes')" class="btn-lesson-subtle">
+            <i class="fa-solid fa-clipboard-check text-[#107548]"></i> แบบทดสอบ
+          </a>
+        </div>
+      </div>
+
+      <!-- UNIT 2 CARD -->
+      <div class="lesson-card">
+        <div class="lesson-card-header">
+          <div class="flex items-center justify-between mb-3">
+            <span class="lesson-badge-chapter">
+              <i class="fa-solid fa-bookmark"></i> หน่วยการเรียนรู้ที่ 2
+            </span>
+            <span class="lesson-badge-clock">
+              <i class="fa-regular fa-clock"></i> 20 คาบ (ชั่วโมง)
+            </span>
+          </div>
+
+          <h3 class="lesson-card-title text-xl" onclick="window.open('unit2.html', '_blank')">
+            การประยุกต์ใช้แนวคิดเชิงคำนวณเพื่อพัฒนาโครงงาน
+          </h3>
+          <p class="lesson-card-subtitle">Applied Computational Thinking in Project Development</p>
+          <p class="lesson-card-desc">
+            การนำแนวคิดเชิงคำนวณและวงจร SDLC มาประยุกต์ใช้แก้ปัญหาจริงผ่าน 2 กรณีศึกษา ได้แก่ เว็บแอปพลิเคชันแนะนำการใช้งานห้องสมุด และแอปพลิเคชันแจ้งเตือนการกินยา nMeMo พร้อมการประเมินและทดสอบระบบ
+          </p>
+
+          <!-- Key Subtopics List -->
+          <div class="lesson-topics-box">
+            <div class="lesson-topics-title">
+              <i class="fa-solid fa-list-check text-[#107548]"></i> สาระสำคัญประจำหน่วย (3 กรณีศึกษา):
+            </div>
+            <ul class="lesson-topics-list">
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>2.1 กรณีศึกษาที่ 1 (ห้องสมุด):</strong> ระบบแนะนำการใช้งานห้องสมุด ค้นหาหมวดดิวอี้ ผังชั้นวาง 2D แบบ Responsive Web</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>2.2 กรณีศึกษาที่ 2 (แอปยา):</strong> โปรแกรมแจ้งเตือนกินยา nMeMo (Health Tech) วิเคราะห์ปัญหาผู้สูงอายุ &amp; UI</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <span><strong>2.3 การประเมินและการทดสอบ:</strong> เทคนิคการทดสอบระบบ (Black-box &amp; White-box), ประเมินความพึงพอใจ &amp; สรุปผล</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lesson-card-footer">
+          <div class="flex items-center gap-2">
+            <a href="unit2.html" target="_blank" class="btn-lesson-primary">
+              <i class="fa-solid fa-book-open"></i> เข้าเรียนฉบับเต็ม
+            </a>
+            <button onclick="openSlideModal('sld-2')" class="btn-lesson-outline">
+              <i class="fa-solid fa-file-powerpoint text-amber-500"></i> สไลด์
+            </button>
+          </div>
+          <a href="javascript:void(0)" onclick="switchTab('quizzes')" class="btn-lesson-subtle">
+            <i class="fa-solid fa-clipboard-check text-[#107548]"></i> แบบทดสอบ
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           TAB 3: MEDIA & SLIDES
+           ==================================================================== -->
+      <section id="tab-media" class="tab-content" style="display: none; padding: 30px 0;">
+        <div class="container">
+          <div class="thairath-section-header">
+            <div>
+              <div class="thairath-section-title">
+                <i class="fa-solid fa-circle-play text-rose-600"></i> คลังสื่อวิดีทัศน์และสไลด์ประกอบการสอน
+              </div>
+              <div class="thairath-section-subtitle">
+                สื่อมัลติมีเดียประกอบการเรียนรู้ วิดีทัศน์การสอน และสไลด์สรุปสาระสำคัญ
+              </div>
+            </div>
+            <span class="thairath-view-all" onclick="openSlideDeck(1)">เปิดดูสไลด์ประกอบการสอนทั้งหมด ></span>
+          </div>
+
+          <!-- Slides Section -->
+          <div class="card" style="margin-bottom: 30px;">
+            <h3 style="font-size: 1.15rem; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+              <i class="fa-solid fa-file-powerpoint" style="color: var(--accent-amber);"></i> สไลด์สรุปสาระสำคัญประจำหน่วยการเรียนรู้
+            </h3>
+            <div id="slides-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Videos Section -->
+          <div class="card">
+            <h3 style="font-size: 1.15rem; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+              <i class="fa-solid fa-film" style="color: var(--accent-rose);"></i> สื่อวิดีทัศน์ประกอบการสอนประจำรายวิชา (Video Lectures)
+            </h3>
+            <div id="videos-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           TAB 4: E-BOOK READER
+           ==================================================================== -->
+      <section id="tab-ebook" class="tab-content" style="display: none; padding: 30px 0;">
+        <div class="container">
+          <div class="thairath-section-header">
+            <div>
+              <div class="thairath-section-title">
+                <i class="fa-solid fa-book-bookmark text-emerald-600"></i> คู่มือนักเรียน (E-Book) วิทยาการคำนวณ ม.4 ฉบับสมบูรณ์ (16 หน้า)
+              </div>
+              <div class="thairath-section-subtitle">
+                รายวิชาพื้นฐานวิทยาศาสตร์และเทคโนโลยี เทคโนโลยี (วิทยาการคำนวณ) ม.4 ตามหลักสูตรแกนกลางฯ (ว 4.2 ม.4/1) สรุปเนื้อหาเข้มข้น ผังงาน SDLC ตารางเค้าโครงโครงงาน จริยธรรมดิจิทัล และแบบฝึกทักษะ
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <a href="textbook_m4.pdf" download="student_handbook_m4.pdf" class="btn btn-primary" style="padding: 6px 16px; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; background: #0284c7; border-color: #0284c7;">
+                <i class="fa-solid fa-download"></i> ดาวน์โหลด PDF คู่มือนักเรียน (16 หน้า)
+              </a>
+              <a href="textbook_m4.pdf" target="_blank" class="btn btn-outline" style="padding: 6px 16px; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดอ่านแยกหน้าต่าง
+              </a>
+              <button onclick="openEbookModal()" class="btn btn-emerald" style="padding: 6px 16px; font-size: 0.84rem;">
+                <i class="fa-solid fa-up-right-and-down-left-from-center"></i> ขยายอ่านเต็มหน้าจอ
+              </button>
+            </div>
+          </div>
+
+          <div class="student-sidebar-grid">
+            <div class="card" style="padding: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="font-size: 1.05rem; display: flex; align-items: center; gap: 8px; font-weight: 700;">
+                  <i class="fa-solid fa-list-ol" style="color: var(--accent-emerald);"></i> สารบัญคู่มือนักเรียน
+                </h3>
+                <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #059669; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;">16 หน้า</span>
+              </div>
+              <div id="ebook-chapters-list" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; max-height: 640px; overflow-y: auto; padding-right: 4px;">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <div class="card" style="padding: 10px; background: #ffffff; min-height: 720px; display: flex; flex-direction: column; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; color: var(--text-muted); font-size: 0.85rem; border-bottom: 1px solid var(--border-color);">
+                <span style="display: flex; align-items: center; gap: 8px; font-weight: 600;"><i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> textbook_m4.pdf (คู่มือนักเรียนฉบับสมบูรณ์ 16 หน้า • สรุปเนื้อหา กิจกรรม และผังงาน ไม่มีเฉลย)</span>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                  <a href="textbook_m4.pdf" target="_blank" style="color: #0284c7; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;"><i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดแท็บใหม่</a>
+                  <a href="textbook_m4.pdf" download="student_handbook_m4.pdf" style="color: var(--primary-color); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;"><i class="fa-solid fa-download"></i> ดาวน์โหลด</a>
+                </div>
+              </div>
+              <iframe id="ebook-tab-iframe" src="textbook_m4.pdf#page=1" style="width: 100%; height: 700px; border: none; border-radius: var(--radius-md); flex: 1;"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           TAB 5: WORKSHEETS & DOWNLOADS
+           ==================================================================== -->
+      <!-- ====================================================================
+           TAB 5: WORKSHEETS & LEARNING ACTIVITIES
+           ==================================================================== -->
+      <section id="tab-worksheets" class="tab-content" style="display: none; padding: 18px 0 35px 0;">
+        <div class="container">
+          
+          <!-- Unified Modern Header: Title + Category Segmented Switcher in ONE row -->
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap;">
+            <div>
+              <h2 style="font-size: 1.45rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0; font-family: 'Kanit', sans-serif;">
+                <div style="width: 42px; height: 42px; border-radius: 12px; background: #ecfdf5; color: #107548; border: 1.5px solid #a7f3d0; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; box-shadow: 0 2px 8px rgba(16, 117, 72, 0.1);">
+                  <i class="fa-solid fa-file-pen"></i>
+                </div>
+                <span>คลังใบงาน &amp; กิจกรรมปฏิบัติการ (Worksheets &amp; Lab)</span>
+              </h2>
+              <p style="font-size: 0.85rem; color: #475569; margin: 5px 0 0 0; font-weight: 500;">
+                วิทยาการคำนวณ ม.4 • ทำออนไลน์ หรือดาวน์โหลด PDF ไปทำใน GoodNotes / iPad / สั่งพิมพ์ได้ทันที
+              </p>
+            </div>
+
+            <!-- Two Clear Category Tabs (ทฤษฎี vs ปฏิบัติการ) -->
+            <div class="ws-cat-switcher-wrap">
+              <button id="ws-cat-btn-theory" onclick="setWorksheetCategory('theory')" class="ws-cat-pill active theory">
+                <i class="fa-solid fa-file-lines text-emerald-700"></i>
+                <span>1. ใบงานทฤษฎี &amp; โครงงาน</span>
+                <span class="ws-pill-counter">6 ฉบับ</span>
+              </button>
+              <button id="ws-cat-btn-practical" onclick="setWorksheetCategory('practical')" class="ws-cat-pill">
+                <i class="fa-solid fa-laptop-code text-emerald-600"></i>
+                <span>2. ปฏิบัติการ Lab (Flowchart &amp; Python)</span>
+                <span class="ws-pill-counter">40 ข้อ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Tool Strip (Flowgorithm Download & Guide in practical mode only) -->
+          <div id="ws-category-banner"></div>
+
+          <!-- Sub-Filter Tabs (One Clean Row: Unit 1 / Unit 2 or Lab 1 / 2 / 3) -->
+          <div id="ws-subfilter-container" style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;"></div>
+
+          <!-- Worksheets Grid (Spacious 3-Column Layout, Never 4-column squished) -->
+          <div id="worksheets-grid" class="worksheets-responsive-grid"></div>
+
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           TAB 6: ASSIGNMENTS (SUBMIT WORK)
+           ==================================================================== -->
+      <section id="tab-assignments" class="tab-content" style="display: none; padding: 30px 0;">
+        <div class="container">
+          <div class="thairath-section-header">
+            <div>
+              <div class="thairath-section-title">
+                <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> ส่งผลงานโครงงานและภาระงานออนไลน์
+              </div>
+              <div class="thairath-section-subtitle">
+                ส่งไฟล์ผลงาน (PDF, Word, รูปภาพ, .fprg, .py) หรือแนบลิงก์ Colab/Drive พร้อมตรวจเช็คผลการให้คะแนนจากครู
+              </div>
+            </div>
+
+          </div>
+
+          <div class="student-asg-layout">
+            <div class="card">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+                <h3 style="font-size: 1.15rem; margin: 0; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                  <i class="fa-solid fa-list-check" style="color: var(--accent-emerald);"></i> รายการใบงานที่มอบหมาย
+                </h3>
+              </div>
+              
+              <!-- Category Filter in Assignments Tab -->
+              <div style="display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap;">
+                <button type="button" id="asg-filter-btn-theory" onclick="filterAssignmentsCategory('theory')" class="btn-asg-filter active">
+                  <i class="fa-solid fa-file-lines mr-1 text-emerald-700"></i> ทฤษฎี & โครงงาน (6)
+                </button>
+                <button type="button" id="asg-filter-btn-practical" onclick="filterAssignmentsCategory('practical')" class="btn-asg-filter">
+                  <i class="fa-solid fa-laptop-code mr-1 text-emerald-600"></i> ปฏิบัติการ Lab (4)
+                </button>
+                <button type="button" id="asg-filter-btn-all" onclick="filterAssignmentsCategory('all')" class="btn-asg-filter">
+                  <i class="fa-solid fa-layer-group mr-1 text-slate-500"></i> ทั้งหมด (10)
+                </button>
+              </div>
+              <div id="assignments-list" style="display: flex; flex-direction: column; gap: 14px;">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size: 1.15rem; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                <i class="fa-solid fa-inbox" style="color: var(--primary-color);"></i> รายการงานที่ยื่นส่งในระบบ
+              </h3>
+              <div id="submissions-list" style="display: flex; flex-direction: column; gap: 14px;">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+
+
+      <!-- ====================================================================
+           TAB 8: QUIZZES & EXAMS
+           ==================================================================== -->
+      <!-- ====================================================================
+           TAB 8: QUIZZES & EXAMS
+           ==================================================================== -->
+      <section id="tab-quizzes" class="tab-content" style="display: none; padding: 24px 0 30px 0;">
+        <div class="container">
+          <div style="background: rgba(245, 158, 11, 0.08); border-left: 4px solid #f59e0b; border-radius: 12px; padding: 12px 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <div style="font-size: 0.84rem; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+              <i class="fa-solid fa-shield-halved text-amber-500" style="font-size: 1.1rem;"></i>
+              <span><strong>กติกาการสอบ:</strong> นักเรียนเข้าสอบได้คนละ <strong>1 ครั้งต่อชุด</strong> ระบบตรวจคำตอบและบันทึกคะแนนอัตโนมัติทันทีที่กดส่ง</span>
+            </div>
+            <button type="button" onclick="switchTab('analytics')" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.76rem; font-weight: 700; border-color: #f59e0b; color: #b45309;">
+              <i class="fa-solid fa-trophy mr-1"></i> เช็คอันดับคะแนน
+            </button>
+          </div>
+          <div class="thairath-section-header">
+            <div>
+              <div class="thairath-section-title">
+                <i class="fa-solid fa-clipboard-check text-amber-500"></i> คลังแบบทดสอบและห้องสอบออนไลน์
+              </div>
+              <div class="thairath-section-subtitle">
+                ทำแบบทดสอบวัดความรู้ ตรวจคำตอบอัตโนมัติพร้อมเฉลยละเอียด และทราบคะแนนทันที
+              </div>
+            </div>
+            <span class="thairath-view-all" onclick="filterQuizCategory('all')">แบบทดสอบทั้งหมด ></span>
+          </div>
+
+          <!-- Category filter buttons -->
+          <div class="quiz-cat-bar" style="display: flex; gap: 8px; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; margin-bottom: 24px; font-weight: 600; font-size: 0.9rem; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+            <button onclick="filterQuizCategory('all')" id="qtab-all" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--thairath-green); font-family: inherit; font-weight: 700; white-space: nowrap; flex-shrink: 0;">แบบทดสอบทั้งหมด (6 ชุด)</button>
+            <button onclick="filterQuizCategory('pretest')" id="qtab-pretest" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-family: inherit; white-space: nowrap; flex-shrink: 0;">แบบทดสอบก่อนเรียน (Pre-test)</button>
+            <button onclick="filterQuizCategory('unit')" id="qtab-unit" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-family: inherit; white-space: nowrap; flex-shrink: 0;">แบบทดสอบท้ายหน่วย</button>
+            <button onclick="filterQuizCategory('midterm')" id="qtab-midterm" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-family: inherit; white-space: nowrap; flex-shrink: 0;">ข้อสอบกลางภาคเรียน</button>
+            <button onclick="filterQuizCategory('final')" id="qtab-final" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-family: inherit; white-space: nowrap; flex-shrink: 0;">ข้อสอบปลายภาคเรียน</button>
+          </div>
+
+          <div id="quizzes-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px;">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           TAB 9: CS LAB / CT TOOLS
+           ==================================================================== -->
+      <section id="tab-ct-tools" class="tab-content" style="display: none; padding: 30px 0;">
+        <div class="container">
+          <div class="thairath-section-header">
+            <div>
+              <div class="thairath-section-title">
+                <i class="fa-solid fa-flask text-purple-600"></i> CS Lab & เครื่องมือจำลอง Computational Thinking
+              </div>
+              <div class="thairath-section-subtitle">
+                ทดลองปฏิบัติจริงเพื่อสร้างความเข้าใจในองค์ประกอบของแนวคิดเชิงคำนวณ 4 มิติ และวงจร SDLC
+              </div>
+            </div>
+          </div>
+
+          <!-- Widget 1: Decomposition -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+              <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: rgba(124, 58, 237, 0.12); color: #7c3aed; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                <i class="fa-solid fa-sitemap"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 1.2rem; font-weight: 700;">1. เครื่องมือจำลองการแตกย่อยปัญหา (Decomposition Solver)</h3>
+                <p style="color: var(--text-muted); font-size: 0.88rem;">ใส่ชื่อปัญหาใหญ่ในชีวิตจริง แล้วระบบจะช่วยวิเคราะห์ย่อยเป็น 4 ปัญหาย่อยตามหลักวิชาการ</p>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+              <input type="text" id="dt-problem-input" placeholder="เช่น การทำโครงงานแอปจองคิวอาหารในโรงเรียน..." style="flex: 1; padding: 12px 18px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-family: inherit; font-size: 0.95rem; background: var(--surface-color); color: var(--text-main);">
+              <button onclick="runDecompositionTool()" class="btn" style="background-color: #7c3aed; color: white;">
+                <i class="fa-solid fa-bolt"></i> วิเคราะห์ย่อยปัญหา
+              </button>
+            </div>
+
+            <div id="dt-result" style="display: none; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+              <!-- Output dynamically -->
+            </div>
+          </div>
+
+          <!-- Widget 2: SDLC Timeline -->
+          <div class="card">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+              <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--primary-subtle); color: var(--thairath-green); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 1.2rem; font-weight: 700;">2. เครื่องมือคำนวณวงจร SDLC 5 ขั้นตอน (Gantt Chart Interactive)</h3>
+                <p style="color: var(--text-muted); font-size: 0.88rem;">วางแผนระยะเวลาการทำโครงงาน 5 ขั้นตอนเพื่อนำไปใส่ในบทที่ 3 ของรายงานโครงงาน</p>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; font-size: 0.88rem; margin-bottom: 20px;">
+              <div style="background: var(--surface-secondary); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <label style="font-weight: 600; display: block; margin-bottom: 6px;">1. วางแผน (Plan)</label>
+                <input type="number" id="sdlc-p1" value="2" min="1" max="8" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; font-weight: 700; color: var(--primary-color);"> สัปดาห์
+              </div>
+              <div style="background: var(--surface-secondary); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <label style="font-weight: 600; display: block; margin-bottom: 6px;">2. วิเคราะห์ (Analysis)</label>
+                <input type="number" id="sdlc-p2" value="2" min="1" max="8" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; font-weight: 700; color: var(--primary-color);"> สัปดาห์
+              </div>
+              <div style="background: var(--surface-secondary); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <label style="font-weight: 600; display: block; margin-bottom: 6px;">3. ออกแบบ (Design)</label>
+                <input type="number" id="sdlc-p3" value="3" min="1" max="8" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; font-weight: 700; color: var(--primary-color);"> สัปดาห์
+              </div>
+              <div style="background: var(--surface-secondary); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <label style="font-weight: 600; display: block; margin-bottom: 6px;">4. พัฒนา & ทดสอบ</label>
+                <input type="number" id="sdlc-p4" value="5" min="1" max="8" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; font-weight: 700; color: var(--primary-color);"> สัปดาห์
+              </div>
+              <div style="background: var(--surface-secondary); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <label style="font-weight: 600; display: block; margin-bottom: 6px;">5. บำรุงรักษา</label>
+                <input type="number" id="sdlc-p5" value="2" min="1" max="8" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; font-weight: 700; color: var(--primary-color);"> สัปดาห์
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; background: var(--primary-subtle); padding: 16px 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <div>
+                <span style="font-weight: 700; color: var(--primary-dark);">รวมระยะเวลาพัฒนาโครงงานทั้งหมด:</span>
+                <span id="sdlc-total-weeks" style="font-weight: 800; font-size: 1.1rem; color: var(--thairath-green); margin-left: 8px;">14 สัปดาห์ (~3.5 เดือน)</span>
+              </div>
+              <button onclick="calculateSDLC()" class="btn btn-primary" style="padding: 8px 20px;">
+                คำนวณแผนงาน
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           TAB 10: TEACHER CONSOLE
+           ==================================================================== -->
+      <section id="tab-teacher" class="tab-content" style="display: none; padding: 30px 0;">
+        <div class="container">
+          <div class="thairath-section-header">
+            <div>
+              <div class="thairath-section-title">
+                <i class="fa-solid fa-chalkboard-user text-amber-600"></i> ระบบบริหารการจัดการเรียนรู้สำหรับครูผู้สอน (Teacher Console)
+              </div>
+              <div class="thairath-section-subtitle">
+                ตรวจงาน ให้คะแนนโครงงาน 5 บท ตอบคำถามนักเรียน และสร้างประกาศ
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <button onclick="openChangePasswordModal()" class="btn btn-outline" style="padding: 6px 14px; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-key"></i> เปลี่ยนรหัสผ่านครู
+              </button>
+              <button onclick="openAnnouncementModal()" class="btn btn-amber" style="padding: 6px 16px; font-size: 0.84rem;">
+                <i class="fa-solid fa-bullhorn"></i> สร้างประกาศใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="teacher-grading-grid">
+            <div class="card" style="padding: 20px;">
+              
+              <!-- 1. CATEGORY SELECTION TABS (ทฤษฎี & โครงงาน VS ปฏิบัติการ Flowchart Lab VS รวมทุกงาน) -->
+              <div class="teacher-cat-switcher-grid" style="margin-bottom: 16px;">
+                <!-- Tab 1: Theory -->
+                <button type="button" id="btn-t-subs-cat-theory" onclick="filterTeacherSubmissionsCategory('theory')" class="teacher-cat-card active-theory" style="padding: 12px 14px; border-radius: 14px; border: 2px solid #107548; background: #f0fdf4; cursor: pointer; text-align: left; transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #107548; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                      <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div>
+                      <div style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.95rem; color: #0f172a;">1. งานทฤษฎี & โครงงาน</div>
+                      <div style="font-size: 0.74rem; color: #64748b;">ใบงาน 1.1-2.3 (6 ฉบับ) • โครงงาน 5 บท</div>
+                    </div>
+                  </div>
+                  <span id="badge-cat-theory-count" style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.8rem; padding: 3px 9px; border-radius: 999px; background: #dcfce7; color: #107548; border: 1px solid #bbf7d0; white-space: nowrap;">
+                    0 รายการ
+                  </span>
+                </button>
+
+                <!-- Tab 2: Practical (Flowchart Lab) -->
+                <button type="button" id="btn-t-subs-cat-practical" onclick="filterTeacherSubmissionsCategory('practical')" class="teacher-cat-card" style="padding: 12px 14px; border-radius: 14px; border: 2px solid #e2e8f0; background: #ffffff; cursor: pointer; text-align: left; transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #059669; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                      <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <div>
+                      <div style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.95rem; color: #0f172a;">2. งานปฏิบัติการ Lab (Flowchart &amp; Python)</div>
+                      <div style="font-size: 0.74rem; color: #64748b;">ใบงานปฏิบัติ 4 ชุด (40 ข้อ) • ไฟล์ .fprg / .py</div>
+                    </div>
+                  </div>
+                  <span id="badge-cat-practical-count" style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.8rem; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #64748b; white-space: nowrap;">
+                    0 รายการ
+                  </span>
+                </button>
+
+                <!-- Tab 3: All -->
+                <button type="button" id="btn-t-subs-cat-all" onclick="filterTeacherSubmissionsCategory('all')" class="teacher-cat-card" style="padding: 12px 16px; border-radius: 14px; border: 2px solid #e2e8f0; background: #ffffff; cursor: pointer; text-align: center; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 95px;">
+                  <div style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.88rem; color: #334155; display: flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-layer-group" style="color: #64748b;"></i> รวมทุกงาน
+                  </div>
+                  <span id="badge-cat-all-count" style="font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.76rem; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #64748b; margin-top: 3px;">
+                    0 รายการ
+                  </span>
+                </button>
+              </div>
+
+              <!-- 2. CONTROLS TOOLBAR (Status Toggles + Assignment Dropdown + Classroom Filter) -->
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                  <!-- Status Toggle: รอตรวจ vs ส่งกลับแก้ไข vs ตรวจแล้ว -->
+                  <div style="display: inline-flex; background: #ffffff; padding: 3px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
+                    <button type="button" id="btn-subs-status-submitted" onclick="setTeacherSubmissionsStatus('submitted')" class="btn-status-toggle active-submitted" style="padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s;">
+                      <i class="fa-solid fa-clock-rotate-left mr-1"></i> รอตรวจ
+                    </button>
+                    <button type="button" id="btn-subs-status-returned" onclick="setTeacherSubmissionsStatus('returned')" class="btn-status-toggle" style="padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s;">
+                      <i class="fa-solid fa-rotate-left mr-1"></i> ส่งกลับแก้ไข
+                    </button>
+                    <button type="button" id="btn-subs-status-graded" onclick="setTeacherSubmissionsStatus('graded')" class="btn-status-toggle" style="padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s;">
+                      <i class="fa-solid fa-circle-check mr-1"></i> ตรวจแล้ว
+                    </button>
+                  </div>
+
+                  <!-- Assignment Selector & Refresh Button -->
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                      <label for="teacher-asg-filter" style="font-size: 0.78rem; font-weight: 700; color: #475569; white-space: nowrap;">
+                        <i class="fa-solid fa-filter"></i> ใบงาน:
+                      </label>
+                      <select id="teacher-asg-filter" onchange="filterTeacherByAssignment(this.value)" style="padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; font-size: 0.78rem; color: #0f172a; max-width: 260px; font-family: 'Sarabun', sans-serif;">
+                        <option value="all">ทุกใบงาน</option>
+                      </select>
+                    </div>
+                    <button type="button" onclick="loadTeacherData(true)" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.74rem; border-radius: 8px; cursor: pointer; background: #ffffff;" title="ดึงข้อมูลล่าสุดจาก Supabase Cloud">
+                      <i class="fa-solid fa-arrows-rotate mr-1"></i> รีเฟรช
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Classroom Filter Pills -->
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed #e2e8f0;">
+                  <span style="font-size: 0.76rem; font-weight: 700; color: #64748b; margin-right: 2px;">
+                    <i class="fa-solid fa-users"></i> ห้องเรียน:
+                  </span>
+                  <div id="teacher-submissions-filter-container" style="display: flex; gap: 5px; flex-wrap: wrap;"></div>
+                </div>
+              </div>
+
+              <!-- 3. SECTION HEADER -->
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding: 0 2px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="teacher-category-icon-indicator" style="width: 28px; height: 28px; border-radius: 8px; background: #f0fdf4; color: #107548; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
+                    <i class="fa-solid fa-file-lines"></i>
+                  </span>
+                  <h3 style="font-size: 1.05rem; margin: 0; font-family: 'Kanit', sans-serif; font-weight: 700; color: #0f172a;" id="teacher-submissions-title">
+                    งานทฤษฎี & โครงงาน (ที่รอครูตรวจ)
+                  </h3>
+                </div>
+                <span id="teacher-pending-badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-size: 0.78rem; font-weight: 700; padding: 3px 12px; border-radius: 999px;">
+                  0 รายการ
+                </span>
+              </div>
+
+              <!-- 4. SUBMISSIONS LIST -->
+              <div id="teacher-pending-submissions" style="display: flex; flex-direction: column; gap: 12px; max-height: 720px; overflow-y: auto; padding-right: 4px;">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size: 1.15rem; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                <i class="fa-solid fa-comments" style="color: var(--primary-color);"></i> คำถามและข้อซักถามจากนักเรียน
+              </h3>
+              <div id="teacher-questions-list" style="display: flex; flex-direction: column; gap: 14px;">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz Attempts & Retake Management (ระบบจัดการผลสอบและสิทธิ์การสอบซ้ำ) -->
+          <div class="card" style="margin-top: 24px; border-top: 4px solid #f59e0b;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+              <div>
+                <h3 style="font-size: 1.18rem; font-weight: 700; display: flex; align-items: center; gap: 10px; color: var(--text-main);">
+                  <i class="fa-solid fa-user-check text-amber-500"></i> จัดการผลการทดสอบ & สิทธิ์การสอบใหม่ (Quiz Retake Control)
+                </h3>
+                <p class="text-xs text-slate-500 mt-1">
+                  นักเรียนสอบได้เพียง 1 ครั้งต่อชุด หากต้องการให้นักเรียนสอบใหม่ คุณครูสามารถคลิก <strong>"ลบข้อมูลเพื่อสอบใหม่"</strong> เพื่อรีเซ็ตผลสอบในฐานข้อมูล
+                </p>
+              </div>
+
+              <!-- Action buttons & Refresh -->
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="loadTeacherQuizAttempts(true)" class="btn btn-outline" style="padding: 6px 14px; font-size: 0.82rem;">
+                  <i class="fa-solid fa-rotate-right"></i> รีเฟรชข้อมูล
+                </button>
+                <button type="button" onclick="promptClassQuizReset()" class="btn btn-danger" style="padding: 6px 14px; font-size: 0.82rem; background: #ef4444; color: white;">
+                  <i class="fa-solid fa-trash-can"></i> รีเซ็ตผลสอบทั้งห้อง
+                </button>
+              </div>
+            </div>
+
+            <!-- Filters -->
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; background: var(--surface-secondary); padding: 12px; border-radius: 12px;" class="border border-slate-200">
+              <div style="flex: 1; min-width: 160px;">
+                <label class="text-xs font-bold text-slate-600 block mb-1">เลือกชุดแบบทดสอบ:</label>
+                <select id="teacher-quiz-filter" onchange="filterTeacherQuizAttempts()" class="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white">
+                  <option value="all">ทั้งหมด ทุกชุดแบบทดสอบ</option>
+                  <option value="quiz-pre-unit1">แบบทดสอบก่อนเรียน หน่วยที่ 1 (10 ข้อ)</option>
+                  <option value="quiz-pre-unit2">แบบทดสอบก่อนเรียน หน่วยที่ 2 (10 ข้อ)</option>
+                  <option value="quiz-unit1">แบบทดสอบท้ายหน่วยที่ 1 (20 ข้อ)</option>
+                  <option value="quiz-unit2">แบบทดสอบท้ายหน่วยที่ 2 (20 ข้อ)</option>
+                  <option value="quiz-midterm">ข้อสอบวัดผลกลางภาค (20 ข้อ)</option>
+                  <option value="quiz-final">ข้อสอบวัดผลปลายภาค (20 ข้อ)</option>
+                </select>
+              </div>
+
+              <div style="flex: 1; min-width: 140px;">
+                <label class="text-xs font-bold text-slate-600 block mb-1">เลือกระดับชั้น/ห้อง:</label>
+                <select id="teacher-classroom-filter" onchange="filterTeacherQuizAttempts()" class="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white font-medium">
+                  <option value="all">ทุกห้องเรียน (ม.4/4, ม.4/9, ม.4/10, ม.4/12)</option>
+                  <option value="ม.4/4">ม.4/4</option>
+                  <option value="ม.4/9">ม.4/9</option>
+                  <option value="ม.4/10">ม.4/10</option>
+                  <option value="ม.4/12">ม.4/12</option>
+                  <option value="ม.4/1">ม.4/1</option>
+                  <option value="ม.4/2">ม.4/2</option>
+                  <option value="ม.4/3">ม.4/3</option>
+                  <option value="ม.4/5">ม.4/5</option>
+                  <option value="ม.4/6">ม.4/6</option>
+                  <option value="ม.4/7">ม.4/7</option>
+                  <option value="ม.4/8">ม.4/8</option>
+                  <option value="ม.4/11">ม.4/11</option>
+                </select>
+              </div>
+
+              <div style="flex: 1.5; min-width: 200px;">
+                <label class="text-xs font-bold text-slate-600 block mb-1">ค้นหาตามชื่อ หรือรหัสนักเรียน:</label>
+                <div class="relative">
+                  <input type="text" id="teacher-student-search" oninput="filterTeacherQuizAttempts()" placeholder="พิมพ์เลขประจำตัว 5 หลัก หรือชื่อ..." class="w-full text-xs p-2 pl-8 rounded-lg border border-slate-300 bg-white">
+                  <i class="fa-solid fa-search absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div id="teacher-quiz-stats-bar" class="text-xs text-slate-600 font-semibold mb-3 flex items-center justify-between">
+              <span>กำลังโหลดข้อมูลผลการสอบ...</span>
+            </div>
+
+            <!-- Quiz Attempts Table -->
+            <div style="overflow-x: auto; max-height: 480px; overflow-y: auto;" class="border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 z-10">
+                  <tr>
+                    <th class="p-3">รหัส</th>
+                    <th class="p-3">ชื่อ - นามสกุล</th>
+                    <th class="p-3">ห้อง</th>
+                    <th class="p-3">ชุดข้อสอบ</th>
+                    <th class="p-3">คะแนน</th>
+                    <th class="p-3">เวลาที่ใช้</th>
+                    <th class="p-3">ส่งเมื่อ</th>
+                    <th class="p-3 text-center">จัดการสิทธิ์สอบ</th>
+                  </tr>
+                </thead>
+                <tbody id="teacher-quiz-attempts-tbody" class="divide-y divide-slate-100 bg-white">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           TAB 11: CLASS ANALYTICS
+           ==================================================================== -->
+      <section id="tab-analytics" class="tab-content" style="display: none; padding: 30px 0;">
+        <div class="container">
+          <div class="thairath-section-header">
+            <div>
+              <div class="thairath-section-title">
+                <i class="fa-solid fa-chart-line text-indigo-500"></i> วิเคราะห์ผลการเรียน & อันดับชั้นเรียน (Analytics)
+              </div>
+              <div class="thairath-section-subtitle">
+                รายงานสรุปผลการเรียนรู้ กราฟเปรียบเทียบคะแนน และทำเนียบผลการเรียนรู้ของนักเรียน
+              </div>
+            </div>
+          </div>
+
+          <!-- Pre-test vs Post-test Learning Gain Report (Phase 3 Pedagogy) -->
+          <div id="prepost-analytics-panel" class="card" style="margin-bottom: 22px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+              <div>
+                <h3 style="font-size: 1.12rem; margin: 0; display: flex; align-items: center; gap: 9px; font-weight: 700; color: #0f172a;">
+                  <i class="fa-solid fa-arrow-trend-up" style="color: #15803d;"></i>
+                  รายงานพัฒนาการเรียนรู้ (Pre-test vs Post-test)
+                </h3>
+                <p style="font-size: 0.82rem; color: #64748b; margin: 3px 0 0 0;">เปรียบเทียบผลคะแนนก่อนเรียนกับผลทดสอบท้ายหน่วย/กลางภาค/ปลายภาค เพื่อติดตามความก้าวหน้า</p>
+              </div>
+              <span id="prepost-gain-badge" style="padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">
+                กำลังโหลดข้อมูลพัฒนาการ...
+              </span>
+            </div>
+            <div id="prepost-metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px;">
+              <!-- Populated dynamically by loadAnalyticsData() -->
+            </div>
+            <div id="prepost-recommendation" style="background: #f8faf8; border: 1px solid #e6ece3; border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; color: #334155; line-height: 1.55;">
+              เข้าสู่ระบบและทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อเปรียบเทียบความก้าวหน้าหลังเรียน
+            </div>
+          </div>
+
+          <div class="student-analytics-grid">
+            <div class="card">
+              <h3 style="font-size: 1.15rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                <i class="fa-solid fa-chart-bar" style="color: var(--thairath-green);"></i> กราฟเปรียบเทียบคะแนนสะสมของนักเรียน
+              </h3>
+              <div style="height: 300px; position: relative;">
+                <canvas id="analyticsChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size: 1.15rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                <i class="fa-solid fa-trophy" style="color: var(--accent-amber);"></i> ทำเนียบผลการเรียนรู้ (Leaderboard)
+              </h3>
+              <div id="leaderboard-list" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           TAB 12: ADMIN CONTROL
+           ==================================================================== -->
+      <section id="tab-admin" class="tab-content" style="display: none; padding: 30px 0;">
+        <div class="container">
+          <div class="thairath-section-header">
+            <div>
+              <div class="thairath-section-title">
+                <i class="fa-solid fa-user-shield text-rose-600"></i> ระบบบริหารจัดการสำหรับผู้ดูแลระบบ (Admin Center)
+              </div>
+              <div class="thairath-section-subtitle">
+                จัดการสิทธิ์ผู้ใช้งาน บัญชีสมาชิก และระบบฐานข้อมูล Supabase Cloud
+              </div>
+            </div>
+            <button onclick="openAddUserModal()" class="btn btn-primary" style="padding: 6px 16px; font-size: 0.84rem;">
+              + เพิ่มผู้ใช้งานใหม่
+            </button>
+          </div>
+
+          <!-- Supabase Cloud Database Management Card -->
+          <div class="card" style="margin-bottom: 24px; border-left: 4px solid #3ecf8e; background: var(--surface-primary); box-shadow: 0 4px 15px rgba(62, 207, 142, 0.08);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+              <div style="flex: 1; min-width: 280px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                  <span style="background: rgba(62, 207, 142, 0.15); color: #059669; font-weight: 800; font-size: 0.75rem; padding: 3px 10px; border-radius: 999px;">
+                    <i class="fa-solid fa-database mr-1"></i> PostgreSQL Cloud Database
+                  </span>
+                  <span id="supabase-connection-badge" style="font-size: 0.78rem; font-weight: 700; color: #d97706; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> กำลังตรวจสอบ...
+                  </span>
+                </div>
+                <h3 style="font-size: 1.2rem; display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 0 0 6px 0;">
+                  <i class="fa-solid fa-bolt" style="color: #3ecf8e;"></i> ระบบฐานข้อมูล Supabase Cloud Database
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.6;">
+                  ระบบจัดเก็บข้อมูลบน Supabase Cloud Database รองรับการบันทึกข้อมูลนักเรียน ผลสอบ 20 ข้อ และการส่งงานแบบอัตโนมัติ
+                </p>
+                <div id="supabase-details-box" style="margin-top: 10px; font-size: 0.82rem; color: var(--text-main); background: var(--surface-secondary); padding: 10px 14px; border-radius: 8px;">
+                  <div id="supabase-status-msg" style="color: var(--text-muted);">
+                    <i class="fa-solid fa-circle-info mr-1"></i> พร้อมใช้งานไฟล์ SQL Schema และสคริปต์ย้ายข้อมูล
+                  </div>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <button type="button" onclick="checkSupabaseStatusUI()" class="btn btn-outline" style="padding: 8px 14px; font-size: 0.84rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                  <i class="fa-solid fa-rotate"></i> ทดสอบเชื่อมต่อ
+                </button>
+                <button type="button" onclick="syncStudentsFromSupabaseUI()" class="btn btn-emerald" style="padding: 8px 14px; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: #059669; border-color: #059669;">
+                  <i class="fa-solid fa-users"></i> ซิงค์นักเรียนจาก Supabase
+                </button>
+                <button type="button" onclick="migrateAllToSupabaseUI()" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: #10b981; border-color: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> ย้ายข้อมูลขึ้น Supabase ทันที
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Roster Sync Card -->
+          <div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--thairath-green); background: var(--surface-primary);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+              <div>
+                <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 0 0 4px 0;">
+                  <i class="fa-solid fa-users-viewfinder" style="color: var(--thairath-green);"></i> รายชื่อนักเรียนในระบบ (Student Roster)
+                </h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                  ข้อมูลนักเรียนทุกห้อง (ม.4/4, ม.4/9, ม.4/10, ม.4/12) จัดเก็บและเชื่อมต่อผ่านฐานข้อมูล Supabase Cloud
+                </p>
+                <div id="admin-student-sync-stats" style="margin-top: 8px; font-size: 0.82rem; color: var(--text-main);">
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+                    <span style="font-weight: 700; color: var(--thairath-green);"><i class="fa-solid fa-circle-check mr-1"></i>พบในระบบ 145 คน (พร้อมใช้งาน)</span>
+                    <span style="background: var(--surface-secondary); padding: 2px 8px; border-radius: 6px; font-weight: 600;">ม.4/4: <strong>40</strong> คน</span>
+                    <span style="background: var(--surface-secondary); padding: 2px 8px; border-radius: 6px; font-weight: 600;">ม.4/9: <strong>35</strong> คน</span>
+                    <span style="background: var(--surface-secondary); padding: 2px 8px; border-radius: 6px; font-weight: 600;">ม.4/10: <strong>40</strong> คน</span>
+                    
+                    <span style="background: var(--surface-secondary); padding: 2px 8px; border-radius: 6px; font-weight: 600;">ม.4/12: <strong>30</strong> คน</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="btn-sync-students-now" onclick="syncStudentsFromGoogleSheetClient(false)" class="btn btn-emerald" style="padding: 8px 18px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0, 180, 0, 0.25);">
+                  <i class="fa-solid fa-arrows-rotate"></i> ซิงค์รายชื่อนักเรียนทันที (Sync Now)
+                </button>
+                <a href="https://supabase.com/dashboard/project/fsvlkoqsfmyaxaqxsoiy" target="_blank" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.85rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                  <i class="fa-solid fa-table"></i> เปิดตาราง Users บน Supabase
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 24px;">
+            <h3 style="font-size: 1.15rem; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+              <i class="fa-solid fa-users-gear" style="color: #7c3aed;"></i> รายชื่อผู้ใช้งานในระบบทั้งหมด
+            </h3>
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                <thead>
+                  <tr style="background: var(--surface-secondary); text-align: left; border-bottom: 1px solid var(--border-color);">
+                    <th style="padding: 12px;">รูปภาพ</th>
+                    <th style="padding: 12px;">Username</th>
+                    <th style="padding: 12px;">ชื่อ-นามสกุล</th>
+                    <th style="padding: 12px;">สิทธิ์ (Role)</th>
+                    <th style="padding: 12px; text-align: right;">การจัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-table">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Real-Time Supabase Sync Queue Monitor -->
+          <div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--thairath-green);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 0;">
+                  <i class="fa-solid fa-cloud-arrow-up" style="color: var(--thairath-green);"></i> ระบบติดตามฐานข้อมูล Supabase แบบเรียลไทม์
+                </h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+                  ระบบตรวจสอบความสมบูรณ์ของการบันทึกข้อมูล พร้อมระบบส่งซ้ำอัตโนมัติเมื่อเครือข่ายพร้อม
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="https://docs.google.com/spreadsheets/d/13n23D7lMUIwjwArmoOyOyY5eNSLz_a2Fw7Jkb2QqrWA/edit" target="_blank" class="btn btn-emerald" style="padding: 7px 16px; font-size: 0.82rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิด Supabase Table Editor
+                </a>
+                <button type="button" onclick="doRetryPendingSync()" id="btn-sync-retry" class="btn btn-secondary" style="padding: 7px 16px; font-size: 0.82rem; font-weight: 700;">
+                  <i class="fa-solid fa-arrows-rotate mr-1"></i> ประมวลผลข้อมูลที่รอดำเนินการ (Sync Now)
+                </button>
+              </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+              <div class="sync-stat-pill">
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">สถานะการเชื่อมต่อ:</span>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="pulse-glow" style="width: 8px; height: 8px; border-radius: 50%; background: var(--thairath-green); display: inline-block;"></span>
+                  <span style="font-weight: 800; font-size: 0.95rem; color: var(--thairath-green);">พร้อมใช้งาน (เชื่อมต่อระบบแล้ว)</span>
+                </div>
+              </div>
+              <div class="sync-stat-pill">
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">บันทึกสำเร็จทั้งหมด:</span>
+                <span id="sync-stat-success" style="font-weight: 800; font-size: 1.15rem; color: var(--text-main);">-</span>
+              </div>
+              <div class="sync-stat-pill">
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">คิวที่รอส่งซ้ำ (Offline Queue):</span>
+                <span id="sync-stat-pending" style="font-weight: 800; font-size: 1.15rem; color: var(--accent-amber);">-</span>
+              </div>
+              <div class="sync-stat-pill">
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">เวลาที่ซิงค์ล่าสุด:</span>
+                <span id="sync-stat-last-time" style="font-weight: 700; font-size: 0.85rem; color: var(--text-main);">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                <i class="fa-solid fa-clock-rotate-left" style="color: var(--thairath-green);"></i> ประวัติการบันทึกข้อมูล (Activity Logs)
+              </h3>
+              <button onclick="testSyncTrigger()" class="btn btn-emerald" style="padding: 6px 14px; font-size: 0.8rem;">
+                <i class="fa-solid fa-rotate"></i> ทดสอบการเชื่อมโยงข้อมูล
+              </button>
+            </div>
+            <div id="admin-sync-logs" style="display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; font-family: monospace; font-size: 0.8rem;">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           TAB 13: CONTACT TEACHER & Q&A
+           ==================================================================== -->
+      <section id="tab-contact" class="tab-content" style="display: none; padding: 30px 0;">
+        <div class="container">
+          <div class="thairath-section-header">
+            <div>
+              <div class="thairath-section-title">
+                <i class="fa-solid fa-comment-dots text-emerald-600"></i> ติดต่อครูผู้สอน & ขอคำปรึกษาโครงงาน
+              </div>
+              <div class="thairath-section-subtitle">
+                ช่องทางติดต่อครูปณิฏฐา บุญยงค์ และส่งข้อความสอบถามออนไลน์
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-grid-layout">
+            <!-- Teacher Profile Card -->
+            <div class="card" style="text-align: center; padding: 24px 20px;">
+              <img src="img/teacher_panittha.jpg" alt="ครูปณิฏฐา บุญยงค์" style="width: 124px; height: 124px; border-radius: 50%; object-fit: cover; object-position: top center; border: 4px solid var(--thairath-green); background: var(--surface-secondary); margin: 0 auto 15px auto; box-shadow: 0 4px 14px rgba(0,180,0,0.25); display: block;">
+              <h3 style="font-size: 1.35rem; margin-bottom: 6px;">ครูปณิฏฐา บุญยงค์</h3>
+              <p style="font-size: 0.9rem; font-weight: 600; color: var(--primary-color);">ผู้เชี่ยวชาญ / ครูผู้สอน วิทยาการคำนวณ ม.4</p>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 20px;">กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี โรงเรียนวังน้ำเย็นวิทยาคม</p>
+              
+              <div style="text-align: left; background: var(--surface-secondary); padding: 14px 14px; border-radius: var(--radius-md); font-size: 0.84rem; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border-color);">
+                <p style="margin: 0; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-envelope" style="color: var(--primary-color); width: 18px; text-align: center; flex-shrink: 0;"></i> <span>panittha.edu@gmail.com</span></p>
+                <p style="margin: 0; display: flex; align-items: center; gap: 8px;"><i class="fa-brands fa-line" style="color: #059669; width: 18px; text-align: center; flex-shrink: 0;"></i> <span>@ticker001</span></p>
+                <p style="margin: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap;"><i class="fa-solid fa-location-dot" style="color: #ef4444; width: 18px; text-align: center; flex-shrink: 0;"></i> <span style="white-space: nowrap;">โรงเรียนวังน้ำเย็นวิทยาคม (ห้องคอมพิวเตอร์ 4)</span></p>
+                <p style="margin: 0; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-clock" style="color: #7c3aed; width: 18px; text-align: center; flex-shrink: 0;"></i> <span>จันทร์-ศุกร์ 15:10 - 16:30 น.</span></p>
+              </div>
+            </div>
+
+            <!-- Q&A Form & Board -->
+            <div class="card">
+              <h3 style="font-size: 1.2rem; margin-bottom: 18px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-paper-plane" style="color: var(--primary-color);"></i> ส่งข้อคำถามหรือขอคำปรึกษาโครงงาน
+              </h3>
+              
+              <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 25px;">
+                <div>
+                  <label style="font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 6px;">หัวข้อคำถาม:</label>
+                  <input type="text" id="contact-subject-input" placeholder="เช่น ขอคำปรึกษาเรื่องการออกแบบฐานข้อมูลโครงงาน..." style="width: 100%; padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-family: inherit; font-size: 0.95rem;">
+                </div>
+                <div>
+                  <label style="font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 6px;">รายละเอียดคำถาม:</label>
+                  <textarea id="contact-question-input" rows="4" placeholder="พิมพ์คำถาม ปัญหา หรือข้อสงสัยที่ต้องการให้ครูแนะนำ..." style="width: 100%; padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-main); font-family: inherit; font-size: 0.95rem;"></textarea>
+                </div>
+                <button onclick="submitStudentQuestion()" class="btn btn-primary" style="align-self: flex-start;">
+                  <i class="fa-solid fa-paper-plane"></i> ส่งคำถามถึงครู
+                </button>
+              </div>
+
+              <div style="border-top: 1px solid var(--border-color); pt: 20px;">
+                <h4 style="font-size: 1rem; margin-bottom: 14px; margin-top: 15px;">กระดานสนทนาและข้อซักถามล่าสุด:</h4>
+                <div id="contact-public-questions" style="display: flex; flex-direction: column; gap: 12px;">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+
+    <!-- FOOTER (KRUSITE BOTANICAL FOREST STYLE) -->
+    <footer class="kru-footer">
+      <div class="kru-container kru-footer-inner">
+        <div class="kru-footer-brand">
+          <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 10px;">
+            <img src="img/LOGOprofile.gif" alt="Computing science Logo" style="width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,0.18);" />
+            <span class="kru-footer-logo-text">ComputingScience<span style="color: #4ade80;">.M4</span></span>
+          </div>
+          <p class="kru-footer-desc">
+            บทเรียนออนไลน์รายวิชาเทคโนโลยี (วิทยาการคำนวณ) ม.4<br />
+            โรงเรียนวังน้ำเย็นวิทยาคม • พัฒนาโดยครูปณิฏฐา บุญยงค์
+          </p>
+        </div>
+
+        <div class="kru-footer-links">
+          <a href="javascript:void(0)" onclick="switchTab('lessons')">บทเรียน</a>
+          <a href="javascript:void(0)" onclick="switchTab('worksheets')">ใบงาน &amp; Lab</a>
+          <a href="javascript:void(0)" onclick="switchTab('assignments')">ส่งการบ้าน</a>
+          <a href="https://ktpedu.github.io/flowchart/" target="_blank" rel="noopener noreferrer">ผังงานออนไลน์ ↗</a>
+          <a href="javascript:void(0)" onclick="switchTab('contact')">ติดต่อครู</a>
+        </div>
+      </div>
+      <div class="kru-container kru-footer-bottom">
+        © 2026 Computing Science M.4 · <span style="color: #4ade80;">Wangnamyenwittayakom School</span>
+      </div>
+    </footer>
+
+
+    <!-- ====================================================================
+         MODALS
+         ==================================================================== -->
+
+    <!-- Course Description / About Modal -->
+    <div id="modal-about" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div class="card" style="max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="img/LOGOprofile.gif" alt="Computing science Logo" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--thairath-green); object-fit: cover;" />
+            <div>
+              <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0;">คำอธิบายรายวิชา วิทยาการคำนวณ ม.4</h3>
+              <span style="font-size: 0.8rem; color: var(--thairath-green); font-weight: 700;">Computing science • เทคโนโลยีและวิทยาการคำนวณ</span>
+            </div>
+          </div>
+          <button onclick="closeModal('modal-about')" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="font-size: 0.95rem; line-height: 1.7; color: var(--text-main); display: flex; flex-direction: column; gap: 15px;">
+          <p><strong>รหัสวิชา:</strong> ว31104 รายวิชาพื้นฐานวิทยาศาสตร์และเทคโนโลยี เทคโนโลยี (วิทยาการคำนวณ)</p>
+          <p><strong>ระดับชั้น:</strong> มัธยมศึกษาปีที่ 4 • เวลาเรียน 40 ชั่วโมง/ภาคเรียน (1.0 หน่วยกิต)</p>
+          <p>
+            ศึกษาหลักการของแนวคิดเชิงคำนวณ (Computational Thinking) การแยกย่อยปัญหา (Decomposition) การหารูปแบบ (Pattern Recognition) 
+            การคิดเชิงนามธรรม (Abstraction) และการออกแบบขั้นตอนวิธี (Algorithm Design) การพัฒนาโครงงานทางเทคโนโลยีสารสนเทศ
+            ตามวงจรการพัฒนาระบบ (SDLC 5 ขั้นตอน) การวางแผนด้วย Gantt Chart และการจัดทำรายงานโครงงาน 5 บท
+          </p>
+          <p>
+            โดยอาศัยรูปแบบการจัดการเรียนรู้แบบสืบสอบความรู้ (5Es Instructional Model) และการเรียนรู้โดยใช้โครงงานเป็นฐาน (Project-Based Learning) 
+            เพื่อให้ผู้เรียนสามารถประยุกต์ใช้แนวคิดเชิงคำนวณในการแก้ปัญหาจริงและบูรณาการกับศาสตร์อื่นได้อย่างสร้างสรรค์
+          </p>
+          <div style="background: var(--surface-secondary); padding: 14px; border-radius: var(--radius-md); border-left: 4px solid var(--primary-color);">
+            <strong>ตัวชี้วัด:</strong> ว 4.2 ม.4/1 ประยุกต์ใช้แนวคิดเชิงคำนวณในการพัฒนาโครงงานที่มีการบูรณาการกับวิชาอื่นอย่างสร้างสรรค์และเชื่อมโยงกับชีวิตจริง
+          </div>
+        </div>
+        <div style="text-align: right; margin-top: 25px;">
+          <button onclick="closeModal('modal-about')" class="btn btn-primary">รับทราบ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide Presentation Viewer Modal -->
+    <div id="modal-slide-viewer" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(8px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div style="background: var(--surface-primary); color: var(--text-main); border-radius: var(--radius-lg); max-width: 1040px; width: 100%; padding: 24px; border: 1px solid var(--border-color); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; max-height: 92vh;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 id="slide-modal-title" style="font-size: 1.25rem; color: var(--text-main); font-weight: 700;">สไลด์ประกอบการสอน: แนวคิดเชิงคำนวณในการพัฒนาโครงงาน</h3>
+            <p id="slide-modal-unit" style="font-size: 0.85rem; color: var(--text-muted);">หน่วยการเรียนรู้ที่ 1</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <a id="slide-modal-external-link" href="https://docs.google.com/presentation/d/1dD2oGk7sxJ4mDpGfcFwCwqtPf1bpyQzvPlNtX74Dw9Y/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn" style="background: #fffbeb; border: 1.5px solid #f59e0b; color: #b45309; font-size: 0.84rem; padding: 7px 16px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 700;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดใน Google Slides
+            </a>
+            <button onclick="closeModal('modal-slide-viewer')" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; padding: 4px 8px;" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+
+        <!-- Google Slides Embed Iframe -->
+        <div id="slide-iframe-container" style="width: 100%; height: 600px; max-height: 68vh; border-radius: 12px; overflow: hidden; background: #000; position: relative;">
+          <iframe id="slide-iframe" src="" style="width: 100%; height: 100%; border: none;" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+        </div>
+
+        <!-- Fallback Card Viewer (used only if text-based slide) -->
+        <div class="slide-box" id="slide-card-container" style="display: none;">
+          <span id="slide-page-counter" style="font-size: 0.8rem; font-weight: 700; color: #0284c7; letter-spacing: 2px; margin-bottom: 15px;">SLIDE 1 OF 5</span>
+          <h2 id="slide-card-title" style="font-size: 1.8rem; font-weight: 700; margin-bottom: 15px; color: var(--text-main);">บทนำสู่แนวคิดเชิงคำนวณ</h2>
+          <p id="slide-card-note" style="font-size: 1rem; color: var(--text-muted); max-width: 600px; line-height: 1.7;">ความหมายและนิยามตามหลักสูตรแกนกลาง ตัวชี้วัด ว 4.2 ม.4/1</p>
+        </div>
+
+        <div id="slide-card-nav" style="display: none; justify-content: space-between; align-items: center; margin-top: 25px;">
+          <button onclick="prevSlide()" class="btn" style="background: var(--surface-secondary); color: var(--text-main); border: 1px solid var(--border-color);">
+            <i class="fa-solid fa-chevron-left"></i> ก่อนหน้า
+          </button>
+          <span id="slide-indicator" style="font-weight: 700; font-size: 0.9rem; color: var(--text-muted);">1 / 5</span>
+          <button onclick="nextSlide()" class="btn btn-primary">
+            ถัดไป <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- E-Book Viewer Modal -->
+    <div id="modal-ebook-reader" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(8px); z-index: 2000; display: none; flex-direction: column; padding: 20px;">
+      <div style="background: var(--surface-primary); color: var(--text-main); border-radius: var(--radius-lg); flex: 1; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-color); box-shadow: var(--shadow-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 25px; border-bottom: 1px solid var(--border-color);">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <i class="fa-solid fa-book-open-reader" style="color: var(--primary-color); font-size: 1.3rem;"></i>
+            <div>
+              <h3 style="font-size: 1.1rem; color: var(--text-main); font-weight: 700;">คู่มือนักเรียน การพัฒนาโครงงานเทคโนโลยี (วิทยาการคำนวณ) ม.4 (16 หน้า)</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted);">หลักสูตรแกนกลางฯ สาระเทคโนโลยี (ว 4.2 ม.4/1) • แผนผัง SDLC ตารางเค้าโครง และเกณฑ์การประเมิน (ฉบับนักเรียน ไม่มีเฉลย)</p>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <a href="textbook_m4.pdf" download="student_handbook_m4.pdf" style="color: var(--primary-color); font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-download"></i> ดาวน์โหลด PDF (16 หน้า)
+            </a>
+            <a href="textbook_m4.pdf" target="_blank" style="color: #0284c7; font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดแท็บใหม่
+            </a>
+            <button onclick="closeModal('modal-ebook-reader')" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+        <div style="flex: 1; padding: 6px;">
+          <iframe id="modal-ebook-iframe" src="textbook_m4.pdf#page=1" style="width: 100%; height: 100%; border: none; border-radius: var(--radius-md);"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div id="modal-video-player" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(8px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div style="background: var(--surface-primary); color: var(--text-main); border-radius: var(--radius-lg); max-width: 860px; width: 100%; padding: 25px; border: 1px solid var(--border-color); box-shadow: var(--shadow-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;">
+          <h3 id="video-modal-title" style="font-size: 1.25rem; color: var(--text-main); font-weight: 700;">วิดีโอการเรียนรู้</h3>
+          <button onclick="closeModal('modal-video-player')" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="aspect-video-box" style="border-radius: var(--radius-md); overflow: hidden; background: black;">
+          <iframe id="video-iframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Assignment Modal (Pro Multi-Mode Uploader) -->
+    <div id="modal-submit-assignment" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px); z-index: 2500; display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;">
+      <div class="card" style="max-width: 500px; width: 100%; max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow-y: auto; padding: 16px 18px; border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0,0,0,0.5); background: var(--surface-primary); margin: auto; box-sizing: border-box;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px;">
+          <div>
+            <h3 id="modal-asg-title" style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0;">ส่งผลงาน</h3>
+            <p style="font-size: 0.74rem; color: var(--text-muted); margin: 2px 0 0 0;">เลือกส่งไฟล์ผลงานจากเครื่อง หรือแนบลิงก์ผลงานโครงงาน</p>
+          </div>
+          <button onclick="closeModal('modal-submit-assignment')" style="background: none; border: none; font-size: 1.25rem; color: var(--text-muted); cursor: pointer; padding: 4px;" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <input type="hidden" id="submit-asg-id">
+
+        <!-- Student Identity Bar -->
+        <div id="submit-student-info-bar" style="background: rgba(0, 180, 0, 0.08); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 6px 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.76rem; flex-wrap: wrap; gap: 6px;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-circle-user text-emerald-600" style="font-size: 1rem;"></i>
+            <span id="submit-user-info-text" style="font-weight: 700; color: var(--text-main);">ผู้ส่งงาน: นักเรียน ม.4</span>
+          </div>
+          <span style="font-size: 0.7rem; color: #10b981; font-weight: 700; background: rgba(16, 185, 129, 0.15); padding: 2px 8px; border-radius: 9999px;">
+            <i class="fa-solid fa-circle-check"></i> บันทึกผลงานออนไลน์อัตโนมัติ
+          </span>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div style="display: flex; gap: 6px; background: var(--surface-secondary); padding: 3px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 10px;">
+          <button type="button" id="tab-mode-upload" onclick="switchSubmitMode('upload')" class="sub-mode-btn active" style="flex: 1; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer;">
+            <i class="fa-solid fa-cloud-arrow-up mr-1 text-emerald-600"></i> 1. อัปโหลดไฟล์จากเครื่อง
+          </button>
+          <button type="button" id="tab-mode-link" onclick="switchSubmitMode('link')" class="sub-mode-btn" style="flex: 1; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer;">
+            <i class="fa-solid fa-link mr-1 text-blue-600"></i> 2. แนบลิงก์ (Drive/Canva/GitHub)
+          </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem;">
+          
+          <!-- Mode 1: Native Multi-File Upload Dropzone -->
+          <div id="section-submit-upload">
+            <div id="dropzone" class="upload-dropzone" onclick="document.getElementById('submit-file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" style="cursor: pointer; border: 2px dashed var(--thairath-green); border-radius: var(--radius-md); padding: 14px 12px; text-align: center; transition: all 0.2s; background: rgba(0, 180, 0, 0.03);">
+              <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.6rem; color: var(--thairath-green); margin-bottom: 4px; display: block;"></i>
+              <div style="font-weight: 800; font-size: 0.88rem; color: var(--text-main);">คลิกเพื่อเลือกไฟล์ (ส่งได้หลายไฟล์พร้อมกัน) หรือลากไฟล์มาวางที่นี่</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">
+                รองรับไฟล์ผังงาน (.fprg), ไฟล์ Python (.py, .ipynb), รูปภาพ (.png, .jpg), .pdf, .docx, .zip<br>
+                <span style="color: #38bdf8; font-weight: 700;"><i class="fa-solid fa-layer-group mr-1"></i> สามารถเลือกหลายไฟล์พร้อมกัน หรือกดปุ่ม "เพิ่มไฟล์อีก" ได้</span>
+              </div>
+              <input type="file" id="submit-file-input" style="position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden; pointer-events: none;" onchange="handleFileSelect(event)" accept="image/*,.heic,.heif,.pdf,.docx,.doc,.pptx,.ppt,.png,.jpg,.jpeg,.webp,.fprg,.py,.ipynb,.zip,.rar,.txt" multiple>
+            </div>
+
+            <!-- Multi-File Selected Container -->
+            <div id="selected-files-container" style="display: none; margin-top: 10px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+                <span id="selected-files-count-badge" style="font-size: 0.76rem; font-weight: 800; color: #10b981; background: rgba(16, 185, 129, 0.15); padding: 2px 8px; border-radius: 999px;">
+                  <i class="fa-solid fa-paperclip mr-1"></i> ไฟล์แนบ (0 ไฟล์)
+                </span>
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" onclick="document.getElementById('submit-file-input').click()" style="background: rgba(56, 189, 248, 0.15); border: 1px solid #0284c7; color: #0284c7; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                    <i class="fa-solid fa-plus"></i> เพิ่มไฟล์อีก
+                  </button>
+                  <button type="button" onclick="clearSelectedFiles()" style="background: rgba(244, 63, 94, 0.1); border: 1px solid #f43f5e; color: #f43f5e; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                    <i class="fa-solid fa-trash-can"></i> ล้างทั้งหมด
+                  </button>
+                </div>
+              </div>
+
+              <!-- List of attached files -->
+              <div id="selected-files-list" style="display: flex; flex-direction: column; gap: 4px; max-height: 110px; overflow-y: auto; padding-right: 4px;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode 2: URL Link with Drive Permission Guard -->
+          <div id="section-submit-link" style="display: none;">
+            <label style="font-weight: 700; display: block; margin-bottom: 4px; font-size: 0.78rem;">แนบลิงก์ผลงาน (GitHub / Google Drive / Canva):</label>
+            <div style="position: relative;">
+              <input type="url" id="submit-file-url" oninput="checkDriveUrl(this.value)" placeholder="https://drive.google.com/... หรือ https://github.com/..." style="width: 100%; padding: 8px 10px 8px 32px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); font-family: inherit; background: var(--surface-secondary); color: var(--text-main); font-size: 0.82rem; box-sizing: border-box;">
+              <i class="fa-solid fa-link" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-subtle); font-size: 0.85rem;"></i>
+            </div>
+
+            <!-- Smart Google Drive Sharing Alert -->
+            <div id="drive-perm-alert" class="drive-alert-box" style="display: none; margin-top: 8px; background: rgba(245, 158, 11, 0.12); border: 1.5px solid #f59e0b; border-radius: var(--radius-sm); padding: 8px 10px;">
+              <div style="display: flex; gap: 8px; align-items: flex-start;">
+                <i class="fa-solid fa-triangle-exclamation text-amber-500" style="font-size: 1rem; margin-top: 2px;"></i>
+                <div style="font-size: 0.74rem; line-height: 1.4; color: var(--text-main);">
+                  <strong style="color: #d97706; display: block; margin-bottom: 2px;">⚠️ ตรวจพบลิงก์ Google Drive:</strong>
+                  กรุณาตรวจสอบว่าได้ตั้งค่าการแชร์เป็น <strong>"ทุกคนที่มีลิงก์ (Anyone with the link)"</strong> แล้ว เพื่อให้ครูผู้สอนสามารถเปิดตรวจและให้คะแนนผลงานของคุณได้
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description Field -->
+          <div>
+            <label style="font-weight: 700; display: block; margin-bottom: 4px; font-size: 0.78rem;">รายละเอียดงาน / คำอธิบายโครงงาน:</label>
+            <textarea id="submit-content" rows="2" placeholder="กรอกรายละเอียดโครงงาน ปัญหาที่เลือก หรือคำอธิบายใบงานที่ส่ง..." style="width: 100%; padding: 6px 10px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); font-family: inherit; background: var(--surface-secondary); color: var(--text-main); font-size: 0.82rem; resize: vertical; box-sizing: border-box;"></textarea>
+          </div>
+
+        </div>
+
+        <!-- Progress Indicator -->
+        <div id="upload-progress-wrap" style="display: none; margin-top: 10px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: var(--thairath-green); margin-bottom: 3px;">
+            <span id="upload-progress-text">กำลังอัปโหลดไฟล์...</span>
+            <span id="upload-progress-pct">0%</span>
+          </div>
+          <div style="height: 5px; background: var(--surface-secondary); border-radius: 3px; overflow: hidden;">
+            <div id="upload-progress-bar" style="height: 100%; width: 0%; background: var(--thairath-green); transition: width 0.2s;"></div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; border-top: 1px solid var(--border-color); padding-top: 10px;">
+          <button type="button" onclick="closeModal('modal-submit-assignment')" class="btn btn-outline" style="padding: 6px 14px; font-size: 0.82rem;">ยกเลิก</button>
+          <button type="button" id="btn-submit-work" onclick="doSubmitAssignment()" class="btn btn-emerald" style="padding: 6px 18px; font-size: 0.82rem; font-weight: 700;">
+            <i class="fa-solid fa-paper-plane mr-1"></i> ยืนยันการส่งงาน
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- View Submission Work Modal (ดูผลงานนักเรียนแบบทันที ไม่ต้องดาวน์โหลด) -->
+    <div id="modal-view-submission-work" style="position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 2100; display: none; align-items: center; justify-content: center; padding: 14px;">
+      <div id="modal-view-submission-card" class="card" style="max-width: 1400px; width: 96vw; max-height: 96vh; height: 96vh; display: flex; flex-direction: column; padding: 18px 22px; border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.5); background: #ffffff;">
+        
+        <!-- Header with Student Info and Next/Prev Navigation -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; gap: 10px; flex-wrap: wrap;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h3 id="viewer-student-name" style="font-size: 1.18rem; font-weight: 800; color: #0f172a; margin: 0; font-family: 'Kanit', sans-serif;"></h3>
+              <span id="viewer-student-room" style="background: rgba(2, 132, 199, 0.15); color: #0284c7; font-size: 0.76rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;"></span>
+              <span id="viewer-file-type-badge" style="background: rgba(16, 185, 129, 0.15); color: #059669; font-size: 0.76rem; font-weight: 700; padding: 2px 8px; border-radius: 6px;"></span>
+            </div>
+            <p id="viewer-asg-title" style="font-size: 0.84rem; color: #64748b; margin: 3px 0 0 0; font-weight: 600;"></p>
+          </div>
+
+          <!-- Student Navigation Controls for Teachers -->
+          <div id="viewer-nav-container" style="display: flex; align-items: center; gap: 6px;">
+            <button type="button" id="btn-viewer-prev" onclick="navigateViewerSubmission(-1)" class="btn" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; font-size: 0.78rem; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;" title="ตรวจคนก่อนหน้า">
+              <i class="fa-solid fa-chevron-left"></i> ก่อนหน้า
+            </button>
+            <span id="viewer-nav-counter" style="font-size: 0.78rem; font-weight: 800; color: #1e293b; padding: 4px 10px; background: #f1f5f9; border-radius: 6px; border: 1px solid #cbd5e1;">1 / 1</span>
+            <button type="button" id="btn-viewer-next" onclick="navigateViewerSubmission(1)" class="btn" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; font-size: 0.78rem; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;" title="ตรวจคนถัดไป">
+              ถัดไป <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button type="button" id="btn-viewer-fullscreen" onclick="toggleViewerFullscreen()" class="btn" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.8rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; margin-left: 4px;" title="ขยายเต็มหน้าจอ" aria-label="ขยายเต็มหน้าจอ">
+              <i class="fa-solid fa-expand"></i>
+            </button>
+            <button onclick="closeModal('modal-view-submission-work')" style="background: none; border: none; font-size: 1.4rem; color: #64748b; cursor: pointer; padding: 4px 8px; margin-left: 4px;" title="ปิด" aria-label="ปิด">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Body / Content Area -->
+        <div id="viewer-content-area" style="flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; background: #ffffff; border: 1px solid var(--border-color); border-radius: 12px; min-height: 480px; padding: 12px; text-align: center;">
+          <!-- Dynamically filled with image, PDF object, or link -->
+        </div>
+
+        <!-- Student note if any -->
+        <div id="viewer-student-note" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px; padding: 8px 12px; background: var(--surface-secondary); border-radius: 8px; border: 1px solid var(--border-color); text-align: left; display: none;"></div>
+
+        <!-- Integrated Teacher Quick-Grading Toolbar -->
+        <div id="viewer-teacher-grading-bar" style="display: none; background: #ffffff; border: 1.5px solid var(--border-color); box-shadow: var(--shadow-sm); border-radius: 12px; padding: 12px 16px; margin-top: 10px;">
+          <input type="hidden" id="viewer-sub-id" />
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              
+              <!-- Quick Score Chips & Input -->
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span style="font-size: 0.82rem; font-weight: 800; color: #475569;"><i class="fa-solid fa-star text-amber-500 mr-1"></i> ให้คะแนน:</span>
+                <button type="button" onclick="setViewerQuickScore(10)" class="quick-score-btn" data-score="10" style="padding: 4px 10px; font-size: 0.8rem; font-weight: 800; border-radius: 6px; border: 1px solid #bbf7d0; background: #dcfce7; color: #15803d; cursor: pointer;">10 เต็ม</button>
+                <button type="button" onclick="setViewerQuickScore(9)" class="quick-score-btn" data-score="9" style="padding: 4px 10px; font-size: 0.8rem; font-weight: 800; border-radius: 6px; border: 1px solid var(--border-color); background: #f8fafc; color: var(--text-main); cursor: pointer;">9</button>
+                <button type="button" onclick="setViewerQuickScore(8)" class="quick-score-btn" data-score="8" style="padding: 4px 10px; font-size: 0.8rem; font-weight: 800; border-radius: 6px; border: 1px solid var(--border-color); background: #f8fafc; color: var(--text-main); cursor: pointer;">8</button>
+                <button type="button" onclick="setViewerQuickScore(7)" class="quick-score-btn" data-score="7" style="padding: 4px 10px; font-size: 0.8rem; font-weight: 800; border-radius: 6px; border: 1px solid var(--border-color); background: #f8fafc; color: var(--text-main); cursor: pointer;">7</button>
+                <div style="display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;">
+                  <input type="number" id="viewer-inline-score-input" min="0" max="20" value="10" style="width: 58px; padding: 4px 8px; border-radius: 6px; border: 1.5px solid var(--primary-color); font-weight: 800; font-size: 0.95rem; text-align: center; color: var(--text-main); background: #ffffff;">
+                  <span style="font-size: 0.8rem; color: #475569; font-weight: 700;">/ 10</span>
+                </div>
+              </div>
+
+              <!-- Quick Feedback Presets -->
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" onclick="setViewerQuickFeedback('ยอดเยี่ยม ผังงานถูกต้องและสัญลักษณ์ ANSI ครบถ้วน')" style="font-size: 0.74rem; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; border: 1px solid var(--border-color); color: var(--text-muted); cursor: pointer;">👍 ถูกต้องสมบูรณ์</button>
+                <button type="button" onclick="setViewerQuickFeedback('ผังงานดีมาก มีการคำนวณและแสดงผลครบถ้วน')" style="font-size: 0.74rem; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; border: 1px solid var(--border-color); color: var(--text-muted); cursor: pointer;">💡 ครบถ้วน</button>
+                <button type="button" onclick="setViewerQuickFeedback('กรุณาตรวจสอบทิศทางลูกศร Flowline ให้ชี้ถูกทิศทาง')" style="font-size: 0.74rem; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; border: 1px solid var(--border-color); color: var(--text-muted); cursor: pointer;">⚠️ ทิศทางลูกศร</button>
+              </div>
+            </div>
+
+            <!-- Feedback Input & Action Buttons -->
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="viewer-inline-feedback-input" placeholder="พิมพ์ข้อเสนอแนะ หรือคลิกเลือกข้อความสำเร็จรูปข้างบน..." style="flex: 1; min-width: 220px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.84rem; color: var(--text-main); background: #ffffff;" />
+              
+              <button type="button" onclick="doViewerSaveGrade(false)" class="btn btn-primary" style="font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-floppy-disk"></i> บันทึก
+              </button>
+              <button type="button" onclick="doViewerSaveGrade(true)" class="btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); color: white; font-size: 0.82rem; font-weight: 700; padding: 8px 16px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);">
+                บันทึก & คนถัดไป <i class="fa-solid fa-arrow-right"></i>
+              </button>
+              <button type="button" onclick="doViewerReturnRevision()" class="btn" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 0.8rem; font-weight: 700; padding: 8px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="ส่งกลับให้นักเรียนแก้ไข">
+                <i class="fa-solid fa-rotate-left"></i> ส่งกลับแก้ไข
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Actions (Download & Quick controls) -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; border-top: 1px solid var(--border-color); padding-top: 10px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btn-viewer-download" class="btn" style="background: var(--surface-secondary); color: var(--text-main); border: 1px solid var(--border-color); font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+              <i class="fa-solid fa-download"></i> ดาวน์โหลดเก็บลงเครื่อง
+            </button>
+            <button type="button" id="btn-viewer-new-tab" class="btn" style="background: rgba(2, 132, 199, 0.15); color: #0284c7; border: 1px solid rgba(2, 132, 199, 0.3); font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดในแท็บใหม่ ↗
+            </button>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" onclick="closeModal('modal-view-submission-work')" class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 14px;">ปิดหน้าต่าง</button>
+            <button type="button" id="btn-viewer-grade" class="btn btn-primary" style="font-size: 0.8rem; padding: 6px 14px; display: none; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-check-double"></i> ตรวจและให้คะแนน
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- Grade Submission Modal -->
+    <div id="modal-grade-submission" style="position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div class="card" style="max-width: 540px; width: 100%; padding: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;">
+          <h3 style="font-size: 1.25rem; font-weight: 700;">ประเมินผลงานและบันทึกคะแนนนักเรียน</h3>
+          <button onclick="closeModal('modal-grade-submission')" style="background: none; border: none; font-size: 1.4rem; color: var(--text-muted); cursor: pointer;" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <input type="hidden" id="grade-sub-id">
+        <div style="display: flex; flex-direction: column; gap: 15px; font-size: 0.9rem;">
+          <div style="background: var(--surface-secondary); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <span style="color: var(--text-muted); font-size: 0.8rem;">นักเรียน:</span>
+              <span id="grade-assignment-title" style="font-size: 0.82rem; color: #10b981; font-weight: 700;"></span>
+            </div>
+            <span id="grade-student-name" style="font-weight: 800; font-size: 1.05rem; color: var(--text-main);"></span>
+            <div id="grade-student-content" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; padding: 8px 12px; background: rgba(0,0,0,0.04); border-radius: 8px; border: 1px dashed var(--border-color); white-space: pre-line;"></div>
+            <div id="grade-file-action-container" style="margin-top: 10px;"></div>
+          </div>
+          <div>
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">คะแนนประเมิน (เต็ม 10/20 คะแนน):</label>
+            <input type="number" id="grade-score-input" min="0" max="20" style="width: 100%; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-weight: 700; color: var(--primary-color); font-size: 1.1rem; font-family: inherit;">
+          </div>
+          <div>
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">ข้อเสนอแนะของครู (Feedback):</label>
+            <textarea id="grade-feedback-input" rows="3" placeholder="เขียนคำแนะนำ ข้อปรับปรุง หรือคำชมเชย..." style="width: 100%; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-family: inherit;"></textarea>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" onclick="doReturnSubmissionForRevision()" class="btn" style="background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 0.82rem; padding: 8px 14px; font-weight: 700; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-rotate-left"></i> ส่งกลับให้แก้ไข (ขอให้ส่งใหม่)
+            </button>
+            <button type="button" onclick="doDeleteSubmissionPrompt()" class="btn" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 0.82rem; padding: 8px 12px; font-weight: 700; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;" title="ลบข้อมูลส่งงานนี้ออกจากฐานข้อมูลเพื่อให้นักเรียนส่งใหม่ตั้งแต่ต้น">
+              <i class="fa-solid fa-trash-can"></i> ลบเพื่อส่งใหม่
+            </button>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" onclick="closeModal('modal-grade-submission')" class="btn btn-outline" style="font-size: 0.85rem; padding: 8px 16px;">ยกเลิก</button>
+            <button type="button" onclick="doGradeSubmission()" class="btn btn-primary" style="font-size: 0.85rem; padding: 8px 18px; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-check"></i> บันทึกผลการประเมิน
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Passcode Verification Modal -->
+    <div id="modal-quiz-passcode" class="quiz-modal-overlay" style="z-index: 2200;">
+      <div class="card" style="max-width: 480px; width: 100%; padding: 32px 28px; text-align: center; border-radius: 24px; box-shadow: 0 25px 60px rgba(0,0,0,0.6); border: 1.5px solid var(--border-color); background: var(--surface-primary);">
+        <div style="width: 68px; height: 68px; border-radius: 50%; background: rgba(0, 180, 0, 0.15); color: #00b400; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 16px; border: 2px solid rgba(0, 180, 0, 0.3);">
+          <svg style="width: 32px; height: 32px; fill: #00b400;" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144v48H304V144c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192V144C80 64.5 144.5 0 224 0s144 64.5 144 144v48h16c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V256c0-35.3 28.7-64 64-64H80z"/></svg>
+        </div>
+        
+        <h3 id="quiz-passcode-title" style="font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; color: var(--text-main);">
+          ใส่รหัสเข้าทำแบบทดสอบ
+        </h3>
+        <p id="quiz-passcode-subtitle" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5;">
+          แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน
+        </p>
+
+        <div style="background: rgba(0, 180, 0, 0.08); border: 1.5px dashed rgba(0, 180, 0, 0.35); border-radius: 14px; padding: 14px; margin-bottom: 20px; font-size: 0.82rem; color: var(--text-muted); text-align: left; line-height: 1.6;">
+          <div style="font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+            <svg style="width: 15px; height: 15px; fill: #10b981; display: inline-block; vertical-align: -2px; margin-right: 4px;" viewBox="0 0 512 512" aria-hidden="true"><path d="M466.5 83.7l-192-80c-6.8-2.8-14.3-2.8-21.1 0l-192 80C9.6 88.6 2 99.4 2 111.4c0 148 102.6 348 230.1 398.2 6.6 2.6 13.9 2.6 20.5 0C380.2 459.4 482.8 259.4 482.8 111.4c0-12-7.6-22.8-19.3-27.7zM242.4 463.6C137.9 416.7 54.4 246.3 50.3 125.7L242.4 45.7v417.9z"/></svg> ข้อกำหนดก่อนเริ่มทำแบบทดสอบ:
+          </div>
+          <div>• ต้องกรอกรหัสผ่านที่ได้รับจากครูผู้สอนเพื่อยืนยันสิทธิ์</div>
+          <div>• ระบบจะ<strong>บังคับเปิดเต็มหน้าจอ (Full Screen)</strong> โดยอัตโนมัติ</div>
+          <div>• ไม่อนุญาตให้ออกจากโหมดเต็มหน้าจอหรือสลับแท็บจนกว่าจะส่งข้อสอบ</div>
+        </div>
+
+        <form id="form-quiz-passcode" onsubmit="handleQuizPasscodeSubmit(event)">
+          <div style="margin-bottom: 18px; text-align: left;">
+            <label for="quiz-passcode-input" style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 8px; color: var(--text-main);">
+              <svg style="width: 14px; height: 14px; fill: #10b981; display: inline-block; vertical-align: -2px; margin-right: 4px;" viewBox="0 0 512 512" aria-hidden="true"><path d="M336 352c97.2 0 176-78.8 176-176S433.2 0 336 0 160 78.8 160 176c0 18.7 2.9 36.8 8.3 53.7L7 391c-4.5 4.5-7 10.6-7 17v80c0 13.3 10.7 24 24 24h80c13.3 0 24-10.7 24-24V448h40c13.3 0 24-10.7 24-24v-40h40c6.4 0 12.5-2.5 17-7l33.3-33.3c16.9 5.4 35 8.3 53.7 8.3zM376 96a40 40 0 1 1 0 80 40 40 0 0 1 0-80z"/></svg> รหัสแบบทดสอบ (Quiz Passcode):
+            </label>
+            <input 
+              type="text" 
+              id="quiz-passcode-input" 
+              autocomplete="off" 
+              autofocus
+              placeholder="กรอกรหัสผ่านแบบทดสอบ..." 
+              style="width: 100%; padding: 14px 16px; font-size: 1.25rem; font-weight: 800; letter-spacing: 2px; text-align: center; border-radius: 14px; border: 2px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main); font-family: inherit; transition: all 0.2s;"
+              onfocus="this.style.borderColor = '#00b400'"
+              onblur="this.style.borderColor = 'var(--border-color)'"
+            >
+            <div id="quiz-passcode-error" style="display: none; color: #ef4444; font-size: 0.84rem; font-weight: 600; margin-top: 8px; text-align: center;">
+              <i class="fa-solid fa-circle-exclamation mr-1"></i> รหัสแบบทดสอบไม่ถูกต้อง กรุณาติดต่อครูผู้สอน
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-top: 24px;">
+            <button type="button" onclick="closeModal('modal-quiz-passcode')" class="btn btn-outline" style="flex: 1; padding: 12px; border-radius: 12px; font-weight: 700;">
+              ยกเลิก
+            </button>
+            <button type="submit" class="btn btn-primary" style="flex: 2; padding: 12px; border-radius: 12px; font-weight: 700; background: #00b400; border: none; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 16px rgba(0, 180, 0, 0.4);">
+              <svg style="width: 15px; height: 15px; fill: #ffffff; display: inline-block; vertical-align: -2px; margin-right: 4px;" viewBox="0 0 448 512" aria-hidden="true"><path d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zM64 352c-17.7 0-32 14.3-32 32v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H96V384c0-17.7-14.3-32-32-32zM416 32h-96c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32zM480 352c-17.7 0-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32V384c0-17.7-14.3-32-32-32z"/></svg> ยืนยันรหัส & เริ่มทำข้อสอบ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    
+    <!-- Quiz Already Taken Notice Modal -->
+    <div id="modal-quiz-already-taken" class="quiz-modal-overlay" style="display: none; z-index: 2300;">
+      <div class="card" style="max-width: 480px; width: 100%; padding: 32px 28px; text-align: center; border-radius: 24px; box-shadow: 0 25px 60px rgba(0,0,0,0.6); border: 1.5px solid var(--border-color); background: var(--surface-primary);">
+        <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: #ef4444; display: inline-flex; align-items: center; justify-content: center; font-size: 2.2rem; margin-bottom: 16px; border: 2px solid rgba(239, 68, 68, 0.3);">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        
+        <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 8px; color: var(--text-main);">
+          ไม่สามารถทำแบบทดสอบซ้ำได้
+        </h3>
+        <p id="quiz-already-taken-quiz-title" style="font-size: 0.95rem; font-weight: 700; color: #ef4444; margin-bottom: 16px;">
+          <!-- Quiz title inserted by JS -->
+        </p>
+
+        <div style="background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.3); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; text-align: center;">
+          <div style="font-weight: 800; font-size: 1rem; color: #dc2626; margin-bottom: 4px;">
+            <i class="fa-solid fa-triangle-exclamation mr-1"></i> สอบไปแล้ว ไม่สามารถสอบได้ จนกว่าครูจะลบฐานข้อมูล
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">
+            ระบบจำกัดสิทธิ์ให้นักเรียนทำข้อสอบแต่ละชุดได้เพียง 1 ครั้งเท่านั้น
+          </div>
+        </div>
+
+        <!-- Attempt Details Card -->
+        <div style="background: var(--surface-secondary); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; margin-bottom: 20px; font-size: 0.84rem; text-align: left; line-height: 1.8;">
+          <div style="font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">
+            <i class="fa-solid fa-file-invoice text-emerald-500"></i> ประวัติการส่งผลสอบที่บันทึกไว้ในระบบ:
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-slate-500">ผู้สอบ:</span>
+            <span id="quiz-already-taken-student" class="font-bold text-slate-800">-</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-slate-500">คะแนนที่ได้:</span>
+            <span id="quiz-already-taken-score" class="font-bold text-emerald-600">-</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-slate-500">ส่งข้อสอบเมื่อ:</span>
+            <span id="quiz-already-taken-date" class="font-bold text-slate-700">-</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" onclick="recheckQuizStatusFromModal()" class="btn btn-outline w-full py-2.5 font-bold" style="border-radius: 14px; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.08);">
+            <i class="fa-solid fa-arrows-rotate mr-1.5"></i> ตรวจสอบสถานะอีกครั้ง (กรณีครูลบข้อมูลแล้ว)
+          </button>
+          <button type="button" onclick="closeModal('modal-quiz-already-taken')" class="btn btn-primary w-full py-3 font-bold" style="border-radius: 14px;">
+            รับทราบและปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Take Quiz Modal (Proctored Eye-Friendly Exam - Forced Fullscreen) -->
+    <div id="modal-take-quiz" class="quiz-modal-overlay is-fullscreen-active" oncontextmenu="return false;">
+      <div class="quiz-modal-card is-fullscreen" id="quiz-main-card" data-quiz-theme="light">
+        <!-- Floating Security Watermark Layer -->
+        <div id="quiz-watermark-layer" class="quiz-watermark-layer" aria-hidden="true"></div>
+
+        <!-- Fullscreen Enforcer Overlay (Blocks quiz if student exits fullscreen) -->
+        <div id="quiz-fullscreen-enforcer" class="quiz-fullscreen-enforcer" style="display: none;">
+          <div class="quiz-fullscreen-enforcer-card">
+            <div class="quiz-fullscreen-enforcer-icon">
+              <i class="fa-solid fa-expand fa-beat-fade"></i>
+            </div>
+            <h3 class="quiz-fullscreen-enforcer-title">บังคับทำข้อสอบในโหมดเต็มหน้าจอเท่านั้น</h3>
+            <p class="quiz-fullscreen-enforcer-desc">
+              ระบบตรวจพบว่าคุณออกจากโหมดเต็มหน้าจอ เพื่อความโปร่งใสและป้องกันการเปิดหน้าต่างอื่น แบบทดสอบนี้กำหนดให้ทำในโหมดเต็มหน้าจอ (Full Screen) เท่านั้น
+            </p>
+            <div class="quiz-fullscreen-enforcer-badge">
+              <i class="fa-solid fa-triangle-exclamation"></i> การออกจากหน้าจอถูกบันทึกในระบบความประพฤติการสอบ
+            </div>
+            <button type="button" onclick="reenterQuizFullscreen()" class="quiz-fullscreen-enforcer-btn">
+              <i class="fa-solid fa-expand mr-2"></i> คลิกที่นี่เพื่อกลับสู่โหมดเต็มหน้าจอทันที
+            </button>
+          </div>
+        </div>
+
+        <!-- Sticky Header (Proctoring + Title + Timer + Eye Comfort Toggle + Fullscreen) -->
+        <div class="quiz-modal-header">
+          <div class="quiz-modal-header-info">
+            <div class="quiz-header-top-row">
+              <span class="proctor-pill" id="proctor-pill-security"><i class="fa-solid fa-shield-halved"></i> ระบบป้องกันการทุจริต</span>
+              <span class="proctor-pill" id="proctor-pill-fullscreen" style="border-color: #0284c7; background: #e0f2fe; color: #0369a1;"><i class="fa-solid fa-expand"></i> บังคับเต็มหน้าจอ</span>
+              <span class="proctor-pill" id="proctor-pill-learning" style="display: none; border-color: #107548; background: #ecfdf5; color: #107548;"><i class="fa-solid fa-book-open"></i> แบบทดสอบเพื่อการเรียนรู้</span>
+              <span class="proctor-student-pill" id="quiz-student-identity"><i class="fa-solid fa-user-shield"></i> ผู้สอบ: กำลังโหลด...</span>
+              <span class="quiz-autosave-pill" id="quiz-autosave-pill" title="ระบบบันทึกคำตอบอัตโนมัติลงในเครื่อง (ป้องกันข้อมูลสูญหายเมื่อเน็ตหลุด)">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span id="quiz-autosave-text">Auto-save เปิดทำงาน</span>
+              </span>
+            </div>
+            <h3 id="quiz-modal-title" class="quiz-modal-title">แบบทดสอบ</h3>
+            <p class="quiz-modal-subtitle"><i class="fa-solid fa-circle-info"></i> แบบทดสอบ</p>
+          </div>
+
+          <div class="quiz-header-actions">
+            <!-- 30-Minute Timer Badge -->
+            <div id="quiz-timer-box" class="quiz-timer-box" title="เวลาที่เหลือในการทำแบบทดสอบ">
+              <i class="fa-solid fa-stopwatch"></i>
+              <span class="quiz-timer-label">เวลาที่เหลือ:</span>
+              <span id="quiz-timer-text" class="quiz-timer-digit">30:00</span>
+            </div>
+
+            <!-- Eye Comfort Theme Toggle Retired -->
+            <button type="button" class="quiz-tool-btn" id="btn-quiz-theme" style="display: none !important;" aria-hidden="true" aria-label="สลับธีมห้องสอบ"></button>
+
+            <!-- Fullscreen Button -->
+            <button type="button" onclick="toggleQuizFullscreen()" class="quiz-tool-btn" id="btn-quiz-fullscreen" title="บังคับโหมดเต็มหน้าจอ (คลิกเพื่อขยายซ้ำหากหลุดจากโหมด)" aria-label="บังคับโหมดเต็มหน้าจอ (คลิกเพื่อขยายซ้ำหากหลุดจากโหมด)">
+              <i class="fa-solid fa-expand"></i>
+            </button>
+
+            <!-- Close Button -->
+            <button type="button" onclick="confirmCloseQuiz()" class="quiz-tool-btn quiz-close-btn" title="ออกจากการทดสอบ" aria-label="ออกจากการทดสอบ">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Proctoring Warning Banner (Flashes when tab switch is detected) -->
+        <div id="quiz-proctor-alert" class="quiz-proctor-alert" style="display: none;">
+          <div class="quiz-alert-content">
+            <i class="fa-solid fa-triangle-exclamation quiz-alert-icon"></i>
+            <div>
+              <strong id="quiz-proctor-alert-title">คำเตือนการทุจริต!</strong>
+              <p id="quiz-proctor-alert-msg">ตรวจพบการสลับหน้าจอหรือเปิดแท็บอื่น ระบบได้บันทึกพฤติกรรมนี้ไว้แล้ว (ครั้งที่ 1/3)</p>
+            </div>
+          </div>
+          <button type="button" onclick="dismissProctorAlert()" class="quiz-alert-dismiss">รับทราบ</button>
+        </div>
+
+        <!-- Question Body (Select-disabled & Touch-friendly) -->
+        <div id="quiz-questions-body" class="quiz-modal-body">
+          <!-- Questions rendered via JS -->
+        </div>
+
+        <!-- Sticky Footer -->
+        <div class="quiz-modal-footer">
+          <div class="quiz-footer-meta">
+            <span class="quiz-footer-status">
+              <i class="fa-solid fa-list-check"></i>
+              <span id="quiz-answered-count">ตอบแล้ว 0 จาก 20 ข้อ</span>
+            </span>
+            <span class="quiz-violations-status" id="quiz-violations-badge">
+              <i class="fa-solid fa-eye text-emerald-500"></i> สลับหน้าจอ: 0/3 ครั้ง
+            </span>
+            <span id="quiz-autosave-time" style="font-size: 0.76rem; color: #94a3b8; display: inline-flex; align-items: center; gap: 5px;">
+              <i class="fa-solid fa-floppy-disk text-emerald-400"></i> บันทึกอัตโนมัติแล้ว
+            </span>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" onclick="clearQuizDraftPrompt()" class="quiz-btn-clear-draft" title="ล้างคำตอบที่ตอบไว้ทั้งหมดเพื่อเริ่มต้นทำใหม่">
+              <i class="fa-solid fa-rotate-left"></i> ล้างคำตอบ
+            </button>
+            <button onclick="confirmSubmitQuiz()" class="quiz-submit-btn" id="btn-submit-quiz">
+              <i class="fa-solid fa-paper-plane mr-2"></i> ส่งคำตอบ & บันทึกคะแนน
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Result Modal (Eye-Friendly Review) -->
+    <div id="modal-quiz-result" class="quiz-modal-overlay">
+      <div class="quiz-modal-card quiz-result-card" id="quiz-result-card" data-quiz-theme="light">
+        <div class="quiz-result-header">
+          <div class="quiz-result-icon">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <div class="quiz-badge-tag"><i class="fa-solid fa-square-poll-vertical"></i> สรุปผลการประเมินการเรียนรู้</div>
+          <h3 class="quiz-result-title">ผลการทดสอบของคุณ</h3>
+          <div id="quiz-score-badge" class="quiz-result-score">18 / 20 คะแนน</div>
+          <div class="quiz-result-meta-row">
+            <span id="quiz-percent-text" class="quiz-result-percentage">คิดเป็น 90% (ดีเยี่ยม)</span>
+            <span id="quiz-time-spent-badge" class="quiz-meta-pill"><i class="fa-solid fa-clock"></i> ใช้เวลา: 12:45 นาที</span>
+            <span id="quiz-sheet-sync-badge" class="quiz-meta-pill sheet-synced"><i class="fa-solid fa-circle-check text-emerald-600"></i> บันทึกคะแนนเข้าระบบเรียบร้อย</span>
+          </div>
+        </div>
+
+        <div class="quiz-breakdown-heading">
+          <i class="fa-solid fa-list-check"></i> รายละเอียดการตอบและเฉลยรายข้อ
+        </div>
+
+        <div id="quiz-breakdown-body" class="quiz-modal-body quiz-breakdown-scroll">
+          <!-- Breakdown rendered via JS -->
+        </div>
+
+        <div class="quiz-result-footer">
+          <button onclick="closeModal('modal-quiz-result')" class="quiz-close-action-btn">
+            <i class="fa-solid fa-check mr-2"></i> ทราบผลการทดสอบ & ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Announcement Modal -->
+    <div id="modal-add-announcement" style="position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div class="card" style="max-width: 500px; width: 100%; padding: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;">
+          <h3 style="font-size: 1.25rem; font-weight: 700;">สร้างประกาศรายวิชาใหม่</h3>
+          <button onclick="closeModal('modal-add-announcement')" style="background: none; border: none; font-size: 1.4rem; color: var(--text-muted); cursor: pointer;" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; font-size: 0.9rem;">
+          <div>
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">หัวข้อประกาศ:</label>
+            <input type="text" id="anc-title-input" placeholder="พิมพ์หัวข้อประกาศ..." style="width: 100%; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-family: inherit;">
+          </div>
+          <div>
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">เนื้อหาประกาศ:</label>
+            <textarea id="anc-content-input" rows="4" placeholder="พิมพ์เนื้อหาประกาศ..." style="width: 100%; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-family: inherit;"></textarea>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px;">
+          <button onclick="closeModal('modal-add-announcement')" class="btn btn-outline">ยกเลิก</button>
+          <button onclick="doCreateAnnouncement()" class="btn btn-amber">เผยแพร่ประกาศ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Worksheet Full Detail Modal (ใบงานฉบับสมบูรณ์) -->
+    <div id="modal-worksheet-view" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(8px); z-index: 2200; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div class="card" style="max-width: 920px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; padding: 0; border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-color); border: 1px solid var(--border-color); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45);">
+        
+        <!-- Modal Topbar -->
+        <div class="ws-modal-topbar" style="padding: 16px 24px; border-bottom: 1px solid var(--border-color); background: var(--surface-secondary); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <div class="ws-modal-title-group" style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;">
+            <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(0, 180, 0, 0.12); color: var(--thairath-green); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;">
+              <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <div style="min-width: 0; flex: 1;">
+              <div id="modal-ws-badge" style="font-size: 0.72rem; font-weight: 700; color: var(--thairath-green); letter-spacing: 0.5px;">หน่วยการเรียนรู้ที่ 1</div>
+              <h3 id="modal-ws-title" style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0; line-height: 1.3;">ใบงานที่ 1.1: เรื่อง แนวคิดเชิงคำนวณ</h3>
+            </div>
+          </div>
+          <div class="ws-modal-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <a id="modal-ws-download-pdf-btn" href="worksheets/ws-1-1.pdf" target="_blank" download class="btn" style="background: #107548; color: #ffffff; padding: 7px 14px; font-size: 0.8rem; font-weight: 700; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-file-arrow-down"></i> โหลด PDF (สำหรับ iPad)
+            </a>
+            <button onclick="printCurrentWorksheet()" class="btn btn-outline" style="padding: 7px 14px; font-size: 0.8rem;" title="พิมพ์เอกสารใบงานนี้ (ขนาด A4)">
+              <i class="fa-solid fa-print mr-1"></i> พิมพ์ใบงาน A4
+            </button>
+            <button class="ws-modal-close-btn" onclick="closeModal('modal-worksheet-view')" style="background: none; border: none; font-size: 1.4rem; color: var(--text-muted); cursor: pointer; padding: 4px 8px; line-height: 1;" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Body (Scrollable Worksheet Content) -->
+        <div id="modal-ws-body" style="flex: 1; overflow-y: auto; padding: 28px; line-height: 1.6;">
+          <!-- Dynamically populated via JS -->
+        </div>
+
+        <!-- Modal Footer -->
+        <div style="padding: 14px 24px; border-top: 1px solid var(--border-color); background: var(--surface-secondary); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <div style="font-size: 0.82rem; color: var(--text-muted);" id="modal-ws-footer-info">
+            <i class="fa-solid fa-graduation-cap text-emerald-600 mr-1"></i> หลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน (ว 4.2 ม.4/1)
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button id="btn-toggle-answer" onclick="toggleWorksheetAnswerKey()" class="btn btn-outline" style="font-size: 0.82rem; padding: 7px 14px; border-color: var(--accent-amber); color: var(--accent-amber); display: none;">
+              <i class="fa-solid fa-key mr-1"></i> แสดงแนวคำตอบครู (เฉพาะครู/แอดมิน)
+            </button>
+            <button id="btn-modal-ws-submit" onclick="submitCurrentWorksheet()" class="btn btn-primary" style="font-size: 0.82rem; padding: 7px 16px;">
+              <i class="fa-solid fa-upload mr-1"></i> ส่งงานนี้ออนไลน์
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Printable Worksheet Area (Hidden on screen, populated dynamically for window.print()) -->
+    <div id="printable-worksheet-area" style="display: none;"></div>
+
+    <!-- Login Modal (ระบบเข้าสู่ระบบ Computing science CS-M4) -->
+    <div id="modal-login" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px); z-index: 2500; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div class="card login-card-box" style="max-width: 440px; width: 100%; padding: 32px 28px; position: relative; border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid var(--border-color); background: var(--surface-primary);">
+        
+        <!-- Close button -->
+        <button onclick="closeModal('modal-login')" style="position: absolute; top: 18px; right: 18px; background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; transition: 0.2s;" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 24px;">
+          <div style="display: inline-block; position: relative; margin-bottom: 12px;">
+            <img src="img/LOGOprofile.gif" alt="Computing science Logo" style="width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--thairath-green); box-shadow: 0 4px 15px rgba(0,180,0,0.25); object-fit: cover;" />
+          </div>
+          <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">เข้าสู่ระบบบทเรียนออนไลน์</h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">เทคโนโลยี (วิทยาการคำนวณ) ม.4 • Computing science Portal</p>
+        </div>
+
+        <!-- Login Form -->
+        <form id="form-login" onsubmit="handleLoginSubmit(event)" style="display: flex; flex-direction: column; gap: 16px;">
+          <div>
+            <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">
+              <i class="fa-solid fa-user mr-1" style="color: var(--thairath-green);"></i> ชื่อผู้ใช้ / รหัสนักเรียน:
+            </label>
+            <div style="position: relative;">
+              <input type="text" id="login-username" required placeholder="รหัสนักเรียน 5 หลัก" style="width: 100%; padding: 11px 14px 11px 38px; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main); font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s;" />
+              <i class="fa-solid fa-id-badge" style="position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.95rem;"></i>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin: 0;">
+                <i class="fa-solid fa-lock mr-1" style="color: var(--thairath-green);"></i> รหัสผ่าน:
+              </label>
+            </div>
+            <div style="position: relative;">
+              <input type="password" id="login-password" required placeholder="กรอกรหัสผ่าน (นักเรียนใช้รหัส 5 หลัก)..." style="width: 100%; padding: 11px 40px 11px 38px; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main); font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s;" />
+              <i class="fa-solid fa-key" style="position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.95rem;"></i>
+              <button type="button" onclick="togglePasswordVisibility('login-password', 'login-pwd-icon')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;" title="แสดง/ซ่อนรหัสผ่าน" aria-label="แสดง/ซ่อนรหัสผ่าน">
+                <i class="fa-solid fa-eye" id="login-pwd-icon"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Student Login Helper Notice -->
+          <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 10px 12px; font-size: 0.78rem; color: var(--text-main); display: flex; align-items: flex-start; gap: 8px;">
+            <i class="fa-solid fa-graduation-cap text-emerald-600" style="margin-top: 2px; font-size: 1rem;"></i>
+            <div style="line-height: 1.45;">
+              <strong style="color: #059669;">สำหรับนักเรียน:</strong><br>
+              ใช้ <strong>รหัสนักเรียน 5 หลัก</strong> เป็นทั้งชื่อผู้ใช้และรหัสผ่าน
+            </div>
+          </div>
+
+          <div id="login-error-msg" style="display: none; background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); padding: 8px 12px; font-size: 0.82rem; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="login-error-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
+          </div>
+
+          <button type="submit" id="btn-login-submit" class="btn btn-thairath-submit" style="width: 100%; padding: 12px; font-size: 0.95rem; font-weight: 700; border-radius: var(--radius-md); justify-content: center; background: var(--thairath-green); color: white; border: none; cursor: pointer; transition: transform 0.15s, background-color 0.2s; box-shadow: 0 4px 12px rgba(0,180,0,0.3);">
+            <i class="fa-solid fa-right-to-bracket mr-1"></i> เข้าสู่ระบบ
+          </button>
+        </form>
+
+      </div>
+    </div>
+
+    <!-- Change Avatar Modal (หน้าต่างเปลี่ยนรูปโปรไฟล์) -->
+    <div id="modal-avatar" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px); z-index: 2600; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div class="card" style="max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 28px 24px; position: relative; border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid var(--border-color); background: var(--surface-primary);">
+        
+        <!-- Close button -->
+        <button onclick="closeModal('modal-avatar')" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; transition: 0.2s;" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 20px;">
+          <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <i class="fa-solid fa-camera-rotate text-emerald-600"></i> เปลี่ยนรูปโปรไฟล์
+          </h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">สามารถอัปโหลดรูปภาพของคุณเอง หรือเลือกรูปอวตารการ์ตูนที่ชื่นชอบ</p>
+        </div>
+
+        <!-- Live Preview Section -->
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface-secondary); padding: 18px; border-radius: var(--radius-md); border: 1px dashed var(--border-color); margin-bottom: 20px;">
+          <div style="position: relative; margin-bottom: 10px;">
+            <img id="avatar-preview-img" src="" alt="Avatar Preview" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--thairath-green); box-shadow: 0 6px 20px rgba(0,180,0,0.3); object-fit: cover; background: #fff;" />
+            <div style="position: absolute; bottom: 2px; right: 2px; background: var(--thairath-green); color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; border: 2px solid white;">
+              <i class="fa-solid fa-check"></i>
+            </div>
+          </div>
+          <div id="avatar-preview-name" style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">ชื่อผู้ใช้</div>
+          <div id="avatar-preview-role" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">นักเรียน</div>
+        </div>
+
+        <!-- Avatar Selection Mode Tabs -->
+        <div style="display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+          <button type="button" id="tab-btn-avatar-upload" onclick="switchAvatarTab('upload')" class="btn-avatar-tab active" style="flex: 1; padding: 8px 12px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-sm); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> อัปโหลดรูปภาพ
+          </button>
+          <button type="button" id="tab-btn-avatar-presets" onclick="switchAvatarTab('presets')" class="btn-avatar-tab" style="flex: 1; padding: 8px 12px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-sm); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <i class="fa-solid fa-icons"></i> เลือกอวตารการ์ตูน
+          </button>
+          <button type="button" id="tab-btn-avatar-url" onclick="switchAvatarTab('url')" class="btn-avatar-tab" style="flex: 1; padding: 8px 12px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-sm); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <i class="fa-solid fa-link"></i> ลิงก์ URL
+          </button>
+        </div>
+
+        <!-- Tab 1: Upload from device -->
+        <div id="avatar-tab-upload" class="avatar-tab-content">
+          <div id="avatar-drop-zone" onclick="document.getElementById('avatar-file-input').click()" style="border: 2px dashed var(--thairath-green); background: rgba(0, 180, 0, 0.04); border-radius: var(--radius-md); padding: 28px 16px; text-align: center; cursor: pointer; transition: background 0.2s;">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2.2rem; color: var(--thairath-green); margin-bottom: 10px;"></i>
+            <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main); margin-bottom: 4px;">คลิกเพื่อเลือกไฟล์รูปภาพจากอุปกรณ์</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">รองรับไฟล์ JPG, PNG, WEBP หรือ GIF (ปรับขนาดและจัดกึ่งกลางให้อัตโนมัติ)</div>
+            <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" onchange="handleAvatarFileSelect(event)" />
+          </div>
+        </div>
+
+        <!-- Tab 2: Presets & Randomize -->
+        <div id="avatar-tab-presets" class="avatar-tab-content" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-main);">เลือกอวตารที่ต้องการ:</span>
+            <button type="button" onclick="randomizeAvatars()" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px;">
+              <i class="fa-solid fa-shuffle"></i> สุ่มชุดใหม่
+            </button>
+          </div>
+          <div id="preset-avatars-grid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; max-height: 220px; overflow-y: auto; padding: 6px;">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Tab 3: URL Link -->
+        <div id="avatar-tab-url" class="avatar-tab-content" style="display: none;">
+          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">
+            วาง URL ของรูปภาพ:
+          </label>
+          <div style="display: flex; gap: 8px;">
+            <input type="url" id="avatar-url-input" placeholder="https://example.com/photo.jpg" style="flex: 1; padding: 10px 14px; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main); font-size: 0.88rem;" />
+            <button type="button" onclick="previewAvatarFromUrl()" class="btn btn-primary" style="padding: 10px 16px; font-size: 0.82rem; white-space: nowrap;">
+              ดูตัวอย่าง
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+          <button type="button" onclick="resetDefaultAvatar()" style="background: none; border: none; font-size: 0.78rem; color: var(--text-muted); cursor: pointer; text-decoration: underline;" title="รีเซ็ตกลับเป็นรูปประจำตัวเริ่มต้น">
+            <i class="fa-solid fa-rotate-left mr-1"></i> ใช้รูปเริ่มต้น
+          </button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" onclick="closeModal('modal-avatar')" class="btn btn-secondary" style="padding: 9px 18px; font-size: 0.88rem;">
+              ยกเลิก
+            </button>
+            <button type="button" onclick="saveUserAvatar()" id="btn-save-avatar" class="btn btn-emerald" style="padding: 9px 22px; font-size: 0.88rem; font-weight: 700; box-shadow: 0 4px 12px rgba(0,180,0,0.3);">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกรูปโปรไฟล์
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Modal เปลี่ยนรหัสผ่านสำหรับครูและผู้ดูแลระบบ -->
+    <div id="modal-change-password" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 2600; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div class="card" style="max-width: 440px; width: 100%; padding: 28px 24px; position: relative; border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid var(--border-color); background: var(--surface-primary);">
+        <button onclick="closeModal('modal-change-password')" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer;" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div style="text-align: center; margin-bottom: 20px;">
+          <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(245, 158, 11, 0.15); color: #d97706; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.4rem;">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">เปลี่ยนรหัสผ่านครูผู้สอน</h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">กำหนดรหัสผ่านใหม่เพื่อความปลอดภัยในการเข้าถึงคอนโซลครู</p>
+        </div>
+
+        <form id="form-change-password" onsubmit="handleChangePasswordSubmit(event)">
+          <div id="change-pwd-error-msg" style="display: none; padding: 10px 14px; border-radius: var(--radius-sm); background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; font-size: 0.82rem; margin-bottom: 14px; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="change-pwd-error-text">รหัสผ่านไม่ถูกต้อง</span>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">
+              รหัสผ่านปัจจุบัน <span style="color: #ef4444;">*</span>
+            </label>
+            <div style="position: relative;">
+              <input type="password" id="input-curr-pwd" required placeholder="ป้อนรหัสผ่านปัจจุบัน" class="form-input" style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main);" />
+            </div>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">
+              รหัสผ่านใหม่ <span style="color: #ef4444;">*</span>
+            </label>
+            <div style="position: relative;">
+              <input type="password" id="input-new-pwd" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร" class="form-input" style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main);" />
+            </div>
+          </div>
+
+          <div style="margin-bottom: 20px;">
+            <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">
+              ยืนยันรหัสผ่านใหม่ <span style="color: #ef4444;">*</span>
+            </label>
+            <div style="position: relative;">
+              <input type="password" id="input-confirm-pwd" required minlength="6" placeholder="ป้อนรหัสผ่านใหม่อีกครั้ง" class="form-input" style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main);" />
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+            <button type="button" onclick="handleResetDefaultPassword()" style="background: none; border: none; font-size: 0.78rem; color: var(--text-muted); cursor: pointer; text-decoration: underline;" title="รีเซ็ตกลับไปใช้รหัสเริ่มต้น">
+              รีเซ็ตรหัสเริ่มต้น
+            </button>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" onclick="closeModal('modal-change-password')" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">ยกเลิก</button>
+              <button type="submit" id="btn-submit-change-pwd" class="btn btn-emerald" style="padding: 8px 20px; font-size: 0.85rem; font-weight: 700;">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกรหัสผ่าน
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
+
+    <!-- Modal ยืนยันการส่งงานสำเร็จ (Centered Proof Popup สำหรับนักเรียน) -->
+    <div id="modal-submit-success" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px); z-index: 3100; display: none; align-items: center; justify-content: center; padding: 16px;">
+      <div class="card" style="max-width: 440px; width: 100%; padding: 28px 24px; border-radius: 22px; background: #ffffff; border: 2px solid #a7f3d0; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25); text-align: center; animation: modalPopIn 0.25s ease-out;">
+        <div style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 2.3rem; margin: 0 auto 14px auto; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 style="font-family: 'Kanit', sans-serif; font-size: 1.45rem; font-weight: 800; color: #065f46; margin: 0 0 6px 0;">
+          ส่งงานสำเร็จแล้ว!
+        </h3>
+        <p style="font-size: 0.88rem; color: #475569; margin: 0 0 16px 0; line-height: 1.5;">
+          ระบบบันทึกผลงานของคุณขึ้นฐานข้อมูลเรียบร้อยแล้ว<br>สามารถแคปหน้าจอนี้เก็บเป็นหลักฐานได้ทันที
+        </p>
+        <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 14px; padding: 14px 16px; text-align: left; font-size: 0.85rem; color: #1e293b; display: flex; flex-direction: column; gap: 7px; margin-bottom: 20px;">
+          <div><strong style="color: #065f46;">ผู้ส่ง:</strong> <span id="success-sub-student">-</span></div>
+          <div><strong style="color: #065f46;">ใบงาน:</strong> <span id="success-sub-title">-</span></div>
+          <div><strong style="color: #065f46;">หลักฐาน:</strong> <span id="success-sub-files">-</span></div>
+          <div><strong style="color: #065f46;">เวลาส่ง:</strong> <span id="success-sub-time">-</span></div>
+          <div><strong style="color: #065f46;">สถานะ:</strong> <span style="background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">บันทึกสำเร็จ • รอครูตรวจ</span></div>
+        </div>
+        <button type="button" onclick="closeSubmitSuccessModal()" class="btn btn-primary" style="width: 100%; padding: 12px 18px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; justify-content: center;">
+          <i class="fa-solid fa-circle-check mr-1"></i> ตกลง / ดูประวัติการส่งงาน
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal คำแนะนำติดตั้งบน iOS (iPhone/iPad) -->
+    <div id="modal-pwa-ios" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(8px); z-index: 3000; display: none; align-items: center; justify-content: center; padding: 20px;">
+      <div class="card" style="max-width: 420px; width: 100%; padding: 26px 22px; position: relative; border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid var(--border-color); background: var(--surface-primary);">
+        <button onclick="closeModal('modal-pwa-ios')" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer;" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div style="text-align: center; margin-bottom: 18px;">
+          <img src="img/icon-192.png" alt="CS-M4 App" style="width: 56px; height: 56px; border-radius: 14px; margin: 0 auto 10px; display: block; box-shadow: 0 6px 18px rgba(0,180,0,0.3);" />
+          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">ติดตั้งแอปลงบน iPhone / iPad</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">ทำตาม 2 ขั้นตอนง่ายๆ เพื่อเพิ่มแอปลงหน้าจอโฮม</p>
+        </div>
+        <div style="background: var(--surface-secondary); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px;">
+          <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--thairath-green); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">1</div>
+            <div style="font-size: 0.84rem; color: var(--text-main); line-height: 1.4;">
+              แตะปุ่ม <strong>แชร์ (Share)</strong> <i class="fa-solid fa-arrow-up-from-bracket" style="color: #38bdf8; margin: 0 4px;"></i> ที่แถบเมนูด้านล่างของ Safari
+            </div>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--thairath-green); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">2</div>
+            <div style="font-size: 0.84rem; color: var(--text-main); line-height: 1.4;">
+              เลื่อนลงมาแล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong> <i class="fa-regular fa-square-plus" style="color: #10b981; margin: 0 4px;"></i>
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-pwa-ios')" class="btn btn-emerald" style="width: 100%; padding: 10px; font-weight: 700; font-size: 0.88rem; justify-content: center;">
+          เข้าใจแล้ว
+        </button>
+      </div>
+    </div>
+
+    <!-- App Modular JavaScript Suite (v7.6) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="js/config.js?v=11.0"></script>
+    <script src="js/modules/auth.js?v=11.0"></script>
+    <script src="js/modules/lessons.js?v=11.0"></script>
+    <script src="js/modules/worksheets.js?v=10.0"></script>
+    <script src="js/modules/assignments.js?v=11.0"></script>
+    <script src="js/modules/quizzes.js?v=11.0"></script>
+    <script src="js/modules/teacher.js?v=11.0"></script>
+    <script src="js/modules/pwa.js?v=11.0"></script>
+    <script src="js/app.js?v=11.0"></script>
+
+    <!-- MOBILE & TABLET STICKY BOTTOM NAVIGATION BAR -->
+    <nav id="mobile-bottom-nav" class="mobile-bottom-nav">
+      <button type="button" onclick="switchTab('home')" class="mobile-bottom-btn active" id="m-nav-home">
+        <i class="fa-solid fa-house"></i>
+        <span>หน้าแรก</span>
+      </button>
+      <button type="button" onclick="switchTab('lessons')" class="mobile-bottom-btn" id="m-nav-lessons">
+        <i class="fa-solid fa-book-open"></i>
+        <span>บทเรียน</span>
+      </button>
+      <button type="button" onclick="switchTab('worksheets')" class="mobile-bottom-btn" id="m-nav-worksheets">
+        <i class="fa-solid fa-file-pen"></i>
+        <span>ใบงาน</span>
+      </button>
+      <button type="button" onclick="switchTab('assignments')" class="mobile-bottom-btn" id="m-nav-assignments">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span>ส่งงาน</span>
+      </button>
+      <button type="button" onclick="switchTab('quizzes')" class="mobile-bottom-btn" id="m-nav-quizzes">
+        <i class="fa-solid fa-clipboard-check"></i>
+        <span>สอบ</span>
+      </button>
+      <button type="button" onclick="handleMobileProfileClick(event)" class="mobile-bottom-btn" id="m-nav-profile">
+        <i class="fa-solid fa-circle-user"></i>
+        <span id="m-nav-profile-text">ผู้ใช้</span>
+      </button>
+    </nav>
+  </body>
+</html>

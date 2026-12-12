@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ใบงานปฏิบัติที่ 1.7 - ใบงานปฏิบัติที่ 1.7: แบบฝึกหัดปฏิบัติการเขียนโปรแกรมภาษา Python พื้นฐาน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @page { size: A4 portrait; margin: 14mm 16mm 14mm 16mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body {
+      font-family: 'Sarabun', 'TH Sarabun New', sans-serif;
+      font-size: 11.5pt;
+      line-height: 1.45;
+      color: #0f172a;
+      background: #f8fafc;
+      margin: 0;
+      padding: 0;
+    }
+    .page-container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 22px 28px;
+      min-height: 100vh;
+    }
+    .header-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2.5px solid #059669;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      gap: 14px;
+    }
+    .header-left { flex: 1; }
+    .header-doc-type {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #059669;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+    .header-title {
+      font-family: 'Kanit', sans-serif;
+      font-size: 14.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+    .header-school { font-size: 10pt; color: #475569; }
+    .score-badge {
+      background: #ecfdf5;
+      border: 1.5px solid #059669;
+      border-radius: 8px;
+      padding: 6px 14px;
+      text-align: center;
+      min-width: 115px;
+    }
+    .score-badge-points {
+      font-family: 'Kanit', sans-serif;
+      font-size: 13pt;
+      font-weight: 800;
+      color: #059669;
+      line-height: 1.1;
+    }
+    .score-badge-label { font-size: 8.5pt; color: #475569; font-weight: 600; margin-top: 3px; }
+    .student-info-bar {
+      display: grid;
+      grid-template-columns: 2.3fr 0.9fr 0.8fr 1fr;
+      gap: 10px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 10pt;
+    }
+    .instructions-box {
+      margin-bottom: 14px;
+      font-size: 10.5pt;
+      background: #f0fdf4;
+      border-left: 4px solid #059669;
+      padding: 9px 12px;
+      border-radius: 0 6px 6px 0;
+    }
+    .task-item {
+      margin-bottom: 16px;
+      page-break-inside: avoid;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #ffffff;
+    }
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .task-title {
+      font-family: 'Kanit', sans-serif;
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .task-pts {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #059669;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .task-desc {
+      font-size: 10.5pt;
+      color: #1e293b;
+      margin-bottom: 8px;
+      white-space: pre-line;
+    }
+    .sample-box {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .sample-label {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #34d399;
+      margin-bottom: 4px;
+    }
+    .sample-pre {
+      margin: 0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 9.5pt;
+      color: #f8fafc;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .code-box {
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 8px 12px 10px 12px;
+      background: #f8fafc;
+    }
+    .code-box-title {
+      font-size: 9pt;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .code-line {
+      border-bottom: 1px dotted #94a3b8;
+      height: 22px;
+    }
+    .rubric-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 9.5pt;
+      color: #334155;
+      margin-top: 14px;
+      white-space: pre-line;
+      page-break-inside: avoid;
+    }
+    .sign-footer {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10pt;
+      page-break-inside: avoid;
+    }
+    .sign-col { text-align: center; width: 45%; }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="header-box">
+      <div class="header-left">
+        <div class="header-doc-type">ใบงานปฏิบัติการ • วิทยาการคำนวณ ม.4 (ว 4.2 ม.4/1)</div>
+        <div class="header-title">ใบงานปฏิบัติที่ 1.7: แบบฝึกหัดปฏิบัติการเขียนโปรแกรมภาษา Python พื้นฐาน</div>
+        <div class="header-school">กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี โรงเรียนวังน้ำเย็นวิทยาคม • ครูปณิฏฐา บุญยงค์</div>
+      </div>
+      <div class="score-badge">
+        <div class="score-badge-points">10 คะแนน</div>
+        <div class="score-badge-label">ได้ ......... / 10</div>
+      </div>
+    </div>
+
+    <div class="student-info-bar">
+      <div><strong>ชื่อ-สกุล:</strong> ......................................</div>
+      <div><strong>ชั้น:</strong> ม.4/......</div>
+      <div><strong>เลขที่:</strong> .......</div>
+      <div><strong>วันที่:</strong> ...../...../69</div>
+    </div>
+
+    <div class="instructions-box">
+      <strong>คำชี้แจง:</strong> ให้นักเรียนเขียนโปรแกรมภาษา Python ตามชุดโจทย์ฝึกปฏิบัติทั้ง 10 ข้อ ทดสอบรันโปรแกรมให้ได้ผลลัพธ์ตรงตามตัวอย่าง (สามารถเขียนใน Google Colab, VS Code, IDLE, Replit หรือ Online Python Compiler) จากนั้นบันทึกไฟล์โค้ด (.py, .txt, .zip) หรือแคปภาพหน้าจอโค้ดพร้อมผลลัพธ์ (.png, .jpg, .pdf) หรือแนบลิงก์ Google Colab เพื่ออัปโหลดส่งในระบบ
+    </div>
+
+    
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 1 : โปรแกรมแนะนำตัว</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">ให้นักเรียนเขียนโปรแกรมรับชื่อและอายุ แล้วแสดงผลแนะนำตัว</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">กรุณาป้อนชื่อ: สมชาย
+กรุณาป้อนอายุ: 16
+สวัสดี ฉันชื่อ สมชาย
+ฉันอายุ 16 ปี</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 2 : โปรแกรมบวกเลข</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">รับตัวเลข 2 จำนวนจากผู้ใช้ แล้วแสดงผลบวก</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">ตัวเลขที่ 1: 10
+ตัวเลขที่ 2: 20
+ผลบวก = 30</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 3 : โปรแกรมคำนวณพื้นที่สี่เหลี่ยมผืนผ้า</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">รับค่าความกว้างและความยาว แล้วคำนวณพื้นที่
+สูตร: พื้นที่ = กว้าง × ยาว</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">ความกว้าง: 5
+ความยาว: 10
+พื้นที่ = 50</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 4 : โปรแกรมแปลงอุณหภูมิ</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">รับอุณหภูมิหน่วยองศาเซลเซียส แล้วแปลงเป็นฟาเรนไฮต์
+สูตร: F = (C × 9/5) + 32</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">อุณหภูมิ Celsius: 30
+Fahrenheit = 86.0</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 5 : โปรแกรมคำนวณอายุ</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">รับปีเกิดของผู้ใช้ แล้วคำนวณอายุโดยใช้ปีปัจจุบัน 2569</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">กรุณาป้อนปีเกิด พ.ศ.: 2552
+อายุของคุณ = 17 ปี</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 6 : โปรแกรมตรวจสอบเลขคู่และเลขคี่</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">รับตัวเลขจำนวนเต็ม 1 จำนวน แล้วตรวจสอบว่าเป็นเลขคู่หรือเลขคี่</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">กรุณาป้อนตัวเลข: 15
+ผลลัพธ์: เลขคี่</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 7 : โปรแกรมตรวจสอบผลสอบ</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">รับคะแนนสอบของนักเรียน หากคะแนนตั้งแต่ 50 คะแนนขึ้นไปให้แสดงคำว่า "ผ่าน" หากต่ำกว่า 50 ให้แสดง "ไม่ผ่าน"</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">กรุณาป้อนคะแนน: 75
+ผลการสอบ: ผ่าน</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 8 : โปรแกรมคำนวณราคาสินค้า</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">รับราคาสินค้าและจำนวนที่ซื้อ แล้วคำนวณราคารวม</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">ราคาสินค้า: 25
+จำนวนที่ซื้อ: 4
+ราคารวม = 100 บาท</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 9 : โปรแกรมตัดเกรดอย่างง่าย</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">รับคะแนนสอบแล้วแสดงเกรดตามเกณฑ์
+- 80–100 คะแนน = A
+- 70–79 คะแนน = B
+- 60–69 คะแนน = C
+- 50–59 คะแนน = D
+- ต่ำกว่า 50 คะแนน = F</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">กรุณาป้อนคะแนน: 85
+ผลการเรียน: A</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+    <div class="task-item">
+      <div class="task-header">
+        <span class="task-title"><i class="fa-brands fa-python" style="color: #0284c7; margin-right: 6px;"></i>ข้อ 10 : โปรแกรมแสดงสูตรคูณ</span>
+        <span class="task-pts">1.0 คะแนน</span>
+      </div>
+      <div class="task-desc">รับแม่สูตรคูณจากผู้ใช้ แล้วแสดงสูตรคูณตั้งแต่ 1 ถึง 12</div>
+      <div class="sample-box">
+        <div class="sample-label"><i class="fa-solid fa-terminal"></i> ตัวอย่างผลลัพธ์ (Sample Output)</div>
+        <pre class="sample-pre">กรุณาป้อนแม่สูตรคูณ: 5
+
+5 x 1 = 5
+5 x 2 = 10
+5 x 3 = 15
+...
+5 x 12 = 60</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-title"><i class="fa-solid fa-code"></i> พื้นที่เขียนโค้ดภาษา Python / บันทึกผลการทดสอบ:</div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+        <div class="code-line"></div>
+      </div>
+    </div>
+  
+
+    <div class="rubric-box">
+      <strong>เกณฑ์การให้คะแนน (Scoring Rubric):</strong>
+      เกณฑ์การประเมินแบบรูบริกส์ (Analytic Rubric) คะแนนเต็ม 10 คะแนน (ข้อละ 1 คะแนน):
+1. ความถูกต้องของโครงสร้างคำสั่ง การรับค่า (Input) การคำนวณ/เงื่อนไข/วนซ้ำ (Process) (0.5 คะแนน/ข้อ)
+2. ความถูกต้องของการแสดงผลลัพธ์ตรงตามตัวอย่าง (Output) และโปรแกรมทำงานได้ไม่มีข้อผิดพลาด (0.5 คะแนน/ข้อ)
+    </div>
+
+    <div class="sign-footer">
+      <div class="sign-col">
+        ลงชื่อ ...................................................... นักเรียน<br>
+        ( ...................................................... )<br>
+        วันที่ ....... / ....... / 2569
+      </div>
+      <div class="sign-col">
+        ลงชื่อ ...................................................... ครูผู้สอน<br>
+        ( ครูปณิฏฐา บุญยงค์ )<br>
+        วันที่ ....... / ....... / 2569
+      </div>
+    </div>
+  </div>
+</body>
+</html>
