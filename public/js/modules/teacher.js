@@ -84,7 +84,7 @@ function updateTeacherCategoryTabsUI() {
   if (btnAll) {
     if (currentTeacherSubmissionsCategory === 'all') {
       btnAll.className = 'teacher-cat-card active-all';
-      btnAll.style.borderColor = 'var(--thairath-green)';
+      btnAll.style.borderColor = 'var(--portal-green)';
       btnAll.style.background = '#f0fdf4';
     } else {
       btnAll.className = 'teacher-cat-card';

@@ -217,7 +217,7 @@ function renderSubmissionCardHtml(sub, assignments) {
           ${sub.status === 'graded' ? `ตรวจแล้ว: ${sub.score}/${maxPts} คะแนน` : (sub.status === 'returned' || sub.status === 'revision_requested') ? '⚠️ ส่งกลับให้แก้ไข (ขอให้ส่งใหม่)' : 'รอครูตรวจคะแนน'}
         </span>
       </div>
-      <p class="text-xs font-semibold" style="color: var(--thairath-green); font-size: 0.88rem;"><i class="fa-solid fa-file-lines mr-1.5"></i>${escapeHtml(asgTitle)}</p>
+      <p class="text-xs font-semibold" style="color: var(--portal-green); font-size: 0.88rem;"><i class="fa-solid fa-file-lines mr-1.5"></i>${escapeHtml(asgTitle)}</p>
       <p class="text-xs p-2.5 rounded-xl border whitespace-pre-line" style="background: var(--surface-secondary); border-color: var(--border-color); color: var(--text-main); font-size: 0.84rem; line-height: 1.5;">${escapeHtml(sub.content || '')}</p>
       ${fileLinkHtml}
       ${formattedDate ? `<div style="font-size: 0.72rem; color: var(--text-subtle);"><i class="fa-regular fa-clock mr-1"></i>ส่งเมื่อ: ${formattedDate}</div>` : ''}
@@ -1396,7 +1396,7 @@ async function loadAssignmentsData() {
     if (!currentUser) {
       subContainer.innerHTML = `
         <div style="text-align: center; padding: 38px 20px; background: var(--surface-color); border: 1.5px dashed var(--border-color); border-radius: 16px;">
-          <div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(0, 180, 0, 0.12); color: var(--thairath-green); display: inline-flex; align-items: center; justify-content: center; font-size: 1.45rem; margin-bottom: 12px;">
+          <div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(0, 180, 0, 0.12); color: var(--portal-green); display: inline-flex; align-items: center; justify-content: center; font-size: 1.45rem; margin-bottom: 12px;">
             <i class="fa-solid fa-lock"></i>
           </div>
           <h5 style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px;">
@@ -1419,7 +1419,7 @@ async function loadAssignmentsData() {
 
       if (mySubmissions.length === 0) {
         subContainer.innerHTML = `
-          <div style="font-size: 0.76rem; color: var(--thairath-green); font-weight: 700; margin-bottom: 12px; background: rgba(0, 180, 0, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+          <div style="font-size: 0.76rem; color: var(--portal-green); font-weight: 700; margin-bottom: 12px; background: rgba(0, 180, 0, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
             <i class="fa-solid fa-user-check mr-1"></i> บัญชี: ${escapeHtml(currentUser.full_name)} (${currentUser.class_room || 'ม.4'})
           </div>
           <div style="text-align: center; padding: 32px 18px; background: var(--surface-color); border: 1px dashed var(--border-color); border-radius: 16px;">
@@ -1434,7 +1434,7 @@ async function loadAssignmentsData() {
       }
 
       subContainer.innerHTML = `
-        <div style="font-size: 0.76rem; color: var(--thairath-green); font-weight: 700; margin-bottom: 12px; background: rgba(0, 180, 0, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-size: 0.76rem; color: var(--portal-green); font-weight: 700; margin-bottom: 12px; background: rgba(0, 180, 0, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
           <span><i class="fa-solid fa-user-check mr-1"></i> แสดงเฉพาะผลงานของคุณ: ${escapeHtml(currentUser.full_name)}</span>
           <span style="background: rgba(16, 185, 129, 0.18); padding: 2px 8px; border-radius: 6px;">${mySubmissions.length} รายการ</span>
         </div>

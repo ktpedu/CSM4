@@ -5,35 +5,43 @@
 let deferredInstallPrompt = null;
 
 function initPwaServiceWorker() {
-  // 1. Register Service Worker only on supported HTTPS / localhost origins
+  // 1. Register Service Worker cleanly after window load on supported HTTPS / localhost origins
   const isSwSupportedOrigin = window.location.protocol === 'https:' ||
     window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1';
 
   if ('serviceWorker' in navigator && isSwSupportedOrigin) {
-    const swUrl = './sw.js';
-    fetch(swUrl, { method: 'HEAD', cache: 'no-store' })
-      .then((res) => {
-        if (!res.ok) return null;
-        return navigator.serviceWorker.register(swUrl, { scope: './' });
-      })
-      .then((registration) => {
-        if (!registration) return;
-        // Listen for updates
-        registration.addEventListener('updatefound', () => {
-          const newWorker = registration.installing;
-          if (newWorker) {
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                showToast('มีเนื้อหาเวอร์ชันใหม่พร้อมใช้งาน รีเฟรชเพื่ออัปเดต', 'info', 5000);
-              }
-            });
-          }
+    const registerSw = () => {
+      const basePath = window.location.pathname.endsWith('/')
+        ? window.location.pathname
+        : (window.location.pathname.endsWith('.html')
+            ? window.location.pathname.replace(/[^/]+$/, '')
+            : window.location.pathname + '/');
+      const swUrl = basePath + 'sw.js';
+
+      navigator.serviceWorker.register(swUrl, { scope: basePath })
+        .then((registration) => {
+          registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            if (newWorker) {
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  showToast('มีเนื้อหาเวอร์ชันใหม่พร้อมใช้งาน รีเฟรชเพื่ออัปเดต', 'info', 5000);
+                }
+              });
+            }
+          });
+        })
+        .catch(() => {
+          // Ignore SW registration rejection in restricted embedded webviews
         });
-      })
-      .catch(() => {
-        // Silently ignore SW registration errors in restricted webviews/iframes
-      });
+    };
+
+    if (document.readyState === 'complete') {
+      registerSw();
+    } else {
+      window.addEventListener('load', registerSw, { once: true });
+    }
 
     // Auto-reload on controller change (smooth update activation)
     let isReloading = false;

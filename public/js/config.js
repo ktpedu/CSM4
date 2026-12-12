@@ -137,9 +137,9 @@ function updateThemeIcon(theme) {
   }
 }
 
-// Thairath Real-Time Thai Date Display
-function initThairathDate() {
-  const el = document.getElementById('thairath-date-display');
+// Portal Real-Time Thai Date Display
+function initPortalDate() {
+  const el = document.getElementById('portal-date-display');
   if (!el) return;
   const now = new Date();
   const days = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
@@ -151,9 +151,9 @@ function initThairathDate() {
   el.innerHTML = `<i class="fa-regular fa-calendar-days mr-1 text-emerald-600"></i> ${dayName}ที่ ${dateNum} ${monthName} ${year}`;
 }
 
-// Thairath Global Quick Search
-function executeThairathSearch() {
-  const input = document.getElementById('thairath-quick-search');
+// Portal Global Quick Search
+function executePortalSearch() {
+  const input = document.getElementById('portal-quick-search');
   if (!input) return;
   const query = input.value.trim().toLowerCase();
   if (!query) return;

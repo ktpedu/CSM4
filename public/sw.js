@@ -4,13 +4,14 @@
 // School: Wangnamyenwittayakom School
 // ====================================================================
 
-const CACHE_NAME = 'csm4-pwa-v10.4';
-const RUNTIME_CACHE = 'csm4-runtime-v10.4';
+const CACHE_NAME = 'csm4-pwa-v11.0';
+const RUNTIME_CACHE = 'csm4-runtime-v11.0';
 
 // Core App Shell Assets for Offline Access (Modular Architecture)
 const CORE_ASSETS = [
   './',
   './index.html',
+  './css/tailwind-utilities.css',
   './css/style.css',
   './js/config.js',
   './js/modules/auth.js',
@@ -85,8 +86,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Skip chrome-extension schemes and unsupported protocols
+  // Skip chrome-extension schemes, SW script itself, and Supabase API (never cache private auth/student API responses)
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  if (url.pathname.endsWith('/sw.js')) return;
+  if (url.hostname.endsWith('supabase.co') || url.pathname.startsWith('/api/')) return;
 
   // 1. Navigation requests (HTML pages) -> Network-First with Cache Fallback
   if (request.mode === 'navigate') {

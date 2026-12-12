@@ -36,16 +36,11 @@
     <!-- Supabase JS Client (Single Local Bundle) -->
     <script src="vendor/supabase/supabase.js"></script>
 
-    <!-- Tailwind CSS (Utilities with preflight disabled so custom CSS is preserved) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        corePlugins: { preflight: false }
-      }
-    </script>
+    <!-- Compiled Static Tailwind Utilities (Zero Runtime CDN, Preflight Disabled) -->
+    <link rel="stylesheet" href="css/tailwind-utilities.css?v=11.2" />
     
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css?v=11.1" />
+    <link rel="stylesheet" href="css/style.css?v=11.2" />
       <style>
       /* Ensure Font Awesome icons ALWAYS render correctly and never get overridden */
       .fa-solid, .fas, i.fa-solid, i.fas {
@@ -93,29 +88,29 @@
     </div>
 
     <!-- UNIFIED SINGLE-ROW FLAGSHIP NAVIGATION HEADER -->
-    <header class="thairath-main-header flagship-navbar">
+    <header class="portal-main-header flagship-navbar">
       <div class="container flagship-navbar-inner">
         
         <!-- Left: Brand Logo (krusite.com style) -->
-        <a href="javascript:void(0)" onclick="switchTab('home')" class="thairath-brand-logo flagship-brand">
+        <a href="javascript:void(0)" onclick="switchTab('home')" class="portal-brand-logo flagship-brand">
           <img src="img/LOGOprofile.gif" alt="Computing science Logo" class="brand-logo-img" style="width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid #d6e1cf; flex-shrink: 0;" />
-          <div class="thairath-brand-text">
-            <span class="thairath-brand-title"><span class="brand-green">วิทยาการคำนวณ</span><span class="brand-ink"> ม.4</span></span>
-            <span class="thairath-brand-sub">โรงเรียนวังน้ำเย็นวิทยาคม • ว 4.2</span>
+          <div class="portal-brand-text">
+            <span class="portal-brand-title"><span class="brand-green">วิทยาการคำนวณ</span><span class="brand-ink"> ม.4</span></span>
+            <span class="portal-brand-sub">โรงเรียนวังน้ำเย็นวิทยาคม • ว 4.2</span>
           </div>
         </a>
 
         <!-- Center: Clean Single-Row Navigation -->
         <nav class="flagship-nav-wrap" aria-label="เมนูหลัก">
-          <ul class="thairath-cat-list flagship-nav-list" id="nav-links">
+          <ul class="portal-cat-list flagship-nav-list" id="nav-links">
             <li>
-              <a href="javascript:void(0)" onclick="switchTab('home')" class="thairath-cat-item active" id="nav-home">
+              <a href="javascript:void(0)" onclick="switchTab('home')" class="portal-cat-item active" id="nav-home">
                 <i class="fa-solid fa-house"></i> <span>หน้าแรก</span>
               </a>
             </li>
             <!-- 2. บทเรียน + เมนูย่อย -->
-            <li class="thairath-cat-dropdown kru-nav-dropdown">
-              <a href="javascript:void(0)" onclick="toggleNavDropdown(this, event)" class="thairath-cat-item kru-drop-trigger" id="nav-lessons">
+            <li class="portal-cat-dropdown kru-nav-dropdown">
+              <a href="javascript:void(0)" onclick="toggleNavDropdown(this, event)" class="portal-cat-item kru-drop-trigger" id="nav-lessons">
                 <i class="fa-solid fa-book-open"></i> <span>บทเรียน</span> <i class="fa-solid fa-chevron-down kru-caret"></i>
               </a>
               <div class="kru-dropdown-menu">
@@ -135,8 +130,8 @@
             </li>
 
             <!-- 3. ใบงาน & Lab + เมนูย่อย -->
-            <li class="thairath-cat-dropdown kru-nav-dropdown">
-              <a href="javascript:void(0)" onclick="toggleNavDropdown(this, event)" class="thairath-cat-item kru-drop-trigger" id="nav-worksheets">
+            <li class="portal-cat-dropdown kru-nav-dropdown">
+              <a href="javascript:void(0)" onclick="toggleNavDropdown(this, event)" class="portal-cat-item kru-drop-trigger" id="nav-worksheets">
                 <i class="fa-solid fa-file-pen"></i> <span>ใบงาน &amp; Lab</span> <i class="fa-solid fa-chevron-down kru-caret"></i>
               </a>
               <div class="kru-dropdown-menu">
@@ -157,27 +152,27 @@
 
             <!-- 4. ส่งการบ้าน (คลิกเข้าหน้าส่งการบ้านโดยตรง) -->
             <li>
-              <a href="javascript:void(0)" onclick="switchTab('assignments'); closeAllNavDropdowns();" class="thairath-cat-item" id="nav-assignments">
+              <a href="javascript:void(0)" onclick="switchTab('assignments'); closeAllNavDropdowns();" class="portal-cat-item" id="nav-assignments">
                 <i class="fa-solid fa-cloud-arrow-up"></i> <span>ส่งการบ้าน</span>
               </a>
             </li>
             <li>
-              <a href="javascript:void(0)" onclick="switchTab('quizzes')" class="thairath-cat-item" id="nav-quizzes">
+              <a href="javascript:void(0)" onclick="switchTab('quizzes')" class="portal-cat-item" id="nav-quizzes">
                 <i class="fa-solid fa-clipboard-check"></i> <span>แบบทดสอบ</span>
               </a>
             </li>
             <li>
-              <a href="javascript:void(0)" onclick="switchTab('analytics')" class="thairath-cat-item" id="nav-analytics">
+              <a href="javascript:void(0)" onclick="switchTab('analytics')" class="portal-cat-item" id="nav-analytics">
                 <i class="fa-solid fa-chart-line"></i> <span>คะแนน</span>
               </a>
             </li>
             <li id="nav-teacher-li" style="display: none;">
-              <a href="javascript:void(0)" onclick="switchTab('teacher')" class="thairath-cat-item nav-teacher-pill" id="nav-teacher">
+              <a href="javascript:void(0)" onclick="switchTab('teacher')" class="portal-cat-item nav-teacher-pill" id="nav-teacher">
                 <i class="fa-solid fa-chalkboard-user"></i> <span>แดชบอร์ดครู</span>
               </a>
             </li>
             <li id="nav-admin-li" style="display: none;">
-              <a href="javascript:void(0)" onclick="switchTab('admin')" class="thairath-cat-item nav-admin-pill" id="nav-admin">
+              <a href="javascript:void(0)" onclick="switchTab('admin')" class="portal-cat-item nav-admin-pill" id="nav-admin">
                 <i class="fa-solid fa-user-shield"></i> <span>จัดการระบบ</span>
               </a>
             </li>
@@ -191,7 +186,7 @@
           <div id="admin-sheet-indicator" style="display: none;"></div>
 
           <!-- Guest State: Login Button -->
-          <button id="btn-header-login" onclick="openLoginModal()" class="btn-thairath-login flagship-login-btn" style="display: inline-flex;">
+          <button id="btn-header-login" onclick="openLoginModal()" class="btn-portal-login flagship-login-btn" style="display: inline-flex;">
             <i class="fa-solid fa-arrow-right-to-bracket"></i>
             <span>เข้าสู่ระบบ</span>
           </button>
@@ -211,16 +206,16 @@
             <div id="user-dropdown-menu" class="user-dropdown-menu hidden">
               <div class="user-dropdown-header">
                 <div class="dropdown-avatar-wrapper" onclick="openAvatarModal(); closeUserDropdown();" title="คลิกเพื่อเปลี่ยนรูปโปรไฟล์">
-                  <img id="dropdown-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Nattawut" style="width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--thairath-green); object-fit: cover;" alt="Avatar" />
+                  <img id="dropdown-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Nattawut" style="width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--portal-green); object-fit: cover;" alt="Avatar" />
                   <div class="avatar-edit-badge" title="คลิกเพื่อเปลี่ยนรูปโปรไฟล์"><i class="fa-solid fa-camera"></i></div>
                 </div>
                 <div style="overflow: hidden; text-align: left; flex: 1;">
                   <div id="dropdown-fullname" style="font-weight: 600; font-size: 0.88rem; color: var(--text-main); white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">นายณัฐวุฒิ เรียนดี</div>
-                  <div id="dropdown-role-text" style="font-size: 0.74rem; color: var(--thairath-dark-green); font-weight: 500;">สถานะ: นักเรียน (ม.4)</div>
+                  <div id="dropdown-role-text" style="font-size: 0.74rem; color: var(--portal-dark-green); font-weight: 500;">สถานะ: นักเรียน (ม.4)</div>
                 </div>
               </div>
               <div class="user-dropdown-divider"></div>
-              <a href="javascript:void(0)" onclick="openAvatarModal(); closeUserDropdown();" class="user-dropdown-item" style="color: var(--thairath-dark-green); font-weight: 500;">
+              <a href="javascript:void(0)" onclick="openAvatarModal(); closeUserDropdown();" class="user-dropdown-item" style="color: var(--portal-dark-green); font-weight: 500;">
                 <i class="fa-solid fa-camera text-emerald-600"></i>
                 <span>เปลี่ยนรูปโปรไฟล์ของฉัน</span>
               </a>
@@ -756,16 +751,16 @@
            ==================================================================== -->
       <section id="tab-media" class="tab-content" style="display: none; padding: 30px 0;">
         <div class="container">
-          <div class="thairath-section-header">
+          <div class="portal-section-header">
             <div>
-              <div class="thairath-section-title">
+              <div class="portal-section-title">
                 <i class="fa-solid fa-circle-play text-rose-600"></i> คลังสื่อวิดีทัศน์และสไลด์ประกอบการสอน
               </div>
-              <div class="thairath-section-subtitle">
+              <div class="portal-section-subtitle">
                 สื่อมัลติมีเดียประกอบการเรียนรู้ วิดีทัศน์การสอน และสไลด์สรุปสาระสำคัญ
               </div>
             </div>
-            <span class="thairath-view-all" onclick="openSlideDeck(1)">เปิดดูสไลด์ประกอบการสอนทั้งหมด ></span>
+            <span class="portal-view-all" onclick="openSlideDeck(1)">เปิดดูสไลด์ประกอบการสอนทั้งหมด ></span>
           </div>
 
           <!-- Slides Section -->
@@ -796,12 +791,12 @@
            ==================================================================== -->
       <section id="tab-ebook" class="tab-content" style="display: none; padding: 30px 0;">
         <div class="container">
-          <div class="thairath-section-header">
+          <div class="portal-section-header">
             <div>
-              <div class="thairath-section-title">
+              <div class="portal-section-title">
                 <i class="fa-solid fa-book-bookmark text-emerald-600"></i> คู่มือนักเรียน (E-Book) วิทยาการคำนวณ ม.4 ฉบับสมบูรณ์ (16 หน้า)
               </div>
-              <div class="thairath-section-subtitle">
+              <div class="portal-section-subtitle">
                 รายวิชาพื้นฐานวิทยาศาสตร์และเทคโนโลยี เทคโนโลยี (วิทยาการคำนวณ) ม.4 ตามหลักสูตรแกนกลางฯ (ว 4.2 ม.4/1) สรุปเนื้อหาเข้มข้น ผังงาน SDLC ตารางเค้าโครงโครงงาน จริยธรรมดิจิทัล และแบบฝึกทักษะ
               </div>
             </div>
@@ -902,12 +897,12 @@
            ==================================================================== -->
       <section id="tab-assignments" class="tab-content" style="display: none; padding: 30px 0;">
         <div class="container">
-          <div class="thairath-section-header">
+          <div class="portal-section-header">
             <div>
-              <div class="thairath-section-title">
+              <div class="portal-section-title">
                 <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> ส่งผลงานโครงงานและภาระงานออนไลน์
               </div>
-              <div class="thairath-section-subtitle">
+              <div class="portal-section-subtitle">
                 ส่งไฟล์ผลงาน (PDF, Word, รูปภาพ, .fprg, .py) หรือแนบลิงก์ Colab/Drive พร้อมตรวจเช็คผลการให้คะแนนจากครู
               </div>
             </div>
@@ -972,21 +967,21 @@
               <i class="fa-solid fa-trophy mr-1"></i> เช็คอันดับคะแนน
             </button>
           </div>
-          <div class="thairath-section-header">
+          <div class="portal-section-header">
             <div>
-              <div class="thairath-section-title">
+              <div class="portal-section-title">
                 <i class="fa-solid fa-clipboard-check text-amber-500"></i> คลังแบบทดสอบและห้องสอบออนไลน์
               </div>
-              <div class="thairath-section-subtitle">
+              <div class="portal-section-subtitle">
                 ทำแบบทดสอบวัดความรู้ ตรวจคำตอบอัตโนมัติพร้อมเฉลยละเอียด และทราบคะแนนทันที
               </div>
             </div>
-            <span class="thairath-view-all" onclick="filterQuizCategory('all')">แบบทดสอบทั้งหมด ></span>
+            <span class="portal-view-all" onclick="filterQuizCategory('all')">แบบทดสอบทั้งหมด ></span>
           </div>
 
           <!-- Category filter buttons -->
           <div class="quiz-cat-bar" style="display: flex; gap: 8px; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; margin-bottom: 24px; font-weight: 600; font-size: 0.9rem; overflow-x: auto; -webkit-overflow-scrolling: touch;">
-            <button onclick="filterQuizCategory('all')" id="qtab-all" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--thairath-green); font-family: inherit; font-weight: 700; white-space: nowrap; flex-shrink: 0;">แบบทดสอบทั้งหมด (6 ชุด)</button>
+            <button onclick="filterQuizCategory('all')" id="qtab-all" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--portal-green); font-family: inherit; font-weight: 700; white-space: nowrap; flex-shrink: 0;">แบบทดสอบทั้งหมด (6 ชุด)</button>
             <button onclick="filterQuizCategory('pretest')" id="qtab-pretest" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-family: inherit; white-space: nowrap; flex-shrink: 0;">แบบทดสอบก่อนเรียน (Pre-test)</button>
             <button onclick="filterQuizCategory('unit')" id="qtab-unit" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-family: inherit; white-space: nowrap; flex-shrink: 0;">แบบทดสอบท้ายหน่วย</button>
             <button onclick="filterQuizCategory('midterm')" id="qtab-midterm" class="quiz-cat-btn" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-family: inherit; white-space: nowrap; flex-shrink: 0;">ข้อสอบกลางภาคเรียน</button>
@@ -1005,12 +1000,12 @@
            ==================================================================== -->
       <section id="tab-ct-tools" class="tab-content" style="display: none; padding: 30px 0;">
         <div class="container">
-          <div class="thairath-section-header">
+          <div class="portal-section-header">
             <div>
-              <div class="thairath-section-title">
+              <div class="portal-section-title">
                 <i class="fa-solid fa-flask text-purple-600"></i> CS Lab & เครื่องมือจำลอง Computational Thinking
               </div>
-              <div class="thairath-section-subtitle">
+              <div class="portal-section-subtitle">
                 ทดลองปฏิบัติจริงเพื่อสร้างความเข้าใจในองค์ประกอบของแนวคิดเชิงคำนวณ 4 มิติ และวงจร SDLC
               </div>
             </div>
@@ -1043,7 +1038,7 @@
           <!-- Widget 2: SDLC Timeline -->
           <div class="card">
             <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-              <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--primary-subtle); color: var(--thairath-green); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+              <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--primary-subtle); color: var(--portal-green); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
                 <i class="fa-solid fa-calendar-check"></i>
               </div>
               <div>
@@ -1078,7 +1073,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; background: var(--primary-subtle); padding: 16px 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
               <div>
                 <span style="font-weight: 700; color: var(--primary-dark);">รวมระยะเวลาพัฒนาโครงงานทั้งหมด:</span>
-                <span id="sdlc-total-weeks" style="font-weight: 800; font-size: 1.1rem; color: var(--thairath-green); margin-left: 8px;">14 สัปดาห์ (~3.5 เดือน)</span>
+                <span id="sdlc-total-weeks" style="font-weight: 800; font-size: 1.1rem; color: var(--portal-green); margin-left: 8px;">14 สัปดาห์ (~3.5 เดือน)</span>
               </div>
               <button onclick="calculateSDLC()" class="btn btn-primary" style="padding: 8px 20px;">
                 คำนวณแผนงาน
@@ -1094,12 +1089,12 @@
            ==================================================================== -->
       <section id="tab-teacher" class="tab-content" style="display: none; padding: 30px 0;">
         <div class="container">
-          <div class="thairath-section-header">
+          <div class="portal-section-header">
             <div>
-              <div class="thairath-section-title">
+              <div class="portal-section-title">
                 <i class="fa-solid fa-chalkboard-user text-amber-600"></i> ระบบบริหารการจัดการเรียนรู้สำหรับครูผู้สอน (Teacher Console)
               </div>
-              <div class="thairath-section-subtitle">
+              <div class="portal-section-subtitle">
                 ตรวจงาน ให้คะแนนโครงงาน 5 บท ตอบคำถามนักเรียน และสร้างประกาศ
               </div>
             </div>
@@ -1335,12 +1330,12 @@
            ==================================================================== -->
       <section id="tab-analytics" class="tab-content" style="display: none; padding: 30px 0;">
         <div class="container">
-          <div class="thairath-section-header">
+          <div class="portal-section-header">
             <div>
-              <div class="thairath-section-title">
+              <div class="portal-section-title">
                 <i class="fa-solid fa-chart-line text-indigo-500"></i> วิเคราะห์ผลการเรียน & อันดับชั้นเรียน (Analytics)
               </div>
-              <div class="thairath-section-subtitle">
+              <div class="portal-section-subtitle">
                 รายงานสรุปผลการเรียนรู้ กราฟเปรียบเทียบคะแนน และทำเนียบผลการเรียนรู้ของนักเรียน
               </div>
             </div>
@@ -1371,7 +1366,7 @@
           <div class="student-analytics-grid">
             <div class="card">
               <h3 style="font-size: 1.15rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 700;">
-                <i class="fa-solid fa-chart-bar" style="color: var(--thairath-green);"></i> กราฟเปรียบเทียบคะแนนสะสมของนักเรียน
+                <i class="fa-solid fa-chart-bar" style="color: var(--portal-green);"></i> กราฟเปรียบเทียบคะแนนสะสมของนักเรียน
               </h3>
               <div style="height: 300px; position: relative;">
                 <canvas id="analyticsChart"></canvas>
@@ -1396,12 +1391,12 @@
            ==================================================================== -->
       <section id="tab-admin" class="tab-content" style="display: none; padding: 30px 0;">
         <div class="container">
-          <div class="thairath-section-header">
+          <div class="portal-section-header">
             <div>
-              <div class="thairath-section-title">
+              <div class="portal-section-title">
                 <i class="fa-solid fa-user-shield text-rose-600"></i> ระบบบริหารจัดการสำหรับผู้ดูแลระบบ (Admin Center)
               </div>
-              <div class="thairath-section-subtitle">
+              <div class="portal-section-subtitle">
                 จัดการสิทธิ์ผู้ใช้งาน บัญชีสมาชิก และระบบฐานข้อมูล Supabase Cloud
               </div>
             </div>
@@ -1449,18 +1444,18 @@
           </div>
 
           <!-- Student Roster Sync Card -->
-          <div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--thairath-green); background: var(--surface-primary);">
+          <div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--portal-green); background: var(--surface-primary);">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
               <div>
                 <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 0 0 4px 0;">
-                  <i class="fa-solid fa-users-viewfinder" style="color: var(--thairath-green);"></i> รายชื่อนักเรียนในระบบ (Student Roster)
+                  <i class="fa-solid fa-users-viewfinder" style="color: var(--portal-green);"></i> รายชื่อนักเรียนในระบบ (Student Roster)
                 </h3>
                 <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
                   ข้อมูลนักเรียนทุกห้อง (ม.4/4, ม.4/9, ม.4/10, ม.4/12) จัดเก็บและเชื่อมต่อผ่านฐานข้อมูล Supabase Cloud
                 </p>
                 <div id="admin-student-sync-stats" style="margin-top: 8px; font-size: 0.82rem; color: var(--text-main);">
                   <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
-                    <span style="font-weight: 700; color: var(--thairath-green);"><i class="fa-solid fa-circle-check mr-1"></i>พบในระบบ 145 คน (พร้อมใช้งาน)</span>
+                    <span style="font-weight: 700; color: var(--portal-green);"><i class="fa-solid fa-circle-check mr-1"></i>พบในระบบ 145 คน (พร้อมใช้งาน)</span>
                     <span style="background: var(--surface-secondary); padding: 2px 8px; border-radius: 6px; font-weight: 600;">ม.4/4: <strong>40</strong> คน</span>
                     <span style="background: var(--surface-secondary); padding: 2px 8px; border-radius: 6px; font-weight: 600;">ม.4/9: <strong>35</strong> คน</span>
                     <span style="background: var(--surface-secondary); padding: 2px 8px; border-radius: 6px; font-weight: 600;">ม.4/10: <strong>40</strong> คน</span>
@@ -1503,11 +1498,11 @@
           </div>
 
           <!-- Real-Time Supabase Sync Queue Monitor -->
-          <div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--thairath-green);">
+          <div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--portal-green);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
               <div>
                 <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 0;">
-                  <i class="fa-solid fa-cloud-arrow-up" style="color: var(--thairath-green);"></i> ระบบติดตามฐานข้อมูล Supabase แบบเรียลไทม์
+                  <i class="fa-solid fa-cloud-arrow-up" style="color: var(--portal-green);"></i> ระบบติดตามฐานข้อมูล Supabase แบบเรียลไทม์
                 </h3>
                 <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
                   ระบบตรวจสอบความสมบูรณ์ของการบันทึกข้อมูล พร้อมระบบส่งซ้ำอัตโนมัติเมื่อเครือข่ายพร้อม
@@ -1528,8 +1523,8 @@
               <div class="sync-stat-pill">
                 <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">สถานะการเชื่อมต่อ:</span>
                 <div style="display: flex; align-items: center; gap: 6px;">
-                  <span class="pulse-glow" style="width: 8px; height: 8px; border-radius: 50%; background: var(--thairath-green); display: inline-block;"></span>
-                  <span style="font-weight: 800; font-size: 0.95rem; color: var(--thairath-green);">พร้อมใช้งาน (เชื่อมต่อระบบแล้ว)</span>
+                  <span class="pulse-glow" style="width: 8px; height: 8px; border-radius: 50%; background: var(--portal-green); display: inline-block;"></span>
+                  <span style="font-weight: 800; font-size: 0.95rem; color: var(--portal-green);">พร้อมใช้งาน (เชื่อมต่อระบบแล้ว)</span>
                 </div>
               </div>
               <div class="sync-stat-pill">
@@ -1550,7 +1545,7 @@
           <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
               <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 10px; font-weight: 700;">
-                <i class="fa-solid fa-clock-rotate-left" style="color: var(--thairath-green);"></i> ประวัติการบันทึกข้อมูล (Activity Logs)
+                <i class="fa-solid fa-clock-rotate-left" style="color: var(--portal-green);"></i> ประวัติการบันทึกข้อมูล (Activity Logs)
               </h3>
               <button onclick="testSyncTrigger()" class="btn btn-emerald" style="padding: 6px 14px; font-size: 0.8rem;">
                 <i class="fa-solid fa-rotate"></i> ทดสอบการเชื่อมโยงข้อมูล
@@ -1569,12 +1564,12 @@
            ==================================================================== -->
       <section id="tab-contact" class="tab-content" style="display: none; padding: 30px 0;">
         <div class="container">
-          <div class="thairath-section-header">
+          <div class="portal-section-header">
             <div>
-              <div class="thairath-section-title">
+              <div class="portal-section-title">
                 <i class="fa-solid fa-comment-dots text-emerald-600"></i> ติดต่อครูผู้สอน & ขอคำปรึกษาโครงงาน
               </div>
-              <div class="thairath-section-subtitle">
+              <div class="portal-section-subtitle">
                 ช่องทางติดต่อครูปณิฏฐา บุญยงค์ และส่งข้อความสอบถามออนไลน์
               </div>
             </div>
@@ -1583,7 +1578,7 @@
           <div class="contact-grid-layout">
             <!-- Teacher Profile Card -->
             <div class="card" style="text-align: center; padding: 24px 20px;">
-              <img src="img/teacher_panittha.jpg" alt="ครูปณิฏฐา บุญยงค์" style="width: 124px; height: 124px; border-radius: 50%; object-fit: cover; object-position: top center; border: 4px solid var(--thairath-green); background: var(--surface-secondary); margin: 0 auto 15px auto; box-shadow: 0 4px 14px rgba(0,180,0,0.25); display: block;">
+              <img src="img/teacher_panittha.jpg" alt="ครูปณิฏฐา บุญยงค์" style="width: 124px; height: 124px; border-radius: 50%; object-fit: cover; object-position: top center; border: 4px solid var(--portal-green); background: var(--surface-secondary); margin: 0 auto 15px auto; box-shadow: 0 4px 14px rgba(0,180,0,0.25); display: block;">
               <h3 style="font-size: 1.35rem; margin-bottom: 6px;">ครูปณิฏฐา บุญยงค์</h3>
               <p style="font-size: 0.9rem; font-weight: 600; color: var(--primary-color);">ผู้เชี่ยวชาญ / ครูผู้สอน วิทยาการคำนวณ ม.4</p>
               <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 20px;">กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี โรงเรียนวังน้ำเย็นวิทยาคม</p>
@@ -1667,10 +1662,10 @@
       <div class="card" style="max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 30px;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;">
           <div style="display: flex; align-items: center; gap: 12px;">
-            <img src="img/LOGOprofile.gif" alt="Computing science Logo" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--thairath-green); object-fit: cover;" />
+            <img src="img/LOGOprofile.gif" alt="Computing science Logo" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--portal-green); object-fit: cover;" />
             <div>
               <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0;">คำอธิบายรายวิชา วิทยาการคำนวณ ม.4</h3>
-              <span style="font-size: 0.8rem; color: var(--thairath-green); font-weight: 700;">Computing science • เทคโนโลยีและวิทยาการคำนวณ</span>
+              <span style="font-size: 0.8rem; color: var(--portal-green); font-weight: 700;">Computing science • เทคโนโลยีและวิทยาการคำนวณ</span>
             </div>
           </div>
           <button onclick="closeModal('modal-about')" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
@@ -1814,8 +1809,8 @@
           
           <!-- Mode 1: Native Multi-File Upload Dropzone -->
           <div id="section-submit-upload">
-            <div id="dropzone" class="upload-dropzone" onclick="document.getElementById('submit-file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" style="cursor: pointer; border: 2px dashed var(--thairath-green); border-radius: var(--radius-md); padding: 14px 12px; text-align: center; transition: all 0.2s; background: rgba(0, 180, 0, 0.03);">
-              <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.6rem; color: var(--thairath-green); margin-bottom: 4px; display: block;"></i>
+            <div id="dropzone" class="upload-dropzone" onclick="document.getElementById('submit-file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" style="cursor: pointer; border: 2px dashed var(--portal-green); border-radius: var(--radius-md); padding: 14px 12px; text-align: center; transition: all 0.2s; background: rgba(0, 180, 0, 0.03);">
+              <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.6rem; color: var(--portal-green); margin-bottom: 4px; display: block;"></i>
               <div style="font-weight: 800; font-size: 0.88rem; color: var(--text-main);">คลิกเพื่อเลือกไฟล์ (ส่งได้หลายไฟล์พร้อมกัน) หรือลากไฟล์มาวางที่นี่</div>
               <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">
                 รองรับไฟล์ผังงาน (.fprg), ไฟล์ Python (.py, .ipynb), รูปภาพ (.png, .jpg), .pdf, .docx, .zip<br>
@@ -1876,12 +1871,12 @@
 
         <!-- Progress Indicator -->
         <div id="upload-progress-wrap" style="display: none; margin-top: 10px;">
-          <div style="display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: var(--thairath-green); margin-bottom: 3px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: var(--portal-green); margin-bottom: 3px;">
             <span id="upload-progress-text">กำลังอัปโหลดไฟล์...</span>
             <span id="upload-progress-pct">0%</span>
           </div>
           <div style="height: 5px; background: var(--surface-secondary); border-radius: 3px; overflow: hidden;">
-            <div id="upload-progress-bar" style="height: 100%; width: 0%; background: var(--thairath-green); transition: width 0.2s;"></div>
+            <div id="upload-progress-bar" style="height: 100%; width: 0%; background: var(--portal-green); transition: width 0.2s;"></div>
           </div>
         </div>
 
@@ -2327,11 +2322,11 @@
         <!-- Modal Topbar -->
         <div class="ws-modal-topbar" style="padding: 16px 24px; border-bottom: 1px solid var(--border-color); background: var(--surface-secondary); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <div class="ws-modal-title-group" style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;">
-            <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(0, 180, 0, 0.12); color: var(--thairath-green); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;">
+            <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(0, 180, 0, 0.12); color: var(--portal-green); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;">
               <i class="fa-solid fa-file-signature"></i>
             </div>
             <div style="min-width: 0; flex: 1;">
-              <div id="modal-ws-badge" style="font-size: 0.72rem; font-weight: 700; color: var(--thairath-green); letter-spacing: 0.5px;">หน่วยการเรียนรู้ที่ 1</div>
+              <div id="modal-ws-badge" style="font-size: 0.72rem; font-weight: 700; color: var(--portal-green); letter-spacing: 0.5px;">หน่วยการเรียนรู้ที่ 1</div>
               <h3 id="modal-ws-title" style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0; line-height: 1.3;">ใบงานที่ 1.1: เรื่อง แนวคิดเชิงคำนวณ</h3>
             </div>
           </div>
@@ -2386,7 +2381,7 @@
         <!-- Header -->
         <div style="text-align: center; margin-bottom: 24px;">
           <div style="display: inline-block; position: relative; margin-bottom: 12px;">
-            <img src="img/LOGOprofile.gif" alt="Computing science Logo" style="width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--thairath-green); box-shadow: 0 4px 15px rgba(0,180,0,0.25); object-fit: cover;" />
+            <img src="img/LOGOprofile.gif" alt="Computing science Logo" style="width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--portal-green); box-shadow: 0 4px 15px rgba(0,180,0,0.25); object-fit: cover;" />
           </div>
           <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">เข้าสู่ระบบบทเรียนออนไลน์</h3>
           <p style="font-size: 0.82rem; color: var(--text-muted);">เทคโนโลยี (วิทยาการคำนวณ) ม.4 • Computing science Portal</p>
@@ -2396,7 +2391,7 @@
         <form id="form-login" onsubmit="handleLoginSubmit(event)" style="display: flex; flex-direction: column; gap: 16px;">
           <div>
             <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">
-              <i class="fa-solid fa-user mr-1" style="color: var(--thairath-green);"></i> ชื่อผู้ใช้ / รหัสนักเรียน:
+              <i class="fa-solid fa-user mr-1" style="color: var(--portal-green);"></i> ชื่อผู้ใช้ / รหัสนักเรียน:
             </label>
             <div style="position: relative;">
               <input type="text" id="login-username" required placeholder="กรอกชื่อผู้ใช้" style="width: 100%; padding: 11px 14px 11px 38px; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main); font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s;" />
@@ -2407,7 +2402,7 @@
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
               <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin: 0;">
-                <i class="fa-solid fa-lock mr-1" style="color: var(--thairath-green);"></i> รหัสผ่าน:
+                <i class="fa-solid fa-lock mr-1" style="color: var(--portal-green);"></i> รหัสผ่าน:
               </label>
             </div>
             <div style="position: relative;">
@@ -2424,7 +2419,7 @@
             <span id="login-error-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
           </div>
 
-          <button type="submit" id="btn-login-submit" class="btn btn-thairath-submit" style="width: 100%; padding: 12px; font-size: 0.95rem; font-weight: 700; border-radius: var(--radius-md); justify-content: center; background: var(--thairath-green); color: white; border: none; cursor: pointer; transition: transform 0.15s, background-color 0.2s; box-shadow: 0 4px 12px rgba(0,180,0,0.3);">
+          <button type="submit" id="btn-login-submit" class="btn btn-portal-submit" style="width: 100%; padding: 12px; font-size: 0.95rem; font-weight: 700; border-radius: var(--radius-md); justify-content: center; background: var(--portal-green); color: white; border: none; cursor: pointer; transition: transform 0.15s, background-color 0.2s; box-shadow: 0 4px 12px rgba(0,180,0,0.3);">
             <i class="fa-solid fa-right-to-bracket mr-1"></i> เข้าสู่ระบบ
           </button>
         </form>
@@ -2452,8 +2447,8 @@
         <!-- Live Preview Section -->
         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface-secondary); padding: 18px; border-radius: var(--radius-md); border: 1px dashed var(--border-color); margin-bottom: 20px;">
           <div style="position: relative; margin-bottom: 10px;">
-            <img id="avatar-preview-img" src="" alt="Avatar Preview" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--thairath-green); box-shadow: 0 6px 20px rgba(0,180,0,0.3); object-fit: cover; background: #fff;" />
-            <div style="position: absolute; bottom: 2px; right: 2px; background: var(--thairath-green); color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; border: 2px solid white;">
+            <img id="avatar-preview-img" src="" alt="Avatar Preview" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--portal-green); box-shadow: 0 6px 20px rgba(0,180,0,0.3); object-fit: cover; background: #fff;" />
+            <div style="position: absolute; bottom: 2px; right: 2px; background: var(--portal-green); color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; border: 2px solid white;">
               <i class="fa-solid fa-check"></i>
             </div>
           </div>
@@ -2476,8 +2471,8 @@
 
         <!-- Tab 1: Upload from device -->
         <div id="avatar-tab-upload" class="avatar-tab-content">
-          <div id="avatar-drop-zone" onclick="document.getElementById('avatar-file-input').click()" style="border: 2px dashed var(--thairath-green); background: rgba(0, 180, 0, 0.04); border-radius: var(--radius-md); padding: 28px 16px; text-align: center; cursor: pointer; transition: background 0.2s;">
-            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2.2rem; color: var(--thairath-green); margin-bottom: 10px;"></i>
+          <div id="avatar-drop-zone" onclick="document.getElementById('avatar-file-input').click()" style="border: 2px dashed var(--portal-green); background: rgba(0, 180, 0, 0.04); border-radius: var(--radius-md); padding: 28px 16px; text-align: center; cursor: pointer; transition: background 0.2s;">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2.2rem; color: var(--portal-green); margin-bottom: 10px;"></i>
             <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main); margin-bottom: 4px;">คลิกเพื่อเลือกไฟล์รูปภาพจากอุปกรณ์</div>
             <div style="font-size: 0.75rem; color: var(--text-muted);">รองรับไฟล์ JPG, PNG, WEBP หรือ GIF (ปรับขนาดและจัดกึ่งกลางให้อัตโนมัติ)</div>
             <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" onchange="handleAvatarFileSelect(event)" />
@@ -2631,13 +2626,13 @@
         </div>
         <div style="background: var(--surface-secondary); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px;">
           <div style="display: flex; align-items: flex-start; gap: 12px;">
-            <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--thairath-green); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">1</div>
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--portal-green); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">1</div>
             <div style="font-size: 0.84rem; color: var(--text-main); line-height: 1.4;">
               แตะปุ่ม <strong>แชร์ (Share)</strong> <i class="fa-solid fa-arrow-up-from-bracket" style="color: #38bdf8; margin: 0 4px;"></i> ที่แถบเมนูด้านล่างของ Safari
             </div>
           </div>
           <div style="display: flex; align-items: flex-start; gap: 12px;">
-            <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--thairath-green); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">2</div>
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--portal-green); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">2</div>
             <div style="font-size: 0.84rem; color: var(--text-main); line-height: 1.4;">
               เลื่อนลงมาแล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong> <i class="fa-regular fa-square-plus" style="color: #10b981; margin: 0 4px;"></i>
             </div>
@@ -2651,15 +2646,15 @@
 
     <!-- App Modular JavaScript Suite (v7.6) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="js/config.js?v=11.0"></script>
-    <script src="js/modules/auth.js?v=11.1"></script>
+    <script src="js/config.js?v=11.2"></script>
+    <script src="js/modules/auth.js?v=11.2"></script>
     <script src="js/modules/lessons.js?v=11.0"></script>
-    <script src="js/modules/worksheets.js?v=10.0"></script>
-    <script src="js/modules/assignments.js?v=11.0"></script>
+    <script src="js/modules/worksheets.js?v=11.2"></script>
+    <script src="js/modules/assignments.js?v=11.2"></script>
     <script src="js/modules/quizzes.js?v=11.0"></script>
-    <script src="js/modules/teacher.js?v=11.0"></script>
-    <script src="js/modules/pwa.js?v=11.0"></script>
-    <script src="js/app.js?v=11.0"></script>
+    <script src="js/modules/teacher.js?v=11.2"></script>
+    <script src="js/modules/pwa.js?v=11.2"></script>
+    <script src="js/app.js?v=11.2"></script>
 
     <!-- MOBILE & TABLET STICKY BOTTOM NAVIGATION BAR -->
     <nav id="mobile-bottom-nav" class="mobile-bottom-nav">

@@ -703,7 +703,7 @@ function updateStudentSyncUI() {
     const classSummary = Object.entries(classes)
       .map(([c, n]) => `<span style="background: var(--surface-secondary); padding: 2px 8px; border-radius: 6px; font-weight: 600;">${escapeHtml(c)}: <strong>${n}</strong> คน</span>`)
       .join(' ');
-    statBadge.innerHTML = `<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px;"><span style="font-weight: 700; color: var(--thairath-green);"><i class="fa-solid fa-circle-check mr-1"></i>พบในระบบ ${total} คน</span> ${classSummary}</div>`;
+    statBadge.innerHTML = `<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px;"><span style="font-weight: 700; color: var(--portal-green);"><i class="fa-solid fa-circle-check mr-1"></i>พบในระบบ ${total} คน</span> ${classSummary}</div>`;
   }
 }
 

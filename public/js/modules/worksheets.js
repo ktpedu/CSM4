@@ -890,7 +890,7 @@ function openWorksheetDetail(wsId) {
       <div style="background: var(--surface-secondary); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px 22px; margin-bottom: 22px;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
           <div>
-            <div style="font-size: 0.78rem; font-weight: 700; color: var(--thairath-green); margin-bottom: 2px;">
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--portal-green); margin-bottom: 2px;">
               <i class="fa-solid fa-chalkboard-user mr-1"></i> ${escapeHtml(ws.plan)}
             </div>
             <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">
@@ -908,8 +908,8 @@ function openWorksheetDetail(wsId) {
       </div>
 
       <!-- Instructions Box -->
-      <div style="margin-bottom: 20px; background: rgba(0, 180, 0, 0.05); border-left: 4px solid var(--thairath-green); padding: 14px 18px; border-radius: 0 12px 12px 0;">
-        <h5 style="font-size: 0.88rem; font-weight: 700; color: var(--thairath-dark-green); margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+      <div style="margin-bottom: 20px; background: rgba(0, 180, 0, 0.05); border-left: 4px solid var(--portal-green); padding: 14px 18px; border-radius: 0 12px 12px 0;">
+        <h5 style="font-size: 0.88rem; font-weight: 700; color: var(--portal-dark-green); margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
           <i class="fa-solid fa-circle-info"></i> คำชี้แจงสำหรับนักเรียน:
         </h5>
         <p style="font-size: 0.84rem; color: var(--text-main); margin: 0; line-height: 1.5;">

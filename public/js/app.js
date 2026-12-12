@@ -45,8 +45,8 @@ function switchTab(tabId) {
 
   activeTab = tabId;
 
-  // Update Main Nav items (including Thairath categories and dropdown items)
-  document.querySelectorAll('.nav-item, .thairath-cat-item, .thairath-cat-dropbtn, .thairath-drop-link').forEach(btn => {
+  // Update Main Nav items (including Portal categories and dropdown items)
+  document.querySelectorAll('.nav-item, .portal-cat-item, .portal-cat-dropbtn, .portal-drop-link').forEach(btn => {
     btn.classList.remove('active');
   });
 
@@ -74,7 +74,7 @@ function switchTab(tabId) {
   }
 
   // Close all open dropdowns and submenus
-  document.querySelectorAll('.thairath-cat-dropdown, .thairath-has-submenu').forEach(d => {
+  document.querySelectorAll('.portal-cat-dropdown, .portal-has-submenu').forEach(d => {
     d.classList.remove('is-open');
   });
 
@@ -140,7 +140,7 @@ function switchTab(tabId) {
 
 // Category Navigation Dropdown Toggle & Helpers
 function closeAllNavDropdowns() {
-  document.querySelectorAll('.thairath-cat-dropdown, .thairath-has-submenu').forEach(d => d.classList.remove('is-open'));
+  document.querySelectorAll('.portal-cat-dropdown, .portal-has-submenu').forEach(d => d.classList.remove('is-open'));
   const navLinks = document.getElementById('nav-links');
   if (navLinks) navLinks.classList.remove('mobile-open');
 }
@@ -170,12 +170,12 @@ function toggleNavDropdown(btn, event) {
     event.stopPropagation();
     event.preventDefault();
   }
-  const parent = btn.closest('.thairath-cat-dropdown');
+  const parent = btn.closest('.portal-cat-dropdown');
   if (!parent) return;
 
   const isOpen = parent.classList.contains('is-open');
   // Close all other dropdowns & submenus
-  document.querySelectorAll('.thairath-cat-dropdown, .thairath-has-submenu').forEach(d => d.classList.remove('is-open'));
+  document.querySelectorAll('.portal-cat-dropdown, .portal-has-submenu').forEach(d => d.classList.remove('is-open'));
   
   if (!isOpen) {
     parent.classList.add('is-open');
@@ -187,12 +187,12 @@ function toggleNavSubmenu(trigger, event) {
   if (event) {
     event.stopPropagation();
   }
-  const parent = trigger.closest('.thairath-has-submenu');
+  const parent = trigger.closest('.portal-has-submenu');
   if (!parent) return;
 
   const isOpen = parent.classList.contains('is-open');
   // Close any other open submenus
-  document.querySelectorAll('.thairath-has-submenu').forEach(s => {
+  document.querySelectorAll('.portal-has-submenu').forEach(s => {
     if (s !== parent) s.classList.remove('is-open');
   });
 
@@ -205,10 +205,10 @@ function toggleNavSubmenu(trigger, event) {
 
 // Global click listener to close category dropdowns, submenus, and mobile drawer when clicking outside
 document.addEventListener('click', (e) => {
-  if (!e.target.closest('.thairath-cat-dropdown')) {
-    document.querySelectorAll('.thairath-cat-dropdown, .thairath-has-submenu').forEach(d => d.classList.remove('is-open'));
-  } else if (!e.target.closest('.thairath-has-submenu')) {
-    document.querySelectorAll('.thairath-has-submenu').forEach(s => s.classList.remove('is-open'));
+  if (!e.target.closest('.portal-cat-dropdown')) {
+    document.querySelectorAll('.portal-cat-dropdown, .portal-has-submenu').forEach(d => d.classList.remove('is-open'));
+  } else if (!e.target.closest('.portal-has-submenu')) {
+    document.querySelectorAll('.portal-has-submenu').forEach(s => s.classList.remove('is-open'));
   }
   const navLinks = document.getElementById('nav-links');
   const toggleBtn = document.getElementById('mobile-toggle');
@@ -684,7 +684,7 @@ function startAnnouncementsPolling() {
 
 
 // ============================================================================
-// THAIRATH HERO SLIDER / CAROUSEL CONTROLLER
+// PORTAL HERO SLIDER / CAROUSEL CONTROLLER
 // ============================================================================
 let heroSlideIndex = 0;
 let heroSliderTimer = null;
@@ -692,7 +692,7 @@ let heroTouchStartX = 0;
 let heroTouchEndX = 0;
 
 function initHeroSlider() {
-  const slides = document.querySelectorAll('.thairath-slide');
+  const slides = document.querySelectorAll('.portal-slide');
   if (!slides || slides.length === 0) return;
   goToHeroSlide(heroSlideIndex);
   startHeroSliderTimer();
@@ -743,7 +743,7 @@ function resumeHeroSlider() {
 }
 
 function goToHeroSlide(index) {
-  const slides = document.querySelectorAll('.thairath-slide');
+  const slides = document.querySelectorAll('.portal-slide');
   const dots = document.querySelectorAll('.slider-dot');
   if (!slides || slides.length === 0) return;
 
@@ -777,7 +777,7 @@ function prevHeroSlide() {
 }
 
 // ============================================================================
-// THAIRATH TOP PANORAMA BILLBOARD SLIDER CONTROLLER
+// PORTAL TOP PANORAMA BILLBOARD SLIDER CONTROLLER
 // ============================================================================
 let billboardSlideIndex = 0;
 let billboardSliderTimer = null;
@@ -903,7 +903,7 @@ function handleMobileProfileClick(event) {
 // Initial setup on window load
 window.addEventListener('DOMContentLoaded', async () => {
   initTheme();
-  initThairathDate();
+  initPortalDate();
   initAnnouncementsRealtimeSubscription();
   initHeroSlider();
   initBillboardSlider();

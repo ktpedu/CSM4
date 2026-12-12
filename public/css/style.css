@@ -14,9 +14,9 @@
   --primary-light: #ecfdf5;
   --primary-subtle: #f0fdf4;
   
-  --thairath-green: #107548;
-  --thairath-dark-green: #0a5231;
-  --thairath-light-green: #ecfdf5;
+  --portal-green: #107548;
+  --portal-dark-green: #0a5231;
+  --portal-light-green: #ecfdf5;
   --breaking-red: #dc2626;
 
   --accent-color: #107548;
@@ -83,7 +83,7 @@ body, input, select, textarea {
 /* Global Headings & UI Elements strictly Kanit (Clean, Crisp, Modern Thai EdTech) */
 h1, h2, h3, h4, h5, h6,
 .font-heading,
-.thairath-section-title,
+.portal-section-title,
 .section-title,
 .hero-title,
 .hero-subtitle,
@@ -93,8 +93,8 @@ h1, h2, h3, h4, h5, h6,
 .lesson-card-title,
 .quiz-card-title,
 .asg-card-title,
-.thairath-cat-item,
-.thairath-nav-link,
+.portal-cat-item,
+.portal-nav-link,
 .navbar-brand,
 .btn,
 button,
@@ -191,7 +191,7 @@ a {
 }
 
 .btn-emerald {
-  background-color: var(--thairath-dark-green);
+  background-color: var(--portal-dark-green);
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(0, 144, 59, 0.25);
 }
@@ -214,11 +214,11 @@ a {
 }
 
 /* ==========================================================================
-   THAIRATH ONLINE BRAND & NAVIGATION COMPONENTS
+   PORTAL ONLINE BRAND & NAVIGATION COMPONENTS
    ========================================================================== */
 
 /* 1. Top Utility Date Bar */
-.thairath-top-bar {
+.portal-top-bar {
   background-color: var(--surface-color);
   border-bottom: 1px solid var(--border-color);
   font-size: 0.78rem;
@@ -227,21 +227,21 @@ a {
   transition: var(--transition-fast);
 }
 
-.thairath-top-container {
+.portal-top-container {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 15px;
 }
 
-.thairath-date-badge {
+.portal-date-badge {
   display: flex;
   align-items: center;
   gap: 8px;
   font-weight: 500;
 }
 
-.thairath-live-dot {
+.portal-live-dot {
   width: 8px;
   height: 8px;
   background-color: var(--breaking-red);
@@ -257,7 +257,7 @@ a {
 }
 
 /* 2. Main Brand Header Bar */
-.thairath-main-header {
+.portal-main-header {
   background-color: var(--surface-color);
   border-bottom: 1px solid var(--border-color);
   padding: 10px 0;
@@ -266,14 +266,14 @@ a {
   z-index: 1050;
 }
 
-.thairath-header-container {
+.portal-header-container {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
 }
 
-.thairath-brand-logo {
+.portal-brand-logo {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -286,18 +286,18 @@ a {
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 2px 10px rgba(0, 180, 0, 0.25);
-  border: 2px solid var(--thairath-green);
+  border: 2px solid var(--portal-green);
   transition: transform var(--transition-fast);
   background-color: #000000;
   flex-shrink: 0;
 }
 
-.thairath-brand-logo:hover .brand-logo-img {
+.portal-brand-logo:hover .brand-logo-img {
   transform: scale(1.08) rotate(4deg);
 }
 
-.thairath-emblem {
-  background: var(--thairath-green);
+.portal-emblem {
+  background: var(--portal-green);
   color: #ffffff;
   padding: 5px 14px;
   font-size: 1.4rem;
@@ -312,31 +312,31 @@ a {
   clip-path: polygon(0 0, 100% 0, 93% 100%, 0% 100%);
 }
 
-.thairath-brand-text {
+.portal-brand-text {
   display: flex;
   flex-direction: column;
 }
 
-.thairath-brand-title {
+.portal-brand-title {
   font-size: 1.25rem;
   font-weight: 800;
   color: var(--text-main);
   line-height: 1.15;
 }
 
-.thairath-brand-sub {
+.portal-brand-sub {
   font-size: 0.72rem;
-  color: var(--thairath-dark-green);
+  color: var(--portal-dark-green);
   font-weight: 600;
   letter-spacing: 0.2px;
 }
 
-[data-theme="retired-dark"] .thairath-brand-sub {
-  color: var(--thairath-light-green);
+[data-theme="retired-dark"] .portal-brand-sub {
+  color: var(--portal-light-green);
 }
 
 /* Search Box */
-.thairath-search-wrap {
+.portal-search-wrap {
   display: flex;
   align-items: center;
   background: var(--bg-color);
@@ -348,13 +348,13 @@ a {
   transition: var(--transition-fast);
 }
 
-.thairath-search-wrap:focus-within {
-  border-color: var(--thairath-green);
+.portal-search-wrap:focus-within {
+  border-color: var(--portal-green);
   box-shadow: 0 0 0 3px rgba(0, 180, 0, 0.15);
   background: var(--surface-color);
 }
 
-.thairath-search-input {
+.portal-search-input {
   border: none;
   background: transparent;
   outline: none;
@@ -364,8 +364,8 @@ a {
   font-family: var(--font-family);
 }
 
-.thairath-search-btn {
-  background: var(--thairath-green);
+.portal-search-btn {
+  background: var(--portal-green);
   color: #ffffff;
   border: none;
   border-radius: 50%;
@@ -380,12 +380,12 @@ a {
   flex-shrink: 0;
 }
 
-.thairath-search-btn:hover {
-  background: var(--thairath-dark-green);
+.portal-search-btn:hover {
+  background: var(--portal-dark-green);
 }
 
-/* 3. Thairath Category Navigation Bar (Sticky) */
-.thairath-cat-nav {
+/* 3. Portal Category Navigation Bar (Sticky) */
+.portal-cat-nav {
   background-color: var(--surface-color);
   border-bottom: 2px solid var(--border-color);
   position: sticky;
@@ -395,7 +395,7 @@ a {
   overflow: visible;
 }
 
-.thairath-cat-list {
+.portal-cat-list {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -408,11 +408,11 @@ a {
   white-space: nowrap;
 }
 
-.thairath-cat-list::-webkit-scrollbar {
+.portal-cat-list::-webkit-scrollbar {
   display: none;
 }
 
-.thairath-cat-item {
+.portal-cat-item {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -427,26 +427,26 @@ a {
   border-radius: 8px 8px 0 0;
 }
 
-.thairath-cat-item:hover {
-  color: var(--thairath-green);
+.portal-cat-item:hover {
+  color: var(--portal-green);
   background: var(--surface-secondary);
 }
 
-.thairath-cat-item.active {
-  color: var(--thairath-green);
-  border-bottom-color: var(--thairath-green);
+.portal-cat-item.active {
+  color: var(--portal-green);
+  border-bottom-color: var(--portal-green);
   font-weight: 700;
   background: rgba(16, 185, 129, 0.08);
 }
 
 /* Dropdown Container */
-.thairath-cat-dropdown {
+.portal-cat-dropdown {
   position: relative;
   display: inline-block;
 }
 
 /* Dropdown Button Trigger */
-.thairath-cat-dropbtn {
+.portal-cat-dropbtn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -463,30 +463,30 @@ a {
   user-select: none;
 }
 
-.thairath-cat-dropbtn:hover {
-  color: var(--thairath-green);
+.portal-cat-dropbtn:hover {
+  color: var(--portal-green);
 }
 
-.thairath-cat-dropbtn.active {
-  color: var(--thairath-green);
-  border-bottom-color: var(--thairath-green);
+.portal-cat-dropbtn.active {
+  color: var(--portal-green);
+  border-bottom-color: var(--portal-green);
   font-weight: 700;
 }
 
-.thairath-cat-dropbtn .drop-arrow {
+.portal-cat-dropbtn .drop-arrow {
   font-size: 0.65rem;
   transition: transform 0.25s ease;
   color: var(--text-subtle);
 }
 
-.thairath-cat-dropdown:hover .thairath-cat-dropbtn .drop-arrow,
-.thairath-cat-dropdown.is-open .thairath-cat-dropbtn .drop-arrow {
+.portal-cat-dropdown:hover .portal-cat-dropbtn .drop-arrow,
+.portal-cat-dropdown.is-open .portal-cat-dropbtn .drop-arrow {
   transform: rotate(180deg);
-  color: var(--thairath-green);
+  color: var(--portal-green);
 }
 
 /* Dropdown Panel */
-.thairath-dropdown-panel {
+.portal-dropdown-panel {
   position: absolute;
   top: calc(100% + 2px);
   left: 0;
@@ -507,8 +507,8 @@ a {
   gap: 4px;
 }
 
-.thairath-cat-dropdown:hover .thairath-dropdown-panel,
-.thairath-cat-dropdown.is-open .thairath-dropdown-panel {
+.portal-cat-dropdown:hover .portal-dropdown-panel,
+.portal-cat-dropdown.is-open .portal-dropdown-panel {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -516,13 +516,13 @@ a {
 }
 
 /* Right-aligned dropdown for management / admin */
-.thairath-cat-dropdown.drop-right .thairath-dropdown-panel {
+.portal-cat-dropdown.drop-right .portal-dropdown-panel {
   left: auto;
   right: 0;
 }
 
 /* Individual Dropdown Item */
-.thairath-drop-link {
+.portal-drop-link {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -535,22 +535,22 @@ a {
   text-align: left;
 }
 
-.thairath-drop-link:hover {
+.portal-drop-link:hover {
   background-color: var(--surface-secondary);
-  border-left-color: var(--thairath-green);
+  border-left-color: var(--portal-green);
 }
 
-.thairath-drop-link.active {
+.portal-drop-link.active {
   background-color: rgba(0, 180, 0, 0.08);
-  border-left-color: var(--thairath-green);
+  border-left-color: var(--portal-green);
 }
 
-.thairath-drop-link.active .drop-title {
-  color: var(--thairath-green);
+.portal-drop-link.active .drop-title {
+  color: var(--portal-green);
   font-weight: 800;
 }
 
-.thairath-drop-link .drop-icon {
+.portal-drop-link .drop-icon {
   width: 34px;
   height: 34px;
   border-radius: 8px;
@@ -561,21 +561,21 @@ a {
   flex-shrink: 0;
 }
 
-.thairath-drop-link .drop-text {
+.portal-drop-link .drop-text {
   display: flex;
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
 }
 
-.thairath-drop-link .drop-title {
+.portal-drop-link .drop-title {
   font-size: 0.86rem;
   font-weight: 700;
   color: var(--text-main);
   line-height: 1.25;
 }
 
-.thairath-drop-link .drop-desc {
+.portal-drop-link .drop-desc {
   font-size: 0.72rem;
   color: var(--text-muted);
   line-height: 1.25;
@@ -595,11 +595,11 @@ a {
 /* ==========================================================================
    SUBMENU STYLING (เมนูย่อยภายใต้หมวดหมู่)
    ========================================================================== */
-.thairath-has-submenu {
+.portal-has-submenu {
   position: relative;
 }
 
-.thairath-submenu-trigger {
+.portal-submenu-trigger {
   cursor: pointer;
   user-select: none;
   display: flex;
@@ -609,23 +609,23 @@ a {
   transition: background-color 0.15s ease, border-left-color 0.15s ease;
 }
 
-.thairath-has-submenu:hover > .thairath-submenu-trigger,
-.thairath-has-submenu.is-open > .thairath-submenu-trigger {
+.portal-has-submenu:hover > .portal-submenu-trigger,
+.portal-has-submenu.is-open > .portal-submenu-trigger {
   background-color: var(--surface-secondary);
-  border-left-color: var(--thairath-green);
+  border-left-color: var(--portal-green);
 }
 
-.thairath-submenu-badge {
+.portal-submenu-badge {
   font-size: 0.68rem;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 999px;
   background: rgba(0, 180, 0, 0.12);
-  color: var(--thairath-green);
+  color: var(--portal-green);
   letter-spacing: 0.2px;
 }
 
-.thairath-submenu-arrow {
+.portal-submenu-arrow {
   font-size: 0.72rem;
   color: var(--text-muted);
   transition: transform 0.2s ease, color 0.2s ease;
@@ -633,14 +633,14 @@ a {
   padding-left: 6px;
 }
 
-.thairath-has-submenu:hover .thairath-submenu-arrow,
-.thairath-has-submenu.is-open .thairath-submenu-arrow {
-  color: var(--thairath-green);
+.portal-has-submenu:hover .portal-submenu-arrow,
+.portal-has-submenu.is-open .portal-submenu-arrow {
+  color: var(--portal-green);
   transform: translateX(3px);
 }
 
 /* Submenu Panel (Flyout to the right) */
-.thairath-submenu-panel {
+.portal-submenu-panel {
   position: absolute;
   top: -4px;
   left: calc(100% + 6px);
@@ -662,7 +662,7 @@ a {
 }
 
 /* Safe Hover Bridge */
-.thairath-submenu-panel::before {
+.portal-submenu-panel::before {
   content: '';
   position: absolute;
   top: -8px;
@@ -673,15 +673,15 @@ a {
 }
 
 /* Show Submenu on Desktop Hover or .is-open */
-.thairath-has-submenu:hover > .thairath-submenu-panel,
-.thairath-has-submenu.is-open > .thairath-submenu-panel {
+.portal-has-submenu:hover > .portal-submenu-panel,
+.portal-has-submenu.is-open > .portal-submenu-panel {
   opacity: 1;
   visibility: visible;
   transform: translateX(0);
   pointer-events: auto;
 }
 
-.thairath-submenu-header {
+.portal-submenu-header {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-muted);
@@ -690,12 +690,12 @@ a {
   letter-spacing: 0.5px;
 }
 
-.thairath-submenu-divider {
+.portal-submenu-divider {
   border-top: 1px solid var(--border-color);
   margin: 3px 6px;
 }
 
-.thairath-ext-icon {
+.portal-ext-icon {
   font-size: 0.7rem;
   color: var(--text-muted);
   margin-left: auto;
@@ -703,14 +703,14 @@ a {
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.thairath-submenu-link:hover .thairath-ext-icon {
+.portal-submenu-link:hover .portal-ext-icon {
   opacity: 1;
-  color: var(--thairath-green);
+  color: var(--portal-green);
   transform: translate(2px, -2px);
 }
 
 /* 4. Breaking News Ticker (Marquee Scrolling with Pause-on-Hover) */
-.thairath-ticker-wrap {
+.portal-ticker-wrap {
   background-color: var(--surface-secondary);
   border-bottom: 1px solid var(--border-color);
   padding: 6px 0;
@@ -719,13 +719,13 @@ a {
   z-index: 100;
 }
 
-.thairath-ticker-inner {
+.portal-ticker-inner {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
-.thairath-ticker-badge {
+.portal-ticker-badge {
   background-color: var(--breaking-red);
   color: #ffffff;
   font-size: 0.74rem;
@@ -741,7 +741,7 @@ a {
   z-index: 2;
 }
 
-.thairath-ticker-marquee {
+.portal-ticker-marquee {
   position: relative;
   overflow: hidden;
   white-space: nowrap;
@@ -756,7 +756,7 @@ a {
   cursor: pointer;
 }
 
-.thairath-ticker-track {
+.portal-ticker-track {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
@@ -765,7 +765,7 @@ a {
   will-change: transform;
 }
 
-.thairath-ticker-marquee:hover .thairath-ticker-track {
+.portal-ticker-marquee:hover .portal-ticker-track {
   animation-play-state: paused;
 }
 
@@ -784,8 +784,8 @@ a {
   }
 }
 
-/* 5. Section Header Style (Thairath left green accent) */
-.thairath-section-header {
+/* 5. Section Header Style (Portal left green accent) */
+.portal-section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -794,29 +794,29 @@ a {
   border-bottom: 1px solid var(--border-color);
 }
 
-.thairath-section-title {
+.portal-section-title {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 1.45rem;
   font-weight: 800;
   color: var(--text-main);
-  border-left: 5px solid var(--thairath-green);
+  border-left: 5px solid var(--portal-green);
   padding-left: 12px;
   line-height: 1.2;
 }
 
-.thairath-section-subtitle {
+.portal-section-subtitle {
   font-size: 0.82rem;
   color: var(--text-muted);
   font-weight: 400;
   margin-top: 2px;
 }
 
-.thairath-view-all {
+.portal-view-all {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--thairath-green);
+  color: var(--portal-green);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -824,15 +824,15 @@ a {
   transition: var(--transition-fast);
 }
 
-.thairath-view-all:hover {
-  color: var(--thairath-dark-green);
+.portal-view-all:hover {
+  color: var(--portal-dark-green);
   transform: translateX(2px);
 }
 
 /* ==========================================================================
-   THAIRATH FULL-WIDTH TOP BILLBOARD SLIDER (แบนเนอร์สไลเดอร์ใหญ่ด้านบนสุด)
+   PORTAL FULL-WIDTH TOP BILLBOARD SLIDER (แบนเนอร์สไลเดอร์ใหญ่ด้านบนสุด)
    ========================================================================== */
-.thairath-billboard-wrap {
+.portal-billboard-wrap {
   position: relative;
   width: 100%;
   height: 250px;
@@ -844,7 +844,7 @@ a {
   background-color: #ffffff;
 }
 
-.thairath-billboard-track {
+.portal-billboard-track {
   position: relative;
   width: 100%;
   height: 100%;
@@ -1074,7 +1074,7 @@ a {
   box-shadow: 0 4px 10px rgba(16, 117, 72, 0.3);
 }
 
-/* Thairath Billboard Chevron Arrows (< and >) */
+/* Portal Billboard Chevron Arrows (< and >) */
 .billboard-arrow {
   position: absolute;
   top: 50%;
@@ -1114,7 +1114,7 @@ a {
   border-radius: 8px 0 0 8px;
 }
 
-/* Thairath Billboard Centered Dots */
+/* Portal Billboard Centered Dots */
 .billboard-dots-wrap {
   position: absolute;
   bottom: 10px;
@@ -1210,7 +1210,7 @@ a {
 
 /* Responsive for Billboard Slider */
 @media (max-width: 900px) {
-  .thairath-billboard-wrap {
+  .portal-billboard-wrap {
     height: auto;
     min-height: 230px;
   }
@@ -1256,7 +1256,7 @@ a {
 }
 
 @media (max-width: 576px) {
-  .thairath-billboard-wrap {
+  .portal-billboard-wrap {
     margin-bottom: 16px;
     border-radius: var(--radius-md);
   }
@@ -1282,14 +1282,14 @@ a {
   }
 }
 
-.thairath-hero-grid {
+.portal-hero-grid {
   display: grid;
   grid-template-columns: 1.4fr 0.8fr;
   gap: 24px;
   margin-bottom: 40px;
 }
 
-.thairath-spotlight-card {
+.portal-spotlight-card {
   background-color: var(--surface-color);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -1300,30 +1300,30 @@ a {
   transition: var(--transition-fast);
 }
 
-.thairath-spotlight-card:hover {
+.portal-spotlight-card:hover {
   box-shadow: var(--shadow-md);
-  border-color: var(--thairath-green);
+  border-color: var(--portal-green);
 }
 
-/* THAIRATH SLIDER / CAROUSEL */
-.thairath-slider-container {
+/* PORTAL SLIDER / CAROUSEL */
+.portal-slider-container {
   position: relative;
   overflow: hidden;
 }
 
-.thairath-slider-track {
+.portal-slider-track {
   position: relative;
   width: 100%;
 }
 
-.thairath-slide {
+.portal-slide {
   display: none;
   opacity: 0;
   transition: opacity 0.35s ease-in-out;
   flex-direction: column;
 }
 
-.thairath-slide.active {
+.portal-slide.active {
   display: flex;
   opacity: 1;
   animation: slideFadeIn 0.35s ease-out;
@@ -1349,7 +1349,7 @@ a {
   transition: transform 6s ease;
 }
 
-.thairath-slide.active .slide-bg-img {
+.portal-slide.active .slide-bg-img {
   transform: scale(1.06);
 }
 
@@ -1389,7 +1389,7 @@ a {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  border: 3px solid var(--thairath-green);
+  border: 3px solid var(--portal-green);
   margin-bottom: 8px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
   object-fit: cover;
@@ -1428,7 +1428,7 @@ a {
 
 .tag-pill-green {
   background: rgba(0, 180, 0, 0.12);
-  color: var(--thairath-green);
+  color: var(--portal-green);
 }
 
 .tag-pill-amber {
@@ -1453,12 +1453,12 @@ a {
 
 .slide-meta-sync {
   font-size: 0.74rem;
-  color: var(--thairath-dark-green);
+  color: var(--portal-dark-green);
   font-weight: 600;
 }
 
-/* Thairath Slider Controls (Arrow Buttons & Dots) */
-.thairath-slider-controls {
+/* Portal Slider Controls (Arrow Buttons & Dots) */
+.portal-slider-controls {
   position: absolute;
   top: 130px;
   left: 0;
@@ -1491,8 +1491,8 @@ a {
 }
 
 .slider-btn:hover {
-  background: var(--thairath-green);
-  border-color: var(--thairath-green);
+  background: var(--portal-green);
+  border-color: var(--portal-green);
   transform: scale(1.1);
   color: #ffffff;
   box-shadow: 0 6px 20px rgba(0, 180, 0, 0.5);
@@ -1534,11 +1534,11 @@ a {
 .slider-dot.active {
   width: 24px;
   border-radius: 6px;
-  background: var(--thairath-green);
+  background: var(--portal-green);
   box-shadow: 0 0 12px rgba(0, 180, 0, 0.7);
 }
 
-.thairath-spotlight-thumb {
+.portal-spotlight-thumb {
   position: relative;
   width: 100%;
   height: 260px;
@@ -1550,11 +1550,11 @@ a {
   overflow: hidden;
 }
 
-.thairath-spotlight-tag {
+.portal-spotlight-tag {
   position: absolute;
   top: 14px;
   left: 14px;
-  background-color: var(--thairath-green);
+  background-color: var(--portal-green);
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 800;
@@ -1564,14 +1564,14 @@ a {
   z-index: 2;
 }
 
-.thairath-spotlight-body {
+.portal-spotlight-body {
   padding: 22px;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
 }
 
-.thairath-spotlight-title {
+.portal-spotlight-title {
   font-size: 1.55rem;
   font-weight: 800;
   color: var(--text-main);
@@ -1579,7 +1579,7 @@ a {
   margin-bottom: 12px;
 }
 
-.thairath-spotlight-desc {
+.portal-spotlight-desc {
   font-size: 0.92rem;
   color: var(--text-muted);
   line-height: 1.65;
@@ -1587,7 +1587,7 @@ a {
   flex-grow: 1;
 }
 
-.thairath-meta {
+.portal-meta {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -1596,8 +1596,8 @@ a {
   font-weight: 500;
 }
 
-/* Top 5 Trending Lessons Sidebar (Thairath Ranking 1-5) */
-.thairath-ranking-card {
+/* Top 5 Trending Lessons Sidebar (Portal Ranking 1-5) */
+.portal-ranking-card {
   background-color: var(--surface-color);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -1605,7 +1605,7 @@ a {
   box-shadow: var(--shadow-sm);
 }
 
-.thairath-ranking-header {
+.portal-ranking-header {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1617,7 +1617,7 @@ a {
   margin-bottom: 14px;
 }
 
-.thairath-rank-item {
+.portal-rank-item {
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -1627,18 +1627,18 @@ a {
   transition: var(--transition-fast);
 }
 
-.thairath-rank-item:last-child {
+.portal-rank-item:last-child {
   border-bottom: none;
 }
 
-.thairath-rank-item:hover .thairath-rank-title {
-  color: var(--thairath-green);
+.portal-rank-item:hover .portal-rank-title {
+  color: var(--portal-green);
 }
 
-.thairath-rank-num {
+.portal-rank-num {
   width: 26px;
   height: 26px;
-  background-color: var(--thairath-green);
+  background-color: var(--portal-green);
   color: #ffffff;
   border-radius: 50%;
   display: flex;
@@ -1649,7 +1649,7 @@ a {
   flex-shrink: 0;
 }
 
-.thairath-rank-title {
+.portal-rank-title {
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--text-main);
@@ -1658,33 +1658,33 @@ a {
   transition: var(--transition-fast);
 }
 
-.thairath-rank-meta {
+.portal-rank-meta {
   font-size: 0.72rem;
   color: var(--text-subtle);
 }
 
 /* 7. Lottery-Style Result Checker Box */
-.thairath-checker-card {
+.portal-checker-card {
   background: var(--surface-color);
-  border: 2px solid var(--thairath-green);
+  border: 2px solid var(--portal-green);
   border-radius: var(--radius-md);
   padding: 24px;
   box-shadow: var(--shadow-md);
   margin-bottom: 30px;
 }
 
-.thairath-checker-header {
+.portal-checker-header {
   text-align: center;
   margin-bottom: 20px;
 }
 
-.thairath-checker-title {
+.portal-checker-title {
   font-size: 1.45rem;
   font-weight: 800;
   color: var(--text-main);
 }
 
-.thairath-checker-sub {
+.portal-checker-sub {
   font-size: 0.85rem;
   color: var(--text-muted);
 }
@@ -1823,11 +1823,11 @@ a {
 }
 
 /* Header Login Button & Profile Dropdown */
-.btn-thairath-login {
+.btn-portal-login {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--thairath-green);
+  background: var(--portal-green);
   color: #ffffff;
   border: none;
   padding: 6px 14px;
@@ -1839,8 +1839,8 @@ a {
   transition: all var(--transition-fast);
 }
 
-.btn-thairath-login:hover {
-  background: var(--thairath-dark-green);
+.btn-portal-login:hover {
+  background: var(--portal-dark-green);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 180, 0, 0.35);
 }
@@ -1864,7 +1864,7 @@ a {
 }
 
 .user-profile-badge:hover {
-  border-color: var(--thairath-green);
+  border-color: var(--portal-green);
   background: rgba(0, 180, 0, 0.06);
 }
 
@@ -1926,7 +1926,7 @@ a {
   right: -2px;
   width: 18px;
   height: 18px;
-  background: var(--thairath-green);
+  background: var(--portal-green);
   color: white;
   border-radius: 50%;
   display: flex;
@@ -1954,7 +1954,7 @@ a {
 }
 
 .btn-avatar-tab.active {
-  background: var(--thairath-green) !important;
+  background: var(--portal-green) !important;
   color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(0, 180, 0, 0.25);
 }
@@ -1975,11 +1975,11 @@ a {
 
 .preset-avatar-item:hover {
   transform: scale(1.1);
-  border-color: var(--thairath-green);
+  border-color: var(--portal-green);
 }
 
 .preset-avatar-item.selected {
-  border-color: var(--thairath-green);
+  border-color: var(--portal-green);
   box-shadow: 0 0 0 3px rgba(0, 180, 0, 0.35);
   background: rgba(0, 180, 0, 0.1);
 }
@@ -2016,7 +2016,7 @@ a {
 
 .user-dropdown-item:hover {
   background-color: var(--surface-secondary);
-  color: var(--thairath-dark-green);
+  color: var(--portal-dark-green);
 }
 
 [data-theme="retired-dark"] .user-dropdown-item {
@@ -2044,7 +2044,7 @@ a {
 }
 
 .btn-demo-account:hover {
-  border-color: var(--thairath-green);
+  border-color: var(--portal-green);
   background: rgba(0, 180, 0, 0.08);
   transform: translateY(-1px);
 }
@@ -2113,7 +2113,7 @@ a {
 }
 
 .upload-dropzone:hover, .upload-dropzone.dragover {
-  border-color: var(--thairath-green);
+  border-color: var(--portal-green);
   background: rgba(0, 180, 0, 0.05);
   transform: translateY(-1px);
 }
@@ -2741,93 +2741,93 @@ footer {
   color: #00b400 !important;
 }
 
-[data-theme="retired-dark"] .thairath-top-bar,
-[data-theme="retired-dark"] .thairath-main-header,
-[data-theme="retired-dark"] .thairath-cat-nav {
+[data-theme="retired-dark"] .portal-top-bar,
+[data-theme="retired-dark"] .portal-main-header,
+[data-theme="retired-dark"] .portal-cat-nav {
   background-color: #161616 !important;
   border-color: #292929 !important;
 }
 
-[data-theme="retired-dark"] .thairath-ticker-wrap {
+[data-theme="retired-dark"] .portal-ticker-wrap {
   background-color: #1c1c1c !important;
   border-color: #2a2a2a !important;
 }
 
-[data-theme="retired-dark"] .thairath-spotlight-card,
-[data-theme="retired-dark"] .thairath-ranking-card,
-[data-theme="retired-dark"] .thairath-checker-card {
+[data-theme="retired-dark"] .portal-spotlight-card,
+[data-theme="retired-dark"] .portal-ranking-card,
+[data-theme="retired-dark"] .portal-checker-card {
   background-color: #1a1a1a !important;
   border-color: #2a2a2a !important;
 }
 
-[data-theme="retired-dark"] .thairath-search-wrap {
+[data-theme="retired-dark"] .portal-search-wrap {
   background-color: #242424 !important;
   border-color: #383838 !important;
 }
 
-[data-theme="retired-dark"] .thairath-rank-num {
+[data-theme="retired-dark"] .portal-rank-num {
   background-color: #00b400 !important;
   color: #000000 !important;
 }
 
-[data-theme="retired-dark"] .thairath-cat-item {
+[data-theme="retired-dark"] .portal-cat-item {
   color: #9ca3af;
 }
 
-[data-theme="retired-dark"] .thairath-cat-item:hover,
-[data-theme="retired-dark"] .thairath-cat-item.active {
+[data-theme="retired-dark"] .portal-cat-item:hover,
+[data-theme="retired-dark"] .portal-cat-item.active {
   color: #00b400 !important;
   border-bottom-color: #00b400 !important;
 }
 
-[data-theme="retired-dark"] .thairath-cat-dropbtn {
+[data-theme="retired-dark"] .portal-cat-dropbtn {
   color: #9ca3af;
 }
 
-[data-theme="retired-dark"] .thairath-cat-dropbtn:hover,
-[data-theme="retired-dark"] .thairath-cat-dropbtn.active {
+[data-theme="retired-dark"] .portal-cat-dropbtn:hover,
+[data-theme="retired-dark"] .portal-cat-dropbtn.active {
   color: #00b400 !important;
   border-bottom-color: #00b400 !important;
 }
 
-[data-theme="retired-dark"] .thairath-dropdown-panel {
+[data-theme="retired-dark"] .portal-dropdown-panel {
   background-color: #1a1a1a !important;
   border-color: #2e2e2e !important;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6) !important;
 }
 
-[data-theme="retired-dark"] .thairath-drop-link:hover {
+[data-theme="retired-dark"] .portal-drop-link:hover {
   background-color: #242424 !important;
 }
 
-[data-theme="retired-dark"] .thairath-drop-link.active {
+[data-theme="retired-dark"] .portal-drop-link.active {
   background-color: rgba(0, 180, 0, 0.15) !important;
   border-left-color: #00b400 !important;
 }
 
-[data-theme="retired-dark"] .thairath-drop-link .drop-title {
+[data-theme="retired-dark"] .portal-drop-link .drop-title {
   color: #e5e7eb !important;
 }
 
-[data-theme="retired-dark"] .thairath-drop-link.active .drop-title {
+[data-theme="retired-dark"] .portal-drop-link.active .drop-title {
   color: #00b400 !important;
 }
 
-[data-theme="retired-dark"] .thairath-drop-link .drop-desc {
+[data-theme="retired-dark"] .portal-drop-link .drop-desc {
   color: #9ca3af !important;
 }
 
-[data-theme="retired-dark"] .thairath-submenu-panel {
+[data-theme="retired-dark"] .portal-submenu-panel {
   background-color: #1a1a1a !important;
   border-color: #2e2e2e !important;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6) !important;
 }
 
-[data-theme="retired-dark"] .thairath-submenu-header {
+[data-theme="retired-dark"] .portal-submenu-header {
   color: #94a3b8 !important;
 }
 
-[data-theme="retired-dark"] .thairath-submenu-divider {
+[data-theme="retired-dark"] .portal-submenu-divider {
   border-top-color: #2e2e2e !important;
 }
 
@@ -2863,19 +2863,19 @@ button, a, input, select, textarea {
 
 /* 2. Tablets & Medium Screens (max-width: 1024px) */
 @media (max-width: 1024px) {
-  .thairath-hero-grid {
+  .portal-hero-grid {
     grid-template-columns: 1.2fr 0.8fr;
     gap: 18px;
   }
 
-  .thairath-cat-item,
-  .thairath-cat-dropbtn {
+  .portal-cat-item,
+  .portal-cat-dropbtn {
     padding: 10px 10px;
     font-size: 0.86rem;
     gap: 4px;
   }
 
-  .thairath-search-wrap {
+  .portal-search-wrap {
     max-width: 180px;
   }
 }
@@ -2920,16 +2920,16 @@ button, a, input, select, textarea {
   }
 
   .mobile-toggle:hover {
-    border-color: var(--thairath-green);
-    color: var(--thairath-green);
+    border-color: var(--portal-green);
+    color: var(--portal-green);
   }
 
   /* Collapsible Navigation Bar */
-  .thairath-cat-list {
+  .portal-cat-list {
     display: none;
   }
 
-  .thairath-cat-list.mobile-open {
+  .portal-cat-list.mobile-open {
     display: flex !important;
     flex-direction: column;
     position: absolute;
@@ -2938,7 +2938,7 @@ button, a, input, select, textarea {
     width: 100%;
     background-color: var(--surface-color);
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
-    border-bottom: 3px solid var(--thairath-green);
+    border-bottom: 3px solid var(--portal-green);
     padding: 12px 16px;
     z-index: 1200;
     gap: 6px;
@@ -2953,11 +2953,11 @@ button, a, input, select, textarea {
     to { opacity: 1; transform: translateY(0); }
   }
 
-  .thairath-cat-list.mobile-open .thairath-cat-dropdown {
+  .portal-cat-list.mobile-open .portal-cat-dropdown {
     width: 100%;
   }
 
-  .thairath-cat-list.mobile-open .thairath-cat-dropbtn {
+  .portal-cat-list.mobile-open .portal-cat-dropbtn {
     width: 100%;
     justify-content: space-between;
     padding: 12px 10px;
@@ -2965,14 +2965,14 @@ button, a, input, select, textarea {
     font-size: 0.94rem;
   }
 
-  .thairath-cat-list.mobile-open .thairath-cat-item {
+  .portal-cat-list.mobile-open .portal-cat-item {
     width: 100%;
     padding: 12px 10px;
     border-bottom: 1px solid var(--border-color);
     font-size: 0.94rem;
   }
 
-  .thairath-cat-list.mobile-open .thairath-dropdown-panel {
+  .portal-cat-list.mobile-open .portal-dropdown-panel {
     position: static;
     opacity: 1;
     visibility: visible;
@@ -2985,7 +2985,7 @@ button, a, input, select, textarea {
     min-width: 100%;
   }
 
-  .thairath-cat-list.mobile-open .thairath-submenu-panel {
+  .portal-cat-list.mobile-open .portal-submenu-panel {
     position: static;
     display: none;
     box-shadow: none;
@@ -3001,16 +3001,16 @@ button, a, input, select, textarea {
     pointer-events: auto;
   }
 
-  .thairath-cat-list.mobile-open .thairath-has-submenu.is-open .thairath-submenu-panel {
+  .portal-cat-list.mobile-open .portal-has-submenu.is-open .portal-submenu-panel {
     display: flex;
   }
 
-  .thairath-cat-list.mobile-open .thairath-has-submenu.is-open .thairath-submenu-arrow {
+  .portal-cat-list.mobile-open .portal-has-submenu.is-open .portal-submenu-arrow {
     transform: rotate(90deg);
   }
 
   /* Grid Layouts Stack */
-  .thairath-hero-grid {
+  .portal-hero-grid {
     grid-template-columns: 1fr;
     gap: 20px;
     margin-bottom: 30px;
@@ -3024,7 +3024,7 @@ button, a, input, select, textarea {
   }
 
   /* Header scaling */
-  .thairath-main-header {
+  .portal-main-header {
     padding: 8px 0;
   }
 
@@ -3033,45 +3033,45 @@ button, a, input, select, textarea {
     height: 36px;
   }
 
-  .thairath-brand-title {
+  .portal-brand-title {
     font-size: 1.05rem;
   }
 
-  .thairath-brand-sub {
+  .portal-brand-sub {
     display: none !important;
   }
 
-  .thairath-top-bar {
+  .portal-top-bar {
     font-size: 0.72rem;
     padding: 4px 0;
   }
 
   /* Ticker */
-  .thairath-ticker-wrap {
+  .portal-ticker-wrap {
     padding: 4px 0;
   }
 
-  .thairath-ticker-badge {
+  .portal-ticker-badge {
     font-size: 0.68rem;
     padding: 2px 7px;
   }
 
-  .thairath-ticker-marquee {
+  .portal-ticker-marquee {
     font-size: 0.78rem;
   }
 
   /* Section Title */
-  .thairath-section-title {
+  .portal-section-title {
     font-size: 1.2rem;
     padding-left: 10px;
   }
 
   /* Spotlight Card */
-  .thairath-spotlight-thumb {
+  .portal-spotlight-thumb {
     height: 190px;
   }
 
-  .thairath-spotlight-thumb img.slide-brand-logo {
+  .portal-spotlight-thumb img.slide-brand-logo {
     width: 52px !important;
     height: 52px !important;
   }
@@ -3081,7 +3081,7 @@ button, a, input, select, textarea {
     height: 100% !important;
   }
 
-  .thairath-slider-controls {
+  .portal-slider-controls {
     top: 95px !important;
   }
 
@@ -3097,21 +3097,21 @@ button, a, input, select, textarea {
     font-size: 0.85rem !important;
   }
 
-  .thairath-spotlight-title {
+  .portal-spotlight-title {
     font-size: 1.15rem;
     line-height: 1.35;
   }
 
-  .thairath-spotlight-desc {
+  .portal-spotlight-desc {
     font-size: 0.82rem;
     line-height: 1.5;
   }
 
-  .thairath-spotlight-body {
+  .portal-spotlight-body {
     padding: 16px 14px;
   }
 
-  .thairath-ranking-card {
+  .portal-ranking-card {
     padding: 16px 14px;
   }
 
@@ -3149,11 +3149,11 @@ button, a, input, select, textarea {
     height: 32px;
   }
 
-  .thairath-brand-title {
+  .portal-brand-title {
     font-size: 0.95rem;
   }
 
-  .thairath-header-container {
+  .portal-header-container {
     gap: 8px;
   }
 
@@ -3166,12 +3166,12 @@ button, a, input, select, textarea {
 /* 6. MOBILE LANDSCAPE ORIENTATION (Crucial for Horizontal Mobile Experience) */
 @media (orientation: landscape) and (max-height: 540px) {
   /* Hide top utility bar to maximize vertical learning real estate */
-  .thairath-top-bar {
+  .portal-top-bar {
     display: none !important;
   }
 
   /* Compact Main Header */
-  .thairath-main-header {
+  .portal-main-header {
     padding: 4px 0 !important;
   }
 
@@ -3180,27 +3180,27 @@ button, a, input, select, textarea {
     height: 30px !important;
   }
 
-  .thairath-brand-title {
+  .portal-brand-title {
     font-size: 0.96rem !important;
   }
 
-  .thairath-brand-sub {
+  .portal-brand-sub {
     display: none !important;
   }
 
   /* Compact Ticker */
-  .thairath-ticker-wrap {
+  .portal-ticker-wrap {
     padding: 2px 0 !important;
     font-size: 0.74rem !important;
   }
 
-  .thairath-ticker-badge {
+  .portal-ticker-badge {
     font-size: 0.65rem !important;
     padding: 2px 6px !important;
   }
 
   /* Scrollable Mobile Drawer in Landscape */
-  .thairath-cat-list.mobile-open {
+  .portal-cat-list.mobile-open {
     max-height: calc(100vh - 50px) !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
@@ -3208,18 +3208,18 @@ button, a, input, select, textarea {
   }
 
   /* Compact Spotlight in Landscape */
-  .thairath-hero-grid {
+  .portal-hero-grid {
     grid-template-columns: 1fr 1fr;
     gap: 14px;
     margin-bottom: 20px;
   }
 
-  .thairath-spotlight-thumb {
+  .portal-spotlight-thumb {
     height: 130px !important;
     padding: 8px !important;
   }
 
-  .thairath-spotlight-thumb img.slide-brand-logo {
+  .portal-spotlight-thumb img.slide-brand-logo {
     width: 40px !important;
     height: 40px !important;
     margin-bottom: 2px !important;
@@ -3230,7 +3230,7 @@ button, a, input, select, textarea {
     height: 100% !important;
   }
 
-  .thairath-slider-controls {
+  .portal-slider-controls {
     top: 65px !important;
   }
 
@@ -3246,13 +3246,13 @@ button, a, input, select, textarea {
     font-size: 0.75rem !important;
   }
 
-  .thairath-spotlight-title {
+  .portal-spotlight-title {
     font-size: 1.05rem !important;
     line-height: 1.25 !important;
     margin-bottom: 6px !important;
   }
 
-  .thairath-spotlight-desc {
+  .portal-spotlight-desc {
     font-size: 0.78rem !important;
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -3261,11 +3261,11 @@ button, a, input, select, textarea {
     margin-bottom: 8px !important;
   }
 
-  .thairath-spotlight-body {
+  .portal-spotlight-body {
     padding: 12px 14px !important;
   }
 
-  .thairath-meta {
+  .portal-meta {
     margin-bottom: 12px !important;
     font-size: 0.72rem !important;
   }
@@ -3351,7 +3351,7 @@ button, a, input, select, textarea {
 
 .lesson-callout {
   background: rgba(0, 180, 0, 0.07);
-  border-left: 4px solid var(--thairath-green);
+  border-left: 4px solid var(--portal-green);
   border-radius: 12px;
   padding: 16px 20px;
   margin: 18px 0;
@@ -3407,14 +3407,14 @@ button, a, input, select, textarea {
 }
 
 .btn-ws-filter:hover {
-  border-color: var(--thairath-green);
-  color: var(--thairath-dark-green);
+  border-color: var(--portal-green);
+  color: var(--portal-dark-green);
   background: rgba(0, 180, 0, 0.05);
 }
 
 .btn-ws-filter.active {
-  background: var(--thairath-green);
-  border-color: var(--thairath-green);
+  background: var(--portal-green);
+  border-color: var(--portal-green);
   color: #ffffff;
   box-shadow: 0 4px 10px rgba(0, 180, 0, 0.25);
 }
@@ -3435,7 +3435,7 @@ button, a, input, select, textarea {
 .ws-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
-  border-color: var(--thairath-green);
+  border-color: var(--portal-green);
 }
 
 .ws-card::before {
@@ -3445,7 +3445,7 @@ button, a, input, select, textarea {
   left: 0;
   right: 0;
   height: 4px;
-  background: var(--thairath-green);
+  background: var(--portal-green);
 }
 
 .ws-card.unit-2::before {
@@ -5142,13 +5142,13 @@ i.fab,
 }
 
 .btn-asg-filter:hover {
-  border-color: var(--thairath-green);
-  color: var(--thairath-dark-green);
+  border-color: var(--portal-green);
+  color: var(--portal-dark-green);
 }
 
 .btn-asg-filter.active {
-  background: var(--thairath-green);
-  border-color: var(--thairath-green);
+  background: var(--portal-green);
+  border-color: var(--portal-green);
   color: #ffffff;
   box-shadow: 0 2px 8px rgba(0, 180, 0, 0.2);
 }
@@ -5217,11 +5217,11 @@ body {
   color: #ffffff;
 }
 
-[data-theme="retired-dark"] .thairath-section-title {
+[data-theme="retired-dark"] .portal-section-title {
   color: #ffffff !important;
 }
 
-[data-theme="retired-dark"] .thairath-section-subtitle {
+[data-theme="retired-dark"] .portal-section-subtitle {
   color: #cbd5e1 !important;
   font-size: 0.88rem !important;
   font-weight: 500 !important;
@@ -5602,9 +5602,9 @@ body {
 
 
 [data-theme="retired-dark"] {
-  --thairath-green: #34d399 !important;
-  --thairath-dark-green: #4ade80 !important;
-  --thairath-light-green: #86efac !important;
+  --portal-green: #34d399 !important;
+  --portal-dark-green: #4ade80 !important;
+  --portal-light-green: #86efac !important;
   --primary-color: #34d399 !important;
   --primary-dark: #4ade80 !important;
   --primary-light: #86efac !important;
@@ -6335,7 +6335,7 @@ textarea::placeholder {
 }
 
 /* Category Navigation Active Pill */
-.thairath-cat-item.active {
+.portal-cat-item.active {
   color: #107548 !important;
   border-bottom-color: #107548 !important;
   background: #ecfdf5 !important;
@@ -6596,7 +6596,7 @@ textarea::placeholder {
 /* ============================================================== */
 /* DARK NAVIGATION BAR THEME (แถบสีเข้ม มองชัด สไตล์ EmbeddedAI)    */
 /* ============================================================== */
-.thairath-cat-nav {
+.portal-cat-nav {
   background-color: #082115 !important; /* Deep Forest Black */
   border-bottom: 2.5px solid #107548 !important; /* Emerald Accent Line */
   position: sticky;
@@ -6605,7 +6605,7 @@ textarea::placeholder {
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25) !important;
 }
 
-.thairath-cat-list {
+.portal-cat-list {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -6618,7 +6618,7 @@ textarea::placeholder {
   white-space: nowrap;
 }
 
-.thairath-cat-item {
+.portal-cat-item {
   display: inline-flex !important;
   align-items: center !important;
   gap: 7px !important;
@@ -6634,22 +6634,22 @@ textarea::placeholder {
   white-space: nowrap !important;
 }
 
-.thairath-cat-item i {
+.portal-cat-item i {
   color: #94a3b8 !important;
   font-size: 0.95rem !important;
   transition: color 0.18s ease-in-out !important;
 }
 
-.thairath-cat-item:hover {
+.portal-cat-item:hover {
   color: #ffffff !important;
   background-color: rgba(255, 255, 255, 0.12) !important;
 }
 
-.thairath-cat-item:hover i {
+.portal-cat-item:hover i {
   color: #34d399 !important;
 }
 
-.thairath-cat-item.active {
+.portal-cat-item.active {
   color: #ffffff !important;
   background-color: #107548 !important;
   border-bottom: 3px solid #34d399 !important;
@@ -6657,7 +6657,7 @@ textarea::placeholder {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
 }
 
-.thairath-cat-item.active i {
+.portal-cat-item.active i {
   color: #a7f3d0 !important;
 }
 
@@ -6730,7 +6730,7 @@ textarea::placeholder {
 /* ============================================================== */
 /* HERO SLIDER DARK IMMERSIVE THEME (สไลเดอร์ใหญ่คมชัด)          */
 /* ============================================================== */
-.thairath-billboard-wrap {
+.portal-billboard-wrap {
   border-radius: 1.25rem;
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
@@ -6777,7 +6777,7 @@ textarea::placeholder {
 /* ==========================================================================
    CINEMATIC FULL-WIDTH PHOTO HERO SLIDER (สไลเดอร์ใหญ่คมชัดสไตล์ EmbeddedAI)
    ========================================================================== */
-.thairath-billboard-wrap {
+.portal-billboard-wrap {
   position: relative;
   width: 100%;
   height: 440px !important;
@@ -6790,7 +6790,7 @@ textarea::placeholder {
   background-color: #061a11 !important;
 }
 
-.thairath-billboard-track {
+.portal-billboard-track {
   position: relative;
   width: 100%;
   height: 100%;
@@ -7096,7 +7096,7 @@ textarea::placeholder {
 
 /* Responsive */
 @media (max-width: 992px) {
-  .thairath-billboard-wrap {
+  .portal-billboard-wrap {
     height: auto !important;
     min-height: 400px !important;
   }
@@ -7126,7 +7126,7 @@ textarea::placeholder {
 }
 
 @media (max-width: 640px) {
-  .thairath-billboard-wrap {
+  .portal-billboard-wrap {
     border-radius: 14px !important;
     min-height: 380px !important;
   }
@@ -7288,7 +7288,7 @@ textarea::placeholder {
 }
 
 /* 7. Active Navigation Tab Highlighter (retired dark-bar text-shadow removed) */
-.thairath-cat-item {
+.portal-cat-item {
   text-shadow: none !important;
 }
 
@@ -7706,9 +7706,9 @@ textarea::placeholder {
 }
 
 .teacher-cat-card.active-all {
-  border-color: var(--thairath-green) !important;
+  border-color: var(--portal-green) !important;
   background: #f0fdf4 !important;
-  box-shadow: 0 0 0 1px var(--thairath-green), 0 4px 12px rgba(16, 117, 72, 0.12) !important;
+  box-shadow: 0 0 0 1px var(--portal-green), 0 4px 12px rgba(16, 117, 72, 0.12) !important;
 }
 
 .teacher-room-pill {
@@ -7729,9 +7729,9 @@ textarea::placeholder {
 }
 
 .teacher-room-pill.active {
-  background: var(--thairath-green) !important;
+  background: var(--portal-green) !important;
   color: #ffffff !important;
-  border-color: var(--thairath-green) !important;
+  border-color: var(--portal-green) !important;
   box-shadow: 0 2px 6px rgba(16, 117, 72, 0.3) !important;
 }
 
@@ -8114,9 +8114,9 @@ textarea::placeholder {
 }
 
 /* Ensure high-contrast white text on primary green login button */
-.btn-thairath-login,
-.btn-thairath-login span,
-.btn-thairath-login i {
+.btn-portal-login,
+.btn-portal-login span,
+.btn-portal-login i {
   color: #ffffff !important;
 }
 
@@ -8142,7 +8142,7 @@ body {
 
 h1, h2, h3, h4, h5, h6,
 .font-heading,
-.thairath-brand-title,
+.portal-brand-title,
 .flagship-hero-title,
 .flagship-section-title,
 .unit-card-title {
@@ -8181,7 +8181,7 @@ h1, h2, h3, h4, h5, h6,
   flex-shrink: 0;
 }
 
-.flagship-brand .thairath-brand-title {
+.flagship-brand .portal-brand-title {
   font-size: 1.02rem !important;
   font-weight: 700 !important;
   color: #0f172a !important;
@@ -8189,7 +8189,7 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: -0.01em;
 }
 
-.flagship-brand .thairath-brand-sub {
+.flagship-brand .portal-brand-sub {
   font-size: 0.72rem !important;
   font-weight: 500 !important;
   color: #64748b !important;
@@ -8213,7 +8213,7 @@ h1, h2, h3, h4, h5, h6,
   overflow: visible !important;
 }
 
-.flagship-nav-list .thairath-cat-item {
+.flagship-nav-list .portal-cat-item {
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
@@ -8231,54 +8231,54 @@ h1, h2, h3, h4, h5, h6,
   white-space: nowrap !important;
 }
 
-.flagship-nav-list .thairath-cat-item i {
+.flagship-nav-list .portal-cat-item i {
   font-size: 0.84rem !important;
   color: #64748b !important;
   transition: color 0.16s ease !important;
 }
 
-.flagship-nav-list .thairath-cat-item:hover {
+.flagship-nav-list .portal-cat-item:hover {
   color: #0f172a !important;
   background: #f1f5f9 !important;
 }
 
-.flagship-nav-list .thairath-cat-item:hover i {
+.flagship-nav-list .portal-cat-item:hover i {
   color: #0f6b43 !important;
 }
 
-.flagship-nav-list .thairath-cat-item.active {
+.flagship-nav-list .portal-cat-item.active {
   color: #065f46 !important;
   background: #ecfdf5 !important;
   font-weight: 600 !important;
   box-shadow: inset 0 0 0 1px #bbf7d0 !important;
 }
 
-.flagship-nav-list .thairath-cat-item.active i {
+.flagship-nav-list .portal-cat-item.active i {
   color: #059669 !important;
 }
 
-.flagship-nav-list .thairath-cat-item.nav-teacher-pill {
+.flagship-nav-list .portal-cat-item.nav-teacher-pill {
   color: #0f766e !important;
   background: #f0fdfa !important;
   font-weight: 600 !important;
   box-shadow: inset 0 0 0 1px #99f6e4 !important;
 }
 
-.flagship-nav-list .thairath-cat-item.nav-teacher-pill i {
+.flagship-nav-list .portal-cat-item.nav-teacher-pill i {
   color: #0d9488 !important;
 }
 
-.flagship-nav-list .thairath-cat-item.nav-teacher-pill.active {
+.flagship-nav-list .portal-cat-item.nav-teacher-pill.active {
   color: #ffffff !important;
   background: #0f766e !important;
   box-shadow: none !important;
 }
 
-.flagship-nav-list .thairath-cat-item.nav-teacher-pill.active i {
+.flagship-nav-list .portal-cat-item.nav-teacher-pill.active i {
   color: #ffffff !important;
 }
 
-.flagship-nav-list .thairath-cat-item.nav-admin-pill {
+.flagship-nav-list .portal-cat-item.nav-admin-pill {
   color: #dc2626 !important;
   font-weight: 600 !important;
 }
@@ -9324,7 +9324,7 @@ h1, h2, h3, h4, h5, h6,
     z-index: 1200 !important;
   }
 
-  .flagship-nav-list.mobile-open .thairath-cat-item {
+  .flagship-nav-list.mobile-open .portal-cat-item {
     width: 100% !important;
     padding: 11px 14px !important;
     justify-content: flex-start !important;
@@ -9723,7 +9723,7 @@ body {
 .kru-card-title,
 .kru-panel-title,
 .kru-teacher-name,
-.thairath-brand-title {
+.portal-brand-title {
   font-family: 'Kanit', 'IBM Plex Sans Thai', system-ui, sans-serif !important;
 }
 
@@ -9753,13 +9753,13 @@ body {
   background: #166534 !important;
 }
 
-.flagship-nav-list .thairath-cat-item.active {
+.flagship-nav-list .portal-cat-item.active {
   color: #15803d !important;
   background: #dcfce7 !important;
   box-shadow: none !important;
 }
 
-.flagship-nav-list .thairath-cat-item.active i {
+.flagship-nav-list .portal-cat-item.active i {
   color: #15803d !important;
 }
 
@@ -9768,7 +9768,7 @@ body {
   gap: 6px !important;
 }
 
-.flagship-nav-list .thairath-cat-item {
+.flagship-nav-list .portal-cat-item {
   font-family: 'IBM Plex Sans Thai', 'Inter', sans-serif !important;
   font-size: 0.96rem !important;
   font-weight: 600 !important;
@@ -9778,28 +9778,28 @@ body {
   letter-spacing: 0 !important;
 }
 
-.flagship-nav-list .thairath-cat-item i {
+.flagship-nav-list .portal-cat-item i {
   color: #334155 !important;
   font-size: 0.92rem !important;
 }
 
-.flagship-nav-list .thairath-cat-item:hover {
+.flagship-nav-list .portal-cat-item:hover {
   color: #14532d !important;
   background: #f0fdf4 !important;
 }
 
-.flagship-nav-list .thairath-cat-item:hover i {
+.flagship-nav-list .portal-cat-item:hover i {
   color: #15803d !important;
 }
 
-.flagship-nav-list .thairath-cat-item.active {
+.flagship-nav-list .portal-cat-item.active {
   color: #14532d !important;
   background: #dcfce7 !important;
   font-weight: 700 !important;
   box-shadow: inset 0 0 0 1px #86efac !important;
 }
 
-.flagship-nav-list .thairath-cat-item.active i {
+.flagship-nav-list .portal-cat-item.active i {
   color: #15803d !important;
 }
 
@@ -10575,8 +10575,8 @@ footer.kru-footer {
 /* v10.1 High-Clarity Body & Subtitle Contrast Overrides + Zero Text Shadows */
 .flagship-navbar,
 .flagship-navbar *,
-.thairath-cat-item,
-.thairath-cat-item *,
+.portal-cat-item,
+.portal-cat-item *,
 .kru-home-section,
 .kru-home-section * {
   text-shadow: none !important;
@@ -10607,7 +10607,7 @@ footer.kru-footer {
   position: relative;
 }
 
-.flagship-nav-list .thairath-cat-item i.kru-caret,
+.flagship-nav-list .portal-cat-item i.kru-caret,
 .kru-drop-trigger .kru-caret {
   font-size: 0.68rem !important;
   color: #64748b !important;
@@ -10735,11 +10735,11 @@ footer.kru-footer {
     display: block;
   }
 
-  .flagship-nav-list.mobile-open .thairath-cat-item {
+  .flagship-nav-list.mobile-open .portal-cat-item {
     gap: 10px !important;
   }
 
-  .flagship-nav-list.mobile-open .thairath-cat-item > i:first-child {
+  .flagship-nav-list.mobile-open .portal-cat-item > i:first-child {
     width: 20px;
     text-align: center;
     flex-shrink: 0;
@@ -10804,23 +10804,23 @@ body {
 }
 
 /* Crisp white text on active Teacher / Admin navbar pills */
-.flagship-nav-list .thairath-cat-item.nav-teacher-pill.active {
+.flagship-nav-list .portal-cat-item.nav-teacher-pill.active {
   color: #ffffff !important;
   background: #0f766e !important;
   box-shadow: none !important;
 }
-.flagship-nav-list .thairath-cat-item.nav-teacher-pill.active span,
-.flagship-nav-list .thairath-cat-item.nav-teacher-pill.active i {
+.flagship-nav-list .portal-cat-item.nav-teacher-pill.active span,
+.flagship-nav-list .portal-cat-item.nav-teacher-pill.active i {
   color: #ffffff !important;
 }
 
-.flagship-nav-list .thairath-cat-item.nav-admin-pill.active {
+.flagship-nav-list .portal-cat-item.nav-admin-pill.active {
   color: #ffffff !important;
   background: #dc2626 !important;
   box-shadow: none !important;
 }
-.flagship-nav-list .thairath-cat-item.nav-admin-pill.active span,
-.flagship-nav-list .thairath-cat-item.nav-admin-pill.active i {
+.flagship-nav-list .portal-cat-item.nav-admin-pill.active span,
+.flagship-nav-list .portal-cat-item.nav-admin-pill.active i {
   color: #ffffff !important;
 }
 
@@ -10844,11 +10844,11 @@ body {
     gap: 8px !important;
   }
 
-  .flagship-brand .thairath-brand-title {
+  .flagship-brand .portal-brand-title {
     font-size: 0.9rem !important;
   }
 
-  .flagship-brand .thairath-brand-sub {
+  .flagship-brand .portal-brand-sub {
     font-size: 0.62rem !important;
   }
 
@@ -10856,13 +10856,13 @@ body {
     gap: 2px !important;
   }
 
-  .flagship-nav-list .thairath-cat-item {
+  .flagship-nav-list .portal-cat-item {
     font-size: 0.81rem !important;
     padding: 6px 8px !important;
     gap: 4px !important;
   }
 
-  .flagship-nav-list .thairath-cat-item i {
+  .flagship-nav-list .portal-cat-item i {
     font-size: 0.78rem !important;
   }
 
@@ -10882,11 +10882,11 @@ body {
 }
 
 @media (min-width: 1121px) and (max-width: 1260px) {
-  .flagship-brand .thairath-brand-sub {
+  .flagship-brand .portal-brand-sub {
     display: none !important;
   }
 
-  .flagship-nav-list .thairath-cat-item {
+  .flagship-nav-list .portal-cat-item {
     font-size: 0.78rem !important;
     padding: 6px 7px !important;
     gap: 4px !important;
@@ -10987,19 +10987,19 @@ body {
     gap: 8px !important;
   }
 
-  .flagship-brand .thairath-brand-text {
+  .flagship-brand .portal-brand-text {
     min-width: 0;
     overflow: hidden;
   }
 
-  .flagship-brand .thairath-brand-title {
+  .flagship-brand .portal-brand-title {
     font-size: 0.92rem !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .flagship-brand .thairath-brand-sub {
+  .flagship-brand .portal-brand-sub {
     font-size: 0.66rem !important;
     white-space: nowrap;
     overflow: hidden;
@@ -11074,7 +11074,7 @@ body {
     gap: 16px;
   }
 
-  .thairath-section-header {
+  .portal-section-header {
     flex-wrap: wrap;
     gap: 10px;
   }
@@ -11170,7 +11170,7 @@ body {
 
 /* Extra-Small Smartphones (320px - 400px, e.g., iPhone SE) */
 @media (max-width: 400px) {
-  .flagship-brand .thairath-brand-sub {
+  .flagship-brand .portal-brand-sub {
     display: none !important;
   }
 
