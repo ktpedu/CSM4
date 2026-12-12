@@ -2395,7 +2395,7 @@
               <i class="fa-solid fa-user mr-1" style="color: var(--thairath-green);"></i> ชื่อผู้ใช้ / รหัสนักเรียน:
             </label>
             <div style="position: relative;">
-              <input type="text" id="login-username" required placeholder="รหัสนักเรียน 5 หลัก" style="width: 100%; padding: 11px 14px 11px 38px; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main); font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s;" />
+              <input type="text" id="login-username" required placeholder="กรอกชื่อผู้ใช้" style="width: 100%; padding: 11px 14px 11px 38px; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main); font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s;" />
               <i class="fa-solid fa-id-badge" style="position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.95rem;"></i>
             </div>
           </div>
@@ -2407,20 +2407,11 @@
               </label>
             </div>
             <div style="position: relative;">
-              <input type="password" id="login-password" required placeholder="กรอกรหัสผ่าน (นักเรียนใช้รหัส 5 หลัก)..." style="width: 100%; padding: 11px 40px 11px 38px; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main); font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s;" />
+              <input type="password" id="login-password" required placeholder="กรอกรหัสผ่าน" style="width: 100%; padding: 11px 40px 11px 38px; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); background: var(--surface-secondary); color: var(--text-main); font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s;" />
               <i class="fa-solid fa-key" style="position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.95rem;"></i>
               <button type="button" onclick="togglePasswordVisibility('login-password', 'login-pwd-icon')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;" title="แสดง/ซ่อนรหัสผ่าน" aria-label="แสดง/ซ่อนรหัสผ่าน">
                 <i class="fa-solid fa-eye" id="login-pwd-icon"></i>
               </button>
-            </div>
-          </div>
-
-          <!-- Student Login Helper Notice -->
-          <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 10px 12px; font-size: 0.78rem; color: var(--text-main); display: flex; align-items: flex-start; gap: 8px;">
-            <i class="fa-solid fa-graduation-cap text-emerald-600" style="margin-top: 2px; font-size: 1rem;"></i>
-            <div style="line-height: 1.45;">
-              <strong style="color: #059669;">สำหรับนักเรียน:</strong><br>
-              ใช้ <strong>รหัสนักเรียน 5 หลัก</strong> เป็นทั้งชื่อผู้ใช้และรหัสผ่าน
             </div>
           </div>
 
@@ -2657,7 +2648,7 @@
     <!-- App Modular JavaScript Suite (v7.6) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="js/config.js?v=11.0"></script>
-    <script src="js/modules/auth.js?v=11.0"></script>
+    <script src="js/modules/auth.js?v=11.1"></script>
     <script src="js/modules/lessons.js?v=11.0"></script>
     <script src="js/modules/worksheets.js?v=10.0"></script>
     <script src="js/modules/assignments.js?v=11.0"></script>

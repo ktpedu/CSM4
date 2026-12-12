@@ -27,17 +27,15 @@ const supabase = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false }
 });
 
-function generateInitialPassword(role) {
+const SYNC_STUDENT_PASSWORDS = process.argv.includes('--sync-student-passwords');
+
+function generateInitialPassword(role, username) {
   if (role === 'teacher' || role === 'admin') {
     return 'CSM4#' + crypto.randomBytes(6).toString('base64url');
   }
-  // Friendly 8-char non-trivial password for students (e.g., wny-7k4m2p)
-  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
-  let suffix = '';
-  for (let i = 0; i < 6; i++) {
-    suffix += chars[crypto.randomInt(0, chars.length)];
-  }
-  return `wny-${suffix}`;
+  // Matches student ID on login form (padded internally with @csm4 to satisfy Supabase Auth 6-char min)
+  const clean = String(username || '').trim();
+  return clean.length < 6 ? `${clean}@csm4` : clean;
 }
 
 async function run() {
@@ -85,7 +83,7 @@ async function run() {
       let status = 'linked_existing';
 
       if (!authUser) {
-        initialPassword = generateInitialPassword(u.role);
+        initialPassword = generateInitialPassword(u.role, username);
         const { data: createdData, error: createErr } = await supabase.auth.admin.createUser({
           email,
           password: initialPassword,
@@ -98,6 +96,15 @@ async function run() {
         created++;
         status = 'created';
       } else {
+        if (SYNC_STUDENT_PASSWORDS && u.role === 'student') {
+          const targetPwd = generateInitialPassword(u.role, username);
+          const { error: pwdErr } = await supabase.auth.admin.updateUserById(authUser.id, {
+            password: targetPwd
+          });
+          if (pwdErr) throw pwdErr;
+          initialPassword = username;
+          status = 'password_synced_to_student_id';
+        }
         linked++;
       }
 

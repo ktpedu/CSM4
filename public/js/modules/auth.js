@@ -529,6 +529,14 @@ function toAuthEmail(username) {
   return clean.includes('@') ? clean : `${clean}@${CSM4_AUTH_DOMAIN}`;
 }
 
+async function signInSupabaseWithCompat(sbClient, email, password) {
+  let result = await sbClient.auth.signInWithPassword({ email, password });
+  if ((!result || result.error || !result.data || !result.data.session) && password.length < 6) {
+    result = await sbClient.auth.signInWithPassword({ email, password: `${password}@csm4` });
+  }
+  return result;
+}
+
 function getAuthBearerToken() {
   return currentToken || SUPABASE_ANON_KEY;
 }
@@ -727,12 +735,9 @@ async function handleLogin(username, password) {
       if (!sbClient || !sbClient.auth) {
         throw new Error('ไม่สามารถเชื่อมต่อระบบยืนยันตัวตน Supabase Auth ได้ กรุณาตรวจสอบอินเทอร์เน็ต');
       }
-      const { data, error } = await sbClient.auth.signInWithPassword({
-        email: toAuthEmail(cleanUser),
-        password: cleanPass
-      });
+      const { data, error } = await signInSupabaseWithCompat(sbClient, toAuthEmail(cleanUser), cleanPass);
       if (error || !data || !data.session) {
-        throw new Error('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (กรุณาใช้รหัสผ่านที่ครูผู้สอนแจ้ง)');
+        throw new Error('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
       }
       authedUser = await fetchVerifiedSupabaseProfile(sbClient, data.session.user);
       authedToken = data.session.access_token;
@@ -747,10 +752,7 @@ async function handleLogin(username, password) {
       } catch (serverErr) {
         // If server rejected or offline, try Supabase Auth before failing
         if (sbClient && sbClient.auth) {
-          const { data, error } = await sbClient.auth.signInWithPassword({
-            email: toAuthEmail(cleanUser),
-            password: cleanPass
-          });
+          const { data, error } = await signInSupabaseWithCompat(sbClient, toAuthEmail(cleanUser), cleanPass);
           if (!error && data && data.session) {
             authedUser = await fetchVerifiedSupabaseProfile(sbClient, data.session.user);
             authedToken = data.session.access_token;
@@ -892,10 +894,7 @@ async function handleChangePasswordSubmit(event) {
     }
 
     // Re-authenticate with current password first
-    const { error: reauthErr } = await sbClient.auth.signInWithPassword({
-      email: toAuthEmail(currentUser.username),
-      password: currPwd
-    });
+    const { error: reauthErr } = await signInSupabaseWithCompat(sbClient, toAuthEmail(currentUser.username), currPwd);
     if (reauthErr) {
       showError('รหัสผ่านปัจจุบันไม่ถูกต้อง');
       return;
