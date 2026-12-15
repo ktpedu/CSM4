@@ -503,11 +503,16 @@ app.post('/api/submissions', authenticateToken, requireRole('student'), async (r
 
   const existing = db.findOne('submissions', s => s.assignment_id === assignment_id && s.student_id === req.user.id);
 
+  if (existing && (existing.status === 'graded' || (existing.score !== null && existing.score !== undefined))) {
+    return res.status(403).json({ error: 'งานนี้ได้รับการตรวจและให้คะแนนแล้ว ไม่สามารถแก้ไขได้' });
+  }
+
   let result;
   if (existing) {
     result = db.update('submissions', s => s.id === existing.id, {
       content,
-      file_url: file_url || existing.file_url,
+      file_url: file_url !== undefined ? file_url : existing.file_url,
+      score: null,
       submitted_at: new Date().toISOString(),
       status: 'submitted'
     });

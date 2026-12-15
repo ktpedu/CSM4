@@ -1772,13 +1772,13 @@
       </div>
     </div>
 
-    <!-- Submit Assignment Modal (Pro Multi-Mode Uploader) -->
+    <!-- Submit Assignment Modal (Pro Multi-Mode Uploader & Multi-Link Editor) -->
     <div id="modal-submit-assignment" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px); z-index: 2500; display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;">
-      <div class="card" style="max-width: 500px; width: 100%; max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow-y: auto; padding: 16px 18px; border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0,0,0,0.5); background: var(--surface-primary); margin: auto; box-sizing: border-box;">
+      <div class="card" style="max-width: 540px; width: 100%; max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow-y: auto; padding: 16px 18px; border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0,0,0,0.5); background: var(--surface-primary); margin: auto; box-sizing: border-box;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px;">
           <div>
             <h3 id="modal-asg-title" style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0;">ส่งผลงาน</h3>
-            <p style="font-size: 0.74rem; color: var(--text-muted); margin: 2px 0 0 0;">เลือกส่งไฟล์ผลงานจากเครื่อง หรือแนบลิงก์ผลงานโครงงาน</p>
+            <p id="modal-asg-subtitle" style="font-size: 0.74rem; color: var(--text-muted); margin: 2px 0 0 0;">เลือกอัปโหลดไฟล์จากเครื่อง หรือแนบลิงก์ผลงาน (เพิ่มได้หลายไฟล์และหลายลิงก์)</p>
           </div>
           <button onclick="closeModal('modal-submit-assignment')" style="background: none; border: none; font-size: 1.25rem; color: var(--text-muted); cursor: pointer; padding: 4px;" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
         </div>
@@ -1795,13 +1795,33 @@
           </span>
         </div>
 
-        <!-- Mode Switcher Tabs -->
+        <!-- Edit Mode / Existing Submission Notice Banner -->
+        <div id="submit-edit-mode-banner" style="display: none; background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 10px; font-size: 0.76rem; color: #1e3a8a; line-height: 1.45;">
+          <div style="display: flex; align-items: flex-start; gap: 8px;">
+            <i id="submit-edit-banner-icon" class="fa-solid fa-pen-to-square" style="color: #2563eb; font-size: 0.95rem; margin-top: 2px;"></i>
+            <div style="flex: 1; min-width: 0;">
+              <strong id="submit-edit-banner-title" style="display: block; color: #1d4ed8; font-size: 0.8rem;">กำลังแก้ไขงานที่ส่งแล้ว (รอครูตรวจ)</strong>
+              <span id="submit-edit-banner-desc" style="color: #1e40af;">คุณสามารถเพิ่ม/ลบไฟล์ เพิ่มลิงก์ได้มากกว่า 1 ลิงก์ และแก้ไขคำอธิบายได้จนกว่าครูจะตรวจให้คะแนน</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Existing Submission Loading Indicator -->
+        <div id="submit-loading-existing" style="display: none; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; text-align: center; font-size: 0.78rem; color: #475569; font-weight: 600;">
+          <i class="fa-solid fa-circle-notch fa-spin text-emerald-600 mr-1"></i> กำลังโหลดไฟล์และลิงก์เดิมที่คุณเคยส่งไว้...
+        </div>
+
+        <!-- Mode Switcher Tabs (Non-exclusive: Files & Links can be submitted together!) -->
         <div style="display: flex; gap: 6px; background: var(--surface-secondary); padding: 3px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 10px;">
-          <button type="button" id="tab-mode-upload" onclick="switchSubmitMode('upload')" class="sub-mode-btn active" style="flex: 1; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer;">
-            <i class="fa-solid fa-cloud-arrow-up mr-1 text-emerald-600"></i> 1. อัปโหลดไฟล์จากเครื่อง
+          <button type="button" id="tab-mode-upload" onclick="switchSubmitMode('upload')" class="sub-mode-btn active" style="flex: 1; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
+            <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i>
+            <span>1. อัปโหลดไฟล์</span>
+            <span id="tab-badge-files-count" style="display: none; background: #107548; color: #ffffff; font-size: 0.68rem; padding: 1px 6px; border-radius: 999px; font-weight: 800;">0</span>
           </button>
-          <button type="button" id="tab-mode-link" onclick="switchSubmitMode('link')" class="sub-mode-btn" style="flex: 1; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer;">
-            <i class="fa-solid fa-link mr-1 text-blue-600"></i> 2. แนบลิงก์ (Drive/Canva/GitHub)
+          <button type="button" id="tab-mode-link" onclick="switchSubmitMode('link')" class="sub-mode-btn" style="flex: 1; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
+            <i class="fa-solid fa-link text-blue-600"></i>
+            <span>2. แนบลิงก์ (หลายลิงก์)</span>
+            <span id="tab-badge-links-count" style="display: none; background: #2563eb; color: #ffffff; font-size: 0.68rem; padding: 1px 6px; border-radius: 999px; font-weight: 800;">0</span>
           </button>
         </div>
 
@@ -1814,7 +1834,7 @@
               <div style="font-weight: 800; font-size: 0.88rem; color: var(--text-main);">คลิกเพื่อเลือกไฟล์ (ส่งได้หลายไฟล์พร้อมกัน) หรือลากไฟล์มาวางที่นี่</div>
               <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">
                 รองรับไฟล์ผังงาน (.fprg), ไฟล์ Python (.py, .ipynb), รูปภาพ (.png, .jpg), .pdf, .docx, .zip<br>
-                <span style="color: #38bdf8; font-weight: 700;"><i class="fa-solid fa-layer-group mr-1"></i> สามารถเลือกหลายไฟล์พร้อมกัน หรือกดปุ่ม "เพิ่มไฟล์อีก" ได้</span>
+                <span style="color: #0284c7; font-weight: 700;"><i class="fa-solid fa-layer-group mr-1"></i> แนบได้หลายไฟล์ และแนบร่วมกับลิงก์ในแท็บ 2 ได้พร้อมกัน</span>
               </div>
               <input type="file" id="submit-file-input" style="position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden; pointer-events: none;" onchange="handleFileSelect(event)" accept="image/*,.heic,.heif,.pdf,.docx,.doc,.pptx,.ppt,.png,.jpg,.jpeg,.webp,.fprg,.py,.ipynb,.zip,.rar,.txt" multiple>
             </div>
@@ -1836,17 +1856,41 @@
               </div>
 
               <!-- List of attached files -->
-              <div id="selected-files-list" style="display: flex; flex-direction: column; gap: 4px; max-height: 110px; overflow-y: auto; padding-right: 4px;">
+              <div id="selected-files-list" style="display: flex; flex-direction: column; gap: 4px; max-height: 130px; overflow-y: auto; padding-right: 4px;">
               </div>
             </div>
           </div>
 
-          <!-- Mode 2: URL Link with Drive Permission Guard -->
+          <!-- Mode 2: Multi-Link Builder with Drive Permission Guard -->
           <div id="section-submit-link" style="display: none;">
-            <label style="font-weight: 700; display: block; margin-bottom: 4px; font-size: 0.78rem;">แนบลิงก์ผลงาน (GitHub / Google Drive / Canva):</label>
-            <div style="position: relative;">
-              <input type="url" id="submit-file-url" oninput="checkDriveUrl(this.value)" placeholder="https://drive.google.com/... หรือ https://github.com/..." style="width: 100%; padding: 8px 10px 8px 32px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); font-family: inherit; background: var(--surface-secondary); color: var(--text-main); font-size: 0.82rem; box-sizing: border-box;">
-              <i class="fa-solid fa-link" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-subtle); font-size: 0.85rem;"></i>
+            <label style="font-weight: 700; display: block; margin-bottom: 4px; font-size: 0.78rem;">
+              แนบลิงก์ผลงาน (เพิ่มได้มากกว่า 1 ลิงก์ เช่น Google Drive / Canva / Colab / GitHub):
+            </label>
+            <div style="display: flex; flex-direction: column; gap: 6px; background: var(--surface-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 8px;">
+              <div style="position: relative;">
+                <input type="url" id="submit-file-url" oninput="checkDriveUrl(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubmissionLink();}" placeholder="วางลิงก์ https://drive.google.com/... หรือ https://canva.com/..." style="width: 100%; padding: 8px 10px 8px 32px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); font-family: inherit; background: #ffffff; color: var(--text-main); font-size: 0.82rem; box-sizing: border-box;">
+                <i class="fa-solid fa-link" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-subtle); font-size: 0.85rem;"></i>
+              </div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <input type="text" id="submit-link-label" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubmissionLink();}" placeholder="ชื่อลิงก์ (ไม่บังคับ เช่น สไลด์นำเสนอ, โค้ด Colab)" style="flex: 1; padding: 7px 10px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); font-family: inherit; background: #ffffff; color: var(--text-main); font-size: 0.78rem; box-sizing: border-box;">
+                <button type="button" onclick="addSubmissionLink()" style="background: #2563eb; color: #ffffff; border: none; border-radius: var(--radius-sm); padding: 7px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;">
+                  <i class="fa-solid fa-plus"></i> เพิ่มลิงก์
+                </button>
+              </div>
+            </div>
+
+            <!-- Added Links List Container -->
+            <div id="selected-links-container" style="display: none; margin-top: 8px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; flex-wrap: wrap; gap: 6px;">
+                <span id="selected-links-count-badge" style="font-size: 0.76rem; font-weight: 800; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 999px;">
+                  <i class="fa-solid fa-link mr-1"></i> ลิงก์ที่แนบแล้ว (0 ลิงก์)
+                </span>
+                <button type="button" onclick="clearSelectedLinks()" style="background: rgba(244, 63, 94, 0.1); border: 1px solid #f43f5e; color: #f43f5e; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                  <i class="fa-solid fa-trash-can"></i> ล้างลิงก์ทั้งหมด
+                </button>
+              </div>
+              <div id="selected-links-list" style="display: flex; flex-direction: column; gap: 5px; max-height: 135px; overflow-y: auto; padding-right: 4px;">
+              </div>
             </div>
 
             <!-- Smart Google Drive Sharing Alert -->
@@ -1859,6 +1903,10 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- Combined Attachments Summary Bar (Visible whenever files or links are attached) -->
+          <div id="submit-attachments-summary" style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm); padding: 7px 10px; font-size: 0.75rem; color: #166534; font-weight: 700; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
           </div>
 
           <!-- Description Field -->

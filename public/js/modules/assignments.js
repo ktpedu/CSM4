@@ -166,34 +166,431 @@ function isMySubmission(sub, user) {
   return false;
 }
 
+// Helper to escape strings safely inside inline JS single-quoted onclick attributes
+function escapeJsAttr(str) {
+  return escapeHtml(String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+}
+
+// Helper: Check if a student is allowed to edit/update this submission
+// Allowed when NOT submitted yet OR submitted and teacher has NOT graded it yet
+function isSubmissionEditableByStudent(sub) {
+  if (!sub) return true;
+  const isGraded = sub.status === 'graded' || (sub.score !== null && sub.score !== undefined && sub.score !== '');
+  return !isGraded;
+}
+
+// Helper: Detect friendly platform label for an external HTTP(S) link
+function detectLinkPlatformLabel(url) {
+  const lower = String(url || '').toLowerCase();
+  if (lower.includes('drive.google.com')) return 'Google Drive';
+  if (lower.includes('docs.google.com/presentation')) return 'Google Slides';
+  if (lower.includes('docs.google.com/spreadsheets')) return 'Google Sheets';
+  if (lower.includes('docs.google.com')) return 'Google Docs';
+  if (lower.includes('goodnotes.com')) return 'GoodNotes';
+  if (lower.includes('canva.')) return 'Canva';
+  if (lower.includes('colab.research.google.com')) return 'Google Colab';
+  if (lower.includes('replit.com')) return 'Replit';
+  if (lower.includes('github.com')) return 'GitHub';
+  if (lower.includes('youtube.com') || lower.includes('youtu.be')) return 'YouTube';
+  if (lower.includes('figma.com')) return 'Figma';
+  if (lower.includes('scratch.mit.edu')) return 'Scratch';
+  if (lower.includes('onedrive.') || lower.includes('1drv.ms')) return 'OneDrive';
+  if (lower.includes('notion.')) return 'Notion';
+  if (lower.includes('padlet.com')) return 'Padlet';
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname) return parsed.hostname.replace(/^www\./i, '');
+  } catch (e) {}
+  return 'ลิงก์ภายนอก';
+}
+
+// Helper: Normalize & validate HTTP(S) URL pasted by student
+function normalizeSubmissionUrl(rawUrl) {
+  let trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  if (!/^https?:\/\//i.test(trimmed)) {
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(trimmed)) {
+      trimmed = 'https://' + trimmed;
+    } else {
+      return '';
+    }
+  }
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    return u.href;
+  } catch (e) {
+    return '';
+  }
+}
+
+// Helper: Strip auto-generated attachment summary blocks so student editing shows only their own text
+function stripAutoAttachmentSummary(contentText) {
+  let text = String(contentText || '');
+  if (!text) return '';
+  // Remove multi-link summary block
+  text = text.replace(/\n*\[ลิงก์แนบทั้งหมด\s*\d+\s*ลิงก์\]:[\s\S]*?(?=\n\n\[|$)/gi, '');
+  // Remove single link summary tag
+  text = text.replace(/\n*\[ลิงก์แนบ:[^\]]*\]/gi, '');
+  // Remove multi-file summary block
+  text = text.replace(/\n*\[ไฟล์แนบทั้งหมด\s*\d+\s*ไฟล์\]:[\s\S]*?(?=\n\n\[|$)/gi, '');
+  // Remove single file summary tag (including auto prefix "ส่งไฟล์ผลงาน ")
+  text = text.replace(/(?:^|\n)ส่งไฟล์ผลงาน\s*\[ไฟล์แนบ:[^\]]*\]/gi, '');
+  text = text.replace(/\n*\[ไฟล์แนบ:[^\]]*\]/gi, '');
+  text = text.trim();
+  if (text === 'ส่งงานผ่านระบบออนไลน์') return '';
+  return text;
+}
+
+// Helper: Build clean content string combining user description + file/link summary metadata
+function buildSubmissionContent(userText, fileRecords, linkRecords) {
+  const cleanUser = stripAutoAttachmentSummary(userText);
+  const parts = [];
+  if (cleanUser) parts.push(cleanUser);
+
+  if (Array.isArray(fileRecords) && fileRecords.length === 1) {
+    const f = fileRecords[0];
+    const kb = ((Number(f.size) || 0) / 1024).toFixed(1);
+    parts.push(cleanUser ? `[ไฟล์แนบ: ${f.name} (${kb} KB)]` : `ส่งไฟล์ผลงาน [ไฟล์แนบ: ${f.name} (${kb} KB)]`);
+  } else if (Array.isArray(fileRecords) && fileRecords.length > 1) {
+    const fileLines = fileRecords.map((f, i) => `${i + 1}) ${f.name} (${((Number(f.size) || 0) / 1024).toFixed(1)} KB)`).join('\n');
+    parts.push(`[ไฟล์แนบทั้งหมด ${fileRecords.length} ไฟล์]:\n${fileLines}`);
+  }
+
+  if (Array.isArray(linkRecords) && linkRecords.length === 1) {
+    const l = linkRecords[0];
+    const defaultLabel = detectLinkPlatformLabel(l.url);
+    const labelPrefix = (l.name && l.name !== defaultLabel) ? `${l.name} | ` : '';
+    parts.push(`[ลิงก์แนบ: ${labelPrefix}${l.url}]`);
+  } else if (Array.isArray(linkRecords) && linkRecords.length > 1) {
+    const linkLines = linkRecords.map((l, i) => {
+      const label = l.name || detectLinkPlatformLabel(l.url);
+      return `${i + 1}) ${label}: ${l.url}`;
+    }).join('\n');
+    parts.push(`[ลิงก์แนบทั้งหมด ${linkRecords.length} ลิงก์]:\n${linkLines}`);
+  }
+
+  return parts.length > 0 ? parts.join('\n\n') : 'ส่งงานผ่านระบบออนไลน์';
+}
+
+// Helper: Extract files[] and links[] from file_url (or fallback content metadata when file_url isn't fetched yet)
+function extractAttachmentsFromSubmission(fileUrl, contentText) {
+  const files = [];
+  const links = [];
+  let hasUnloadedFiles = false;
+  const contentStr = String(contentText || '');
+
+  // Helper to parse links from content summary text (used when fileUrl is not yet loaded)
+  const parseLinksFromContent = (txt) => {
+    const found = [];
+    const seen = new Set();
+    const addFound = (url, name) => {
+      const norm = normalizeSubmissionUrl(url);
+      if (!norm || seen.has(norm)) return;
+      seen.add(norm);
+      found.push({
+        kind: 'link',
+        name: (name || '').trim() || detectLinkPlatformLabel(norm),
+        url: norm,
+        ext: 'url',
+        type: 'text/uri-list',
+        size: 0,
+        isExisting: true
+      });
+    };
+
+    // Multi-link block
+    const multiLinkBlock = txt.match(/\[ลิงก์แนบทั้งหมด\s*\d+\s*ลิงก์\]:\s*([\s\S]*?)(?=\n\n\[|$)/i);
+    if (multiLinkBlock && multiLinkBlock[1]) {
+      const lines = multiLinkBlock[1].split('\n').map(l => l.trim()).filter(Boolean);
+      lines.forEach(line => {
+        const m = line.match(/^\d+\)\s*(?:(.+?):\s*)?(https?:\/\/\S+)/i);
+        if (m) {
+          addFound(m[2], m[1]);
+        } else {
+          const urlOnly = line.match(/(https?:\/\/\S+)/i);
+          if (urlOnly) addFound(urlOnly[1], '');
+        }
+      });
+    }
+
+    // Single link tag
+    const singleLinkMatch = txt.match(/\[ลิงก์แนบ:\s*(?:([^\]|]+?)\s*\|\s*)?(https?:\/\/[^\s\]]+)\]/i);
+    if (singleLinkMatch) {
+      addFound(singleLinkMatch[2], singleLinkMatch[1]);
+    }
+    return found;
+  };
+
+  if (fileUrl && typeof fileUrl === 'string') {
+    const trimmed = fileUrl.trim();
+    if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((item, idx) => {
+            if (!item || typeof item !== 'object') return;
+            const itemUrl = String(item.url || '').trim();
+            if (!itemUrl) return;
+            const isLinkItem = item.kind === 'link' || item.ext === 'url' || /^https?:\/\//i.test(itemUrl);
+            if (isLinkItem) {
+              links.push({
+                kind: 'link',
+                name: item.name || detectLinkPlatformLabel(itemUrl),
+                url: itemUrl,
+                ext: 'url',
+                type: 'text/uri-list',
+                size: 0,
+                isExisting: true
+              });
+            } else {
+              const fname = item.name || `file_${idx + 1}.${item.ext || 'bin'}`;
+              const ext = (item.ext || (fname.split('.').pop() || 'bin')).toLowerCase();
+              files.push({
+                kind: 'file',
+                name: fname,
+                size: Number(item.size) || Math.round((itemUrl.length * 3) / 4),
+                type: item.type || '',
+                ext,
+                url: itemUrl,
+                isExisting: true
+              });
+            }
+          });
+          return { files, links, hasUnloadedFiles: false };
+        }
+      } catch (e) {}
+    }
+
+    if (/^https?:\/\//i.test(trimmed)) {
+      let customName = detectLinkPlatformLabel(trimmed);
+      const singleLinkTag = contentStr.match(/\[ลิงก์แนบ:\s*([^\]|]+?)\s*\|\s*https?:\/\//i);
+      if (singleLinkTag && singleLinkTag[1]) customName = singleLinkTag[1].trim();
+      links.push({
+        kind: 'link',
+        name: customName,
+        url: trimmed,
+        ext: 'url',
+        type: 'text/uri-list',
+        size: 0,
+        isExisting: true
+      });
+      return { files, links, hasUnloadedFiles: false };
+    }
+
+    // Single Data URL or local /uploads/ path
+    const mimeMatch = trimmed.match(/^data:([^;]+);base64,/i);
+    const mime = mimeMatch ? mimeMatch[1].toLowerCase() : '';
+    const fnameMatch = contentStr.match(/\[ไฟล์แนบ:\s*([^\]]+?)(?:\s*\([\d.]+\s*(?:KB|MB)\))?\]/i);
+    let fname = fnameMatch ? fnameMatch[1].trim() : '';
+    let ext = (fname.includes('.') ? fname.split('.').pop() : '').toLowerCase();
+    if (!ext) {
+      if (mime.includes('pdf')) ext = 'pdf';
+      else if (mime.includes('png')) ext = 'png';
+      else if (mime.includes('jpeg') || mime.includes('jpg')) ext = 'jpg';
+      else if (mime.includes('webp')) ext = 'webp';
+      else if (mime.includes('xml')) ext = 'fprg';
+      else if (mime.includes('python')) ext = 'py';
+      else if (mime.includes('text/plain')) ext = 'txt';
+      else if (trimmed.includes('.')) ext = (trimmed.split('.').pop().split('?')[0] || 'bin').toLowerCase();
+      else ext = 'bin';
+    }
+    if (!fname) fname = `งานที่ส่ง.${ext}`;
+    files.push({
+      kind: 'file',
+      name: fname,
+      size: trimmed.startsWith('data:') ? Math.round((trimmed.length * 3) / 4) : 0,
+      type: mime || (ext === 'pdf' ? 'application/pdf' : ['png', 'jpg', 'jpeg', 'webp'].includes(ext) ? `image/${ext === 'jpg' ? 'jpeg' : ext}` : 'application/octet-stream'),
+      ext,
+      url: trimmed,
+      isExisting: true
+    });
+    return { files, links, hasUnloadedFiles: false };
+  }
+
+  // Fallback when fileUrl is not yet fetched from Supabase: parse metadata from contentText
+  if (contentStr) {
+    const contentLinks = parseLinksFromContent(contentStr);
+    contentLinks.forEach(l => links.push(l));
+
+    const multiFileMatch = contentStr.match(/\[ไฟล์แนบทั้งหมด\s*(\d+)\s*ไฟล์\]/i);
+    if (multiFileMatch) {
+      const count = parseInt(multiFileMatch[1], 10);
+      hasUnloadedFiles = true;
+      const multiBlock = contentStr.match(/\[ไฟล์แนบทั้งหมด\s*\d+\s*ไฟล์\]:\s*([\s\S]*?)(?=\n\n\[|$)/i);
+      const parsedLines = multiBlock && multiBlock[1]
+        ? multiBlock[1].split('\n').map(l => l.trim()).filter(l => /^\d+\)/.test(l))
+        : [];
+      for (let i = 0; i < count; i++) {
+        const line = parsedLines[i] || '';
+        const lm = line.match(/^\d+\)\s*(.+?)(?:\s*\(([\d.]+)\s*KB\))?$/i);
+        const fname = lm ? lm[1].trim() : `file_${i + 1}`;
+        const ext = (fname.includes('.') ? fname.split('.').pop() : 'bin').toLowerCase();
+        files.push({
+          kind: 'file',
+          name: fname,
+          size: lm && lm[2] ? Math.round(parseFloat(lm[2]) * 1024) : 0,
+          type: '',
+          ext,
+          url: '',
+          isExisting: true
+        });
+      }
+    } else {
+      const singleFileMatch = contentStr.match(/\[ไฟล์แนบ:\s*([^\]]+?)(?:\s*\(([\d.]+)\s*KB\))?\]/i);
+      if (singleFileMatch) {
+        hasUnloadedFiles = true;
+        const fname = singleFileMatch[1].trim();
+        const ext = (fname.includes('.') ? fname.split('.').pop() : 'bin').toLowerCase();
+        files.push({
+          kind: 'file',
+          name: fname,
+          size: singleFileMatch[2] ? Math.round(parseFloat(singleFileMatch[2]) * 1024) : 0,
+          type: '',
+          ext,
+          url: '',
+          isExisting: true
+        });
+      }
+    }
+  }
+
+  return { files, links, hasUnloadedFiles };
+}
+
+// Helper: Serialize combined file records + link records into submissions.file_url column
+function serializeSubmissionAttachments(fileRecords, linkRecords) {
+  const fList = Array.isArray(fileRecords) ? fileRecords : [];
+  const lList = Array.isArray(linkRecords) ? linkRecords : [];
+
+  if (fList.length === 0 && lList.length === 0) return null;
+
+  // 1 link only with default platform label -> store plain URL string (100% backward compatible)
+  if (fList.length === 0 && lList.length === 1) {
+    const onlyLink = lList[0];
+    const defaultLabel = detectLinkPlatformLabel(onlyLink.url);
+    if (!onlyLink.name || onlyLink.name === defaultLabel) {
+      return onlyLink.url;
+    }
+  }
+
+  // 1 file only and 0 links -> store plain data URL (100% backward compatible)
+  if (fList.length === 1 && lList.length === 0) {
+    return fList[0].url;
+  }
+
+  // Multiple files, multiple links, or mixed files + links -> JSON array
+  const combined = [
+    ...fList.map(f => ({
+      kind: 'file',
+      name: f.name,
+      size: Number(f.size) || 0,
+      type: f.type || 'application/octet-stream',
+      ext: (f.ext || 'bin').toLowerCase(),
+      url: f.url
+    })),
+    ...lList.map(l => ({
+      kind: 'link',
+      name: l.name || detectLinkPlatformLabel(l.url),
+      size: 0,
+      type: 'text/uri-list',
+      ext: 'url',
+      url: l.url
+    }))
+  ];
+  return JSON.stringify(combined);
+}
+
+// Shared renderer for submission files & links across Student Cards, Teacher Cards, and Grade Modal
+function renderSubmissionAttachmentsHtml(sub, variant = 'student') {
+  const fileInfo = analyzeSubmissionFile(sub.file_url, sub.content);
+  const parts = [];
+
+  // 1. Uploaded Files buttons (Preview + Download)
+  const shouldShowFileBtns = fileInfo.hasFiles || (!fileInfo.hasLinks && sub.has_file);
+  if (shouldShowFileBtns) {
+    const safeId = escapeJsAttr(sub.id);
+    const safeName = escapeJsAttr(sub.student_name);
+    const safeRoom = escapeJsAttr(sub.class_room);
+    const safeAsgId = escapeJsAttr(sub.assignment_id);
+    const viewLabel = fileInfo.filesCount > 1
+      ? `เปิดดูผลงาน (${fileInfo.filesCount} ไฟล์)`
+      : `เปิดดูผลงาน (${(fileInfo.ext || 'FILE').toUpperCase()})`;
+    const dlLabel = fileInfo.filesCount > 1
+      ? 'โหลดทั้งหมด (.zip)'
+      : `โหลด .${fileInfo.ext || 'file'}`;
+
+    if (variant === 'grade') {
+      parts.push(`
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" onclick="previewSubmissionWork('${safeId}', '${safeName}', '${safeAsgId}')" class="btn" style="background: #10b981; color: white; font-size: 0.8rem; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; border: none; cursor: pointer;">
+            <i class="fa-solid fa-eye"></i> ${viewLabel}
+          </button>
+          <button type="button" onclick="downloadSubmissionFileById('${safeId}', '${safeName}', '${safeRoom}', '${safeAsgId}')" class="btn btn-outline" style="font-size: 0.8rem; padding: 7px 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; cursor: pointer;">
+            <i class="fa-solid fa-download"></i> ${dlLabel}
+          </button>
+        </div>
+      `);
+    } else if (variant === 'teacher') {
+      parts.push(`
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <button type="button" onclick="previewSubmissionWork('${safeId}', '${safeName}', '${safeAsgId}')" style="font-size: 0.78rem; font-weight: 700; background: #ecfdf5; color: #047857; padding: 6px 12px; border-radius: 8px; border: 1px solid #a7f3d0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+            <i class="fa-solid fa-eye" style="color: #059669;"></i>
+            <span>${viewLabel}</span>
+          </button>
+          <button type="button" onclick="downloadSubmissionFileById('${safeId}', '${safeName}', '${safeRoom}', '${safeAsgId}')" style="font-size: 0.76rem; font-weight: 600; background: #f8fafc; color: #475569; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;" title="ดาวน์โหลดเก็บลงเครื่อง">
+            <i class="fa-solid fa-download" style="color: #64748b;"></i>
+            <span>${dlLabel}</span>
+          </button>
+        </div>
+      `);
+    } else {
+      parts.push(`
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" onclick="previewSubmissionWork('${safeId}', '${safeName}', '${safeAsgId}')" class="text-xs text-emerald-700 font-bold hover:bg-emerald-100 inline-flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300 cursor-pointer shadow-sm">
+            <i class="fa-solid fa-eye text-emerald-600"></i> ${viewLabel}
+          </button>
+          <button type="button" onclick="downloadSubmissionFileById('${safeId}', '${safeName}', '${safeRoom}', '${safeAsgId}')" class="text-xs text-slate-700 font-semibold hover:bg-slate-100 inline-flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer" title="ดาวน์โหลดเก็บลงเครื่อง">
+            <i class="fa-solid fa-download text-slate-500"></i> ${dlLabel}
+          </button>
+        </div>
+      `);
+    }
+  }
+
+  // 2. External Links (1 or multiple clickable pills)
+  if (fileInfo.hasLinks && fileInfo.links.length > 0) {
+    const linkButtons = fileInfo.links.map((lnk, idx) => {
+      const label = lnk.name || detectLinkPlatformLabel(lnk.url);
+      const prefix = fileInfo.links.length > 1 ? `${idx + 1}. ` : '';
+      return `
+        <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.76rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; background: #eff6ff; color: #1d4ed8; padding: 5px 11px; border-radius: 8px; border: 1px solid #bfdbfe; transition: all 0.2s;" title="${escapeHtml(lnk.url)}">
+          <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+          <span>${escapeHtml(prefix + label)} ↗</span>
+        </a>
+      `;
+    }).join('');
+    parts.push(`<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">${linkButtons}</div>`);
+  }
+
+  if (parts.length === 0) {
+    return `<span style="font-size: 0.74rem; color: #64748b; font-style: italic;"><i class="fa-regular fa-comment-dots mr-1"></i>ส่งเฉพาะข้อความคำอธิบาย</span>`;
+  }
+
+  return `<div style="display: flex; flex-direction: column; gap: 6px;">${parts.join('')}</div>`;
+}
+
 // Helper to render a single submission card
 function renderSubmissionCardHtml(sub, assignments) {
   const matchedAsg = (assignments || []).find(a => a.id === sub.assignment_id);
   const asgTitle = sub.assignment_title || (matchedAsg ? matchedAsg.title : sub.assignment_id);
   const maxPts = sub.total_points || (matchedAsg ? (matchedAsg.total_points || matchedAsg.points || 10) : 10);
 
-  const fileInfo = analyzeSubmissionFile(sub.file_url, sub.content);
-  let fileLinkHtml = '';
-  if (sub.file_url && sub.file_url.startsWith('http')) {
-    fileLinkHtml = `
-      <a href="${escapeHtml(sub.file_url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg border border-blue-200">
-        <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดลิงก์ ${fileInfo.label} ↗
-      </a>
-    `;
-  } else {
-    fileLinkHtml = `
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <button type="button" onclick="previewSubmissionWork('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.assignment_id)}')" class="text-xs text-emerald-700 font-bold hover:bg-emerald-100 inline-flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300 cursor-pointer shadow-sm">
-          <i class="fa-solid fa-eye text-emerald-600"></i> ${fileInfo.isMultiple ? `เปิดดูผลงาน (${fileInfo.filesCount} ไฟล์)` : `เปิดดูผลงาน (${fileInfo.ext.toUpperCase()})`}
-        </button>
-        <button type="button" onclick="downloadSubmissionFileById('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.class_room)}', '${escapeHtml(sub.assignment_id)}')" class="text-xs text-slate-700 font-semibold hover:bg-slate-100 inline-flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer" title="ดาวน์โหลดเก็บลงเครื่อง">
-          <i class="fa-solid fa-download text-slate-500"></i> ${fileInfo.isMultiple ? 'โหลดทั้งหมด (.zip)' : `โหลด .${fileInfo.ext}`}
-        </button>
-      </div>
-    `;
-  }
-
+  const fileLinkHtml = renderSubmissionAttachmentsHtml(sub, 'student');
   const isTeacher = currentUser && (currentUser.role === 'teacher' || currentUser.role === 'admin');
+  const isStudentOwner = currentUser && currentUser.role === 'student' && isMySubmission(sub, currentUser);
+  const canStudentEdit = isStudentOwner && isSubmissionEditableByStudent(sub);
+  const isReturned = sub.status === 'returned' || sub.status === 'revision_requested';
 
   let cleanStudentName = sub.student_name || 'นักเรียน';
   if (sub.class_room && cleanStudentName.includes(`(${sub.class_room})`)) {
@@ -207,40 +604,43 @@ function renderSubmissionCardHtml(sub, assignments) {
     } catch (e) {}
   }
 
+  const displayContent = stripAutoAttachmentSummary(sub.content || '') || (sub.content || '');
+
   return `
     <div class="p-4 rounded-2xl border space-y-2 mb-3 shadow-sm hover:shadow-md transition" style="background: var(--surface-color); border: 1px solid var(--border-color); color: var(--text-main);">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <span class="font-bold text-xs" style="color: var(--text-main); font-size: 0.92rem;">
           ${escapeHtml(cleanStudentName)} ${sub.class_room ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1">${escapeHtml(sub.class_room)}</span>` : ''}
         </span>
-        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${sub.status === 'graded' ? 'bg-blue-100 text-blue-700' : (sub.status === 'returned' || sub.status === 'revision_requested') ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-amber-100 text-amber-700'}">
-          ${sub.status === 'graded' ? `ตรวจแล้ว: ${sub.score}/${maxPts} คะแนน` : (sub.status === 'returned' || sub.status === 'revision_requested') ? '⚠️ ส่งกลับให้แก้ไข (ขอให้ส่งใหม่)' : 'รอครูตรวจคะแนน'}
+        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${sub.status === 'graded' ? 'bg-blue-100 text-blue-700' : isReturned ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-amber-100 text-amber-700'}">
+          ${sub.status === 'graded' ? `ตรวจแล้ว: ${sub.score}/${maxPts} คะแนน` : isReturned ? '⚠️ ส่งกลับให้แก้ไข (ขอให้ส่งใหม่)' : 'รอครูตรวจคะแนน'}
         </span>
       </div>
       <p class="text-xs font-semibold" style="color: var(--portal-green); font-size: 0.88rem;"><i class="fa-solid fa-file-lines mr-1.5"></i>${escapeHtml(asgTitle)}</p>
-      <p class="text-xs p-2.5 rounded-xl border whitespace-pre-line" style="background: var(--surface-secondary); border-color: var(--border-color); color: var(--text-main); font-size: 0.84rem; line-height: 1.5;">${escapeHtml(sub.content || '')}</p>
+      <p class="text-xs p-2.5 rounded-xl border whitespace-pre-line" style="background: var(--surface-secondary); border-color: var(--border-color); color: var(--text-main); font-size: 0.84rem; line-height: 1.5;">${escapeHtml(displayContent)}</p>
       ${fileLinkHtml}
       ${formattedDate ? `<div style="font-size: 0.72rem; color: var(--text-subtle);"><i class="fa-regular fa-clock mr-1"></i>ส่งเมื่อ: ${formattedDate}</div>` : ''}
       ${sub.feedback ? `
-        <div class="text-xs ${(sub.status === 'returned' || sub.status === 'revision_requested') ? 'bg-rose-50 text-rose-950 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-200'} p-3 rounded-xl border">
-          <span class="font-bold block ${(sub.status === 'returned' || sub.status === 'revision_requested') ? 'text-rose-800' : 'text-amber-800'} mb-1">
-            <i class="fa-solid ${(sub.status === 'returned' || sub.status === 'revision_requested') ? 'fa-triangle-exclamation' : 'fa-comment-dots'} mr-1"></i>
-            ${(sub.status === 'returned' || sub.status === 'revision_requested') ? 'ข้อความแจ้งเตือนจากครู (กรุณาแก้ไขตามนี้):' : 'คำแนะนำจากครู:'}
+        <div class="text-xs ${isReturned ? 'bg-rose-50 text-rose-950 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-200'} p-3 rounded-xl border">
+          <span class="font-bold block ${isReturned ? 'text-rose-800' : 'text-amber-800'} mb-1">
+            <i class="fa-solid ${isReturned ? 'fa-triangle-exclamation' : 'fa-comment-dots'} mr-1"></i>
+            ${isReturned ? 'ข้อความแจ้งเตือนจากครู (กรุณาแก้ไขตามนี้):' : 'คำแนะนำจากครู:'}
           </span>
           <p class="whitespace-pre-line">${escapeHtml(sub.feedback)}</p>
         </div>
       ` : ''}
-      ${(sub.status === 'returned' || sub.status === 'revision_requested') && currentUser && currentUser.role === 'student' ? `
+      ${canStudentEdit ? `
         <div class="pt-1">
-          <button type="button" onclick="openSubmitModal('${escapeHtml(sub.assignment_id)}', '${escapeHtml(asgTitle)}')" class="btn btn-primary" style="background: #f59e0b; border-color: #d97706; font-size: 0.78rem; padding: 7px 16px; border-radius: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-            <i class="fa-solid fa-cloud-arrow-up"></i> แนบไฟล์ส่งงานใหม่ (แก้ไขตามครูแจ้ง)
+          <button type="button" onclick="openSubmitModal('${escapeJsAttr(sub.assignment_id)}', '${escapeJsAttr(asgTitle)}')" class="btn" style="background: ${isReturned ? '#f59e0b' : '#059669'}; color: #ffffff; border: none; font-size: 0.78rem; padding: 7px 14px; border-radius: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+            <i class="fa-solid ${isReturned ? 'fa-cloud-arrow-up' : 'fa-pen-to-square'}"></i>
+            ${isReturned ? 'แนบไฟล์/ลิงก์ส่งงานใหม่ (แก้ไขตามครูแจ้ง)' : 'แก้ไขงาน / เพิ่มไฟล์-ลิงก์'}
           </button>
         </div>
       ` : ''}
       
       ${isTeacher ? `
         <div class="pt-2 text-right">
-          <button onclick="openGradeModal('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', ${(sub.score !== undefined && sub.score !== null) ? sub.score : 10})" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition shadow-md inline-flex items-center gap-1.5 cursor-pointer">
+          <button onclick="openGradeModal('${escapeJsAttr(sub.id)}', '${escapeJsAttr(sub.student_name)}', ${(sub.score !== undefined && sub.score !== null) ? sub.score : 10})" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition shadow-md inline-flex items-center gap-1.5 cursor-pointer">
             <i class="fa-solid fa-check-double"></i> ตรวจและให้คะแนน
           </button>
         </div>
@@ -302,7 +702,7 @@ async function fetchAllSubmissions(forceFresh = false) {
           if (linkMap[s.id]) {
             s.file_url = linkMap[s.id];
             s.has_file = true;
-          } else if (s.content && (s.content.includes('[ไฟล์แนบ') || s.content.includes('ส่งงานผ่านระบบออนไลน์'))) {
+          } else if (s.content && (s.content.includes('[ไฟล์แนบ') || s.content.includes('[ลิงก์แนบ') || s.content.includes('ส่งงานผ่านระบบออนไลน์'))) {
             s.has_file = true;
           }
         });
@@ -324,14 +724,16 @@ async function fetchAllSubmissions(forceFresh = false) {
     }
   });
 
-  // Merge with localStorage cached submissions
+  // Merge with localStorage cached submissions (only backfill file_url if local cache is at least as fresh as remote)
   try {
     const localSubs = JSON.parse(localStorage.getItem('csm4_submissions') || '[]');
     if (localSubs.length > 0) {
       localSubs.forEach(ls => {
         const existIdx = list.findIndex(s => s.id === ls.id);
         if (existIdx >= 0) {
-          if (ls.file_url && !list[existIdx].file_url) {
+          const localTime = new Date(ls.submitted_at || 0).getTime();
+          const remoteTime = new Date(list[existIdx].submitted_at || 0).getTime();
+          if (ls.file_url && !list[existIdx].file_url && localTime >= remoteTime) {
             list[existIdx].file_url = ls.file_url;
           }
         } else {
@@ -348,116 +750,105 @@ async function fetchAllSubmissions(forceFresh = false) {
   return list;
 }
 
-// --- UNIVERSAL FILE DETECTOR & VIEWER SUITE ---
+// --- UNIVERSAL FILE & MULTI-LINK DETECTOR & VIEWER SUITE ---
 function analyzeSubmissionFile(fileUrl, contentText) {
-  if (!fileUrl) {
-    if (contentText) {
-      const multiMatch = contentText.match(/\[ไฟล์แนบทั้งหมด\s*(\d+)\s*ไฟล์\]/i);
-      if (multiMatch) {
-        const count = parseInt(multiMatch[1], 10);
-        return {
-          isMultiple: true,
-          filesCount: count,
-          files: [],
-          isImage: false,
-          isPdf: false,
-          isHttpLink: false,
-          mime: 'application/json',
-          ext: 'zip',
-          label: `📁 แนบ ${count} ไฟล์`
-        };
-      }
-      const singleMatch = contentText.match(/\[ไฟล์แนบ:\s*([^\s\]]+)/i);
-      if (singleMatch) {
-        const fname = singleMatch[1];
-        const ext = (fname.split('.').pop() || '').toLowerCase();
-        const isFprg = ext === 'fprg';
-        const isPdf = ext === 'pdf';
-        const isImg = ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext);
-        return {
-          isMultiple: false,
-          filesCount: 1,
-          files: [],
-          isImage: isImg,
-          isPdf: isPdf,
-          isFprg: isFprg,
-          isHttpLink: false,
-          mime: isPdf ? 'application/pdf' : isImg ? `image/${ext}` : isFprg ? 'application/xml' : 'application/octet-stream',
-          ext: ext || 'bin',
-          label: isFprg ? '📊 Flowgorithm (.fprg)' : isImg ? `🖼️ รูปภาพ (${ext.toUpperCase()})` : isPdf ? '📄 เอกสาร (PDF)' : `📁 ไฟล์ ${ext.toUpperCase()}`
-        };
-      }
+  const { files, links, hasUnloadedFiles } = extractAttachmentsFromSubmission(fileUrl, contentText);
+  const filesCount = files.length;
+  const linksCount = links.length;
+  const totalCount = filesCount + linksCount;
+  const hasFiles = filesCount > 0;
+  const hasLinks = linksCount > 0;
+
+  // Case 1: Nothing attached
+  if (totalCount === 0) {
+    return {
+      isImage: false, isPdf: false, isFprg: false, isCode: false,
+      isHttpLink: false, isMultiLinks: false, isMixed: false, isMultiple: false,
+      hasFiles: false, hasLinks: false, hasUnloadedFiles: false,
+      filesCount: 0, linksCount: 0, totalCount: 0,
+      files: [], links: [],
+      mime: '', ext: 'bin', label: 'ไม่มีไฟล์แนบ'
+    };
+  }
+
+  // Case 2: Links only (1 or multiple)
+  if (!hasFiles && hasLinks) {
+    if (linksCount === 1) {
+      const label = links[0].name || detectLinkPlatformLabel(links[0].url);
+      return {
+        isImage: false, isPdf: false, isFprg: false, isCode: false,
+        isHttpLink: true, isMultiLinks: false, isMixed: false, isMultiple: false,
+        hasFiles: false, hasLinks: true, hasUnloadedFiles: false,
+        filesCount: 0, linksCount: 1, totalCount: 1,
+        files: [], links,
+        mime: 'text/html', ext: 'url', label
+      };
     }
-    return { isImage: false, isPdf: false, isHttpLink: false, isMultiple: false, mime: '', ext: 'bin', label: 'ไม่มีไฟล์แนบ', files: [] };
+    return {
+      isImage: false, isPdf: false, isFprg: false, isCode: false,
+      isHttpLink: true, isMultiLinks: true, isMixed: false, isMultiple: false,
+      hasFiles: false, hasLinks: true, hasUnloadedFiles: false,
+      filesCount: 0, linksCount, totalCount: linksCount,
+      files: [], links,
+      mime: 'application/json', ext: 'url',
+      label: `🔗 แนบ ${linksCount} ลิงก์`
+    };
   }
 
-  // Detect Multi-file JSON payload array
-  if (typeof fileUrl === 'string' && fileUrl.trim().startsWith('[') && fileUrl.trim().endsWith(']')) {
-    try {
-      const parsed = JSON.parse(fileUrl);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        const types = [...new Set(parsed.map(f => (f.ext || '').toUpperCase()).filter(Boolean))];
-        const typesStr = types.length > 0 ? ` (${types.join(', ')})` : '';
-        return {
-          isMultiple: true,
-          filesCount: parsed.length,
-          files: parsed,
-          isImage: false,
-          isPdf: false,
-          isHttpLink: false,
-          mime: 'application/json',
-          ext: 'zip',
-          label: `📁 แนบ ${parsed.length} ไฟล์${typesStr}`
-        };
-      }
-    } catch (e) {}
-  }
-  
-  if (fileUrl.startsWith('http://') || fileUrl.startsWith('https://')) {
-    let label = 'ลิงก์ภายนอก';
-    if (fileUrl.includes('drive.google.com')) label = 'Google Drive';
-    else if (fileUrl.includes('goodnotes.com')) label = 'GoodNotes';
-    else if (fileUrl.includes('canva.')) label = 'Canva';
-    else if (fileUrl.includes('colab.research.google.com')) label = 'Google Colab';
-    else if (fileUrl.includes('replit.com')) label = 'Replit';
-    else if (fileUrl.includes('github.com')) label = 'GitHub';
-    return { isImage: false, isPdf: false, isHttpLink: true, mime: 'text/html', ext: 'url', label };
+  // Case 3: Mixed (Files + Links) OR Multiple Files
+  if (filesCount > 1 || (hasFiles && hasLinks)) {
+    const types = [...new Set(files.map(f => (f.ext || '').toUpperCase()).filter(Boolean))];
+    const typesStr = types.length > 0 ? ` (${types.join(', ')})` : '';
+    const labelParts = [];
+    if (filesCount > 0) labelParts.push(`📁 ${filesCount} ไฟล์${typesStr}`);
+    if (linksCount > 0) labelParts.push(`🔗 ${linksCount} ลิงก์`);
+    return {
+      isImage: false, isPdf: false, isFprg: false, isCode: false,
+      isHttpLink: false, isMultiLinks: false, isMixed: hasFiles && hasLinks,
+      isMultiple: true,
+      hasFiles: true, hasLinks, hasUnloadedFiles,
+      filesCount, linksCount, totalCount,
+      files, links,
+      mime: 'application/json',
+      ext: filesCount === 1 ? (files[0].ext || 'bin') : 'zip',
+      label: labelParts.join(' + ')
+    };
   }
 
-  // Data URL parsing
-  const mimeMatch = fileUrl.match(/^data:([^;]+);base64,/i);
-  const mime = mimeMatch ? mimeMatch[1].toLowerCase() : '';
+  // Case 4: Single uploaded file (0 links)
+  const f = files[0];
+  const ext = (f.ext || 'bin').toLowerCase();
+  const mime = (f.type || '').toLowerCase();
+  const isFprg = ext === 'fprg' || (contentText && contentText.toLowerCase().includes('.fprg'));
+  const isCode = ['py', 'ipynb', 'txt'].includes(ext) || mime.includes('text/x-python') || mime === 'text/plain';
+  const isPdf = ext === 'pdf' || mime.includes('pdf');
+  const isImg = ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext) || mime.includes('image/');
 
-  // Check from contentText filename if mime is generic
-  const filenameMatch = (contentText || '').match(/\[ไฟล์แนบ:\s*([^\s\]]+)/i);
-  const originalFilename = filenameMatch ? filenameMatch[1] : '';
-
-  // Detect Flowgorithm (.fprg) file
-  if (originalFilename.match(/\.fprg$/i) || (fileUrl && fileUrl.toLowerCase().includes('.fprg')) || (contentText && contentText.toLowerCase().includes('.fprg'))) {
-    return { isImage: false, isPdf: false, isFprg: true, isHttpLink: false, mime: 'application/xml', ext: 'fprg', label: '📊 Flowgorithm (.fprg)' };
-  }
-
-  // Detect Python / Text source code (.py, .ipynb, .txt)
-  if (originalFilename.match(/\.(py|ipynb|txt)$/i) || mime.includes('text/x-python') || mime === 'text/plain') {
-    const codeExt = (originalFilename.split('.').pop() || 'py').toLowerCase();
+  let label = `📁 ไฟล์ ${ext.toUpperCase()}`;
+  let resolvedMime = mime || 'application/octet-stream';
+  if (isFprg) {
+    label = '📊 Flowgorithm (.fprg)';
+    resolvedMime = 'application/xml';
+  } else if (isCode) {
     const labelMap = { py: '🐍 Python (.py)', ipynb: '📓 Notebook (.ipynb)', txt: '📝 ข้อความ (.txt)' };
-    return { isImage: false, isPdf: false, isFprg: false, isCode: true, isHttpLink: false, mime: 'text/plain', ext: codeExt, label: labelMap[codeExt] || '🐍 โค้ด Python' };
+    label = labelMap[ext] || '🐍 โค้ด Python';
+    resolvedMime = 'text/plain';
+  } else if (isPdf) {
+    label = '📄 เอกสาร (PDF)';
+    resolvedMime = 'application/pdf';
+  } else if (isImg) {
+    label = `🖼️ รูปภาพ (${ext.toUpperCase()})`;
+    resolvedMime = mime || (ext === 'png' ? 'image/png' : 'image/jpeg');
   }
 
-  if (mime.includes('image/jpeg') || mime.includes('image/jpg') || originalFilename.match(/\.(jpe?g)$/i)) {
-    return { isImage: true, isPdf: false, isHttpLink: false, mime: 'image/jpeg', ext: 'jpg', label: '🖼️ รูปภาพ (JPG)' };
-  }
-  if (mime.includes('image/png') || originalFilename.match(/\.png$/i)) {
-    return { isImage: true, isPdf: false, isHttpLink: false, mime: 'image/png', ext: 'png', label: '🖼️ รูปภาพ (PNG)' };
-  }
-  if (mime.includes('pdf') || originalFilename.match(/\.pdf$/i)) {
-    return { isImage: false, isPdf: true, isHttpLink: false, mime: 'application/pdf', ext: 'pdf', label: '📄 เอกสาร (PDF)' };
-  }
-  if (mime.includes('image/')) {
-    return { isImage: true, isPdf: false, isHttpLink: false, mime, ext: 'jpg', label: '🖼️ รูปภาพ' };
-  }
-
-  return { isImage: false, isPdf: false, isHttpLink: false, mime, ext: 'bin', label: '📁 ไฟล์แนบ' };
+  return {
+    isImage: isImg, isPdf, isFprg, isCode,
+    isHttpLink: false, isMultiLinks: false, isMixed: false, isMultiple: false,
+    hasFiles: true, hasLinks: false, hasUnloadedFiles,
+    filesCount: 1, linksCount: 0, totalCount: 1,
+    files, links: [],
+    mime: resolvedMime, ext, label
+  };
 }
 
 function dataUrlToBlob(dataUrl, expectedMime) {
@@ -498,9 +889,16 @@ function downloadSingleFileRecord(file, studentName, classRoom, asgId, index) {
   }
 }
 
-// Download all files in a multi-file submission (ZIP or batch)
-async function downloadAllSubmissionFiles(files, studentName, classRoom, asgId) {
-  if (!Array.isArray(files) || files.length === 0) return;
+// Download all files in a multi-file submission (ZIP or batch), plus links.txt if links exist
+async function downloadAllSubmissionFiles(files, studentName, classRoom, asgId, links = []) {
+  const realFiles = (Array.isArray(files) ? files : []).filter(f => f && f.url && f.url.startsWith('data:'));
+  const realLinks = (Array.isArray(links) ? links : []).filter(l => l && l.url && /^https?:\/\//i.test(l.url));
+  if (realFiles.length === 0) {
+    if (realLinks.length > 0) {
+      window.open(realLinks[0].url, '_blank', 'noopener,noreferrer');
+    }
+    return;
+  }
 
   const cleanName = (studentName || 'student').replace(/[^\u0E00-\u0E7Fa-zA-Z0-9_-]/g, '_');
   const cleanRoom = (classRoom || 'm4').replace(/[^\u0E00-\u0E7Fa-zA-Z0-9_-]/g, '_');
@@ -511,13 +909,17 @@ async function downloadAllSubmissionFiles(files, studentName, classRoom, asgId) 
     showToast('กำลังบีบอัดไฟล์ ZIP สำหรับดาวน์โหลด...', 'info');
     try {
       const zip = new JSZip();
-      for (let i = 0; i < files.length; i++) {
-        const f = files[i];
+      for (let i = 0; i < realFiles.length; i++) {
+        const f = realFiles[i];
         const fname = f.name || `file_${i+1}.${f.ext || 'bin'}`;
-        if (f.url && f.url.startsWith('data:')) {
-          const b64Data = f.url.split(',')[1];
+        const b64Data = f.url.split(',')[1];
+        if (b64Data) {
           zip.file(fname, b64Data, { base64: true });
         }
+      }
+      if (realLinks.length > 0) {
+        const linksText = realLinks.map((l, i) => `${i + 1}. ${l.name || detectLinkPlatformLabel(l.url)}\n   ${l.url}`).join('\n\n');
+        zip.file('attached_links.txt', linksText);
       }
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       const zipUrl = URL.createObjectURL(zipBlob);
@@ -536,8 +938,8 @@ async function downloadAllSubmissionFiles(files, studentName, classRoom, asgId) 
   }
 
   // Fallback: download each file
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i];
+  for (let i = 0; i < realFiles.length; i++) {
+    const f = realFiles[i];
     setTimeout(() => {
       downloadSingleFileRecord(f, studentName, classRoom, asgId, i + 1);
     }, i * 300);
@@ -609,15 +1011,56 @@ function toggleViewerFullscreen() {
   }
 }
 
-// Multi-file Viewer renderer
-function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab) {
+// Multi-file & Multi-link Unified Viewer renderer
+function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab, links = []) {
+  const safeFiles = Array.isArray(files) ? files : [];
+  const safeLinks = Array.isArray(links) ? links : [];
   let activeIdx = 0;
   currentViewerZoom = 100;
+
+  // Case A: Links-only viewer (2+ links or labeled link)
+  if (safeFiles.length === 0 && safeLinks.length > 0) {
+    if (btnDownload) btnDownload.style.display = 'none';
+    if (btnNewTab) {
+      btnNewTab.style.display = 'inline-flex';
+      btnNewTab.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดลิงก์แรกในแท็บใหม่ ↗';
+      btnNewTab.onclick = () => window.open(safeLinks[0].url, '_blank', 'noopener,noreferrer');
+    }
+    areaEl.innerHTML = `
+      <div style="width: 100%; max-width: 720px; margin: 0 auto; text-align: left; padding: 16px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+          <div style="width: 42px; height: 42px; border-radius: 12px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; border: 1px solid #bfdbfe;">
+            <i class="fa-solid fa-link"></i>
+          </div>
+          <div>
+            <h4 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 0;">ลิงก์ผลงานที่ส่งทั้งหมด (${safeLinks.length} ลิงก์)</h4>
+            <p style="font-size: 0.8rem; color: #64748b; margin: 2px 0 0 0;">คลิกที่แต่ละลิงก์เพื่อเปิดตรวจผลงานในแท็บใหม่</p>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          ${safeLinks.map((lnk, i) => `
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px 14px;">
+              <div style="flex: 1; min-width: 200px; overflow: hidden;">
+                <div style="font-weight: 800; font-size: 0.9rem; color: #0f172a; margin-bottom: 3px;">
+                  ${i + 1}. ${escapeHtml(lnk.name || detectLinkPlatformLabel(lnk.url))}
+                </div>
+                <div style="font-size: 0.78rem; color: #2563eb; word-break: break-all;">${escapeHtml(lnk.url)}</div>
+              </div>
+              <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="background: #107548; color: #ffffff; font-weight: 700; font-size: 0.82rem; padding: 8px 16px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดลิงก์ ↗
+              </a>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
 
   function updateView(idx) {
     activeIdx = idx;
     currentViewerZoom = 100;
-    const file = files[idx];
+    const file = safeFiles[idx];
     if (!file) return;
 
     // Update tab styles - Crystal clear contrast for permanent Light Mode
@@ -804,20 +1247,38 @@ function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab
     }
   }
 
-  window.__currentMultiFiles = files;
+  window.__currentMultiFiles = safeFiles;
+  window.__currentMultiLinks = safeLinks;
   window.__currentMultiFileSwitcher = updateView;
+
+  const linksBarHtml = safeLinks.length > 0 ? `
+      <!-- Attached External Links Bar -->
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 8px 12px;">
+        <span style="font-size: 0.8rem; font-weight: 800; color: #1d4ed8; display: inline-flex; align-items: center; gap: 5px;">
+          <i class="fa-solid fa-link"></i> ลิงก์แนบเพิ่มเติม (${safeLinks.length} ลิงก์):
+        </span>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          ${safeLinks.map((lnk, i) => `
+            <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" style="padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; background: #ffffff; color: #1d4ed8; border: 1px solid #93c5fd; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" title="${escapeHtml(lnk.url)}">
+              <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
+              <span>${safeLinks.length > 1 ? `${i + 1}. ` : ''}${escapeHtml(lnk.name || detectLinkPlatformLabel(lnk.url))} ↗</span>
+            </a>
+          `).join('')}
+        </div>
+      </div>
+  ` : '';
 
   areaEl.innerHTML = `
     <div style="display: flex; flex-direction: column; width: 100%; height: 100%; gap: 10px;">
-      
+      ${linksBarHtml}
       <!-- Multi-file Tabs Bar -->
       <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; flex-wrap: wrap; gap: 8px;">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span style="font-size: 0.8rem; font-weight: 800; color: #334155; display: inline-flex; align-items: center; gap: 5px;">
-            <i class="fa-solid fa-folder-open" style="color: #107548;"></i> ไฟล์แนบ (${files.length} ไฟล์):
+            <i class="fa-solid fa-folder-open" style="color: #107548;"></i> ไฟล์แนบ (${safeFiles.length} ไฟล์):
           </span>
           <div style="display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 2px;">
-            ${files.map((f, i) => {
+            ${safeFiles.map((f, i) => {
               const ext = (f.ext || '').toLowerCase();
               const icon = ext === 'fprg' ? 'fa-diagram-project' : ['png','jpg','jpeg','webp'].includes(ext) ? 'fa-image' : ext === 'pdf' ? 'fa-file-pdf' : 'fa-file';
               return `
@@ -830,8 +1291,8 @@ function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab
           </div>
         </div>
 
-        <button type="button" onclick="downloadAllSubmissionFiles(window.__currentMultiFiles, '${escapeHtml(sub?.student_name)}', '${escapeHtml(sub?.class_room)}', '${escapeHtml(asgId)}')" class="btn" style="background: linear-gradient(135deg, #107548, #059669); color: white; font-size: 0.8rem; font-weight: 800; padding: 6px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer; box-shadow: 0 2px 8px rgba(16, 117, 72, 0.25);">
-          <i class="fa-solid fa-file-zipper"></i> ดาวน์โหลดทั้งหมด (${files.length} ไฟล์ .zip)
+        <button type="button" onclick="downloadAllSubmissionFiles(window.__currentMultiFiles, '${escapeJsAttr(sub?.student_name)}', '${escapeJsAttr(sub?.class_room)}', '${escapeJsAttr(asgId)}', window.__currentMultiLinks)" class="btn" style="background: linear-gradient(135deg, #107548, #059669); color: white; font-size: 0.8rem; font-weight: 800; padding: 6px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer; box-shadow: 0 2px 8px rgba(16, 117, 72, 0.25);">
+          <i class="fa-solid fa-file-zipper"></i> ดาวน์โหลดทั้งหมด (${safeFiles.length} ไฟล์ .zip)
         </button>
       </div>
 
@@ -883,13 +1344,25 @@ async function downloadSubmissionFileById(subId, studentName, classRoom, asgId) 
   let sub = Array.isArray(allSubmissionsGlobalCache) ? allSubmissionsGlobalCache.find(s => s.id === subId) : null;
   let fileUrl = sub?.file_url || submissionFileCache[subId];
 
-  if (fileUrl) {
-    const info = analyzeSubmissionFile(fileUrl, sub?.content);
-    if (info.isMultiple) {
-      downloadAllSubmissionFiles(info.files, studentName || sub?.student_name, classRoom || sub?.class_room, asgId);
+  const handleDownloadFromFileUrl = (urlVal) => {
+    const info = analyzeSubmissionFile(urlVal, sub?.content);
+    if (info.filesCount > 1 || (info.filesCount >= 1 && info.linksCount > 0)) {
+      downloadAllSubmissionFiles(info.files, studentName || sub?.student_name, classRoom || sub?.class_room, asgId, info.links);
+    } else if (info.filesCount === 1 && info.files[0] && info.files[0].url) {
+      if (urlVal.trim().startsWith('[')) {
+        downloadSingleFileRecord(info.files[0], studentName || sub?.student_name, classRoom || sub?.class_room, asgId, 1);
+      } else {
+        downloadSubmissionFile(urlVal, studentName || sub?.student_name, classRoom || sub?.class_room, asgId, info);
+      }
+    } else if (info.linksCount > 0) {
+      window.open(info.links[0].url, '_blank', 'noopener,noreferrer');
     } else {
-      downloadSubmissionFile(fileUrl, studentName || sub?.student_name, classRoom || sub?.class_room, asgId, info);
+      showToast('ไม่พบไฟล์แนบสำหรับรายการนี้', 'warning');
     }
+  };
+
+  if (fileUrl) {
+    handleDownloadFromFileUrl(fileUrl);
     return;
   }
 
@@ -907,12 +1380,7 @@ async function downloadSubmissionFileById(subId, studentName, classRoom, asgId) 
     }
     submissionFileCache[subId] = fileUrl;
     if (sub) sub.file_url = fileUrl;
-    const info = analyzeSubmissionFile(fileUrl, sub?.content);
-    if (info.isMultiple) {
-      downloadAllSubmissionFiles(info.files, studentName || sub?.student_name, classRoom || sub?.class_room, asgId);
-    } else {
-      downloadSubmissionFile(fileUrl, studentName || sub?.student_name, classRoom || sub?.class_room, asgId, info);
-    }
+    handleDownloadFromFileUrl(fileUrl);
   } catch (err) {
     showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
   }
@@ -1108,14 +1576,14 @@ async function previewSubmissionWork(subId, studentName, asgId) {
   }
 
   
-  // If multi-file, delegate to multi-file renderer!
-  if (fileInfo.isMultiple) {
+  // If multi-file, mixed files+links, multi-links, or JSON array payload -> delegate to unified multi-viewer!
+  if (fileInfo.isMultiple || fileInfo.isMixed || fileInfo.isMultiLinks || (typeof fileUrl === 'string' && fileUrl.trim().startsWith('['))) {
     if (badgeEl) {
       badgeEl.innerText = fileInfo.label;
       badgeEl.style.background = 'rgba(2, 132, 199, 0.2)';
-      badgeEl.style.color = '#7dd3fc';
+      badgeEl.style.color = '#0369a1';
     }
-    renderMultiFileViewer(areaEl, fileInfo.files, sub, asgId, btnDownload, btnNewTab);
+    renderMultiFileViewer(areaEl, fileInfo.files, sub, asgId, btnDownload, btnNewTab, fileInfo.links);
     return;
   }
 // Render preview inside areaEl
@@ -1326,34 +1794,44 @@ async function loadAssignmentsData() {
             </button>
           `;
         } else if (currentUser.role === 'student') {
-          let btnText = 'ส่งงาน';
-          let btnStyle = 'background: #107548; color: #ffffff;';
-          let btnIcon = 'fa-cloud-arrow-up';
+          const isGradedSub = mySub && !isSubmissionEditableByStudent(mySub);
+          const safeAsgTitle = escapeJsAttr(asg.title);
 
-          if (mySub) {
-            if (mySub.status === 'returned' || mySub.status === 'revision_requested') {
-              btnText = 'ส่งงานใหม่ (แก้ไข)';
-              btnStyle = 'background: #ea580c; color: #ffffff;';
-              btnIcon = 'fa-rotate-left';
-            } else if (mySub.status === 'graded') {
-              btnText = 'ส่งงานเพิ่มเติม';
-              btnStyle = 'background: #0284c7; color: #ffffff;';
-              btnIcon = 'fa-check';
-            } else {
-              btnText = 'แก้ไข / ส่งใหม่';
-              btnStyle = 'background: #059669; color: #ffffff;';
-              btnIcon = 'fa-pen-to-square';
+          if (isGradedSub) {
+            actionBtnHtml = `
+              <button type="button" onclick="openWorksheetDetail('${wsId}')" class="btn btn-outline" style="font-size: 0.82rem; padding: 8px 14px; font-weight: 700; border-radius: 10px;">
+                <i class="fa-solid fa-book-open mr-1"></i> ดูโจทย์
+              </button>
+              <button type="button" onclick="previewSubmissionWork('${escapeJsAttr(mySub.id)}', '${escapeJsAttr(mySub.student_name)}', '${escapeJsAttr(asg.id)}')" class="btn" style="background: #0284c7; color: #ffffff; font-size: 0.82rem; padding: 8px 15px; font-weight: 700; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);">
+                <i class="fa-solid fa-eye mr-1"></i> ดูผลงานที่ส่ง
+              </button>
+            `;
+          } else {
+            let btnText = 'ส่งงาน';
+            let btnStyle = 'background: #107548; color: #ffffff;';
+            let btnIcon = 'fa-cloud-arrow-up';
+
+            if (mySub) {
+              if (mySub.status === 'returned' || mySub.status === 'revision_requested') {
+                btnText = 'ส่งงานใหม่ (แก้ไข)';
+                btnStyle = 'background: #ea580c; color: #ffffff;';
+                btnIcon = 'fa-rotate-left';
+              } else {
+                btnText = 'แก้ไข / เพิ่มไฟล์-ลิงก์';
+                btnStyle = 'background: #059669; color: #ffffff;';
+                btnIcon = 'fa-pen-to-square';
+              }
             }
-          }
 
-          actionBtnHtml = `
-            <button type="button" onclick="openWorksheetDetail('${wsId}')" class="btn btn-outline" style="font-size: 0.82rem; padding: 8px 14px; font-weight: 700; border-radius: 10px;">
-              <i class="fa-solid fa-book-open mr-1"></i> ดูโจทย์
-            </button>
-            <button type="button" onclick="openSubmitModal('${asg.id}', '${escapeHtml(asg.title)}')" class="btn" style="${btnStyle} font-size: 0.84rem; padding: 8px 16px; font-weight: 700; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);">
-              <i class="fa-solid ${btnIcon} mr-1"></i> ${btnText}
-            </button>
-          `;
+            actionBtnHtml = `
+              <button type="button" onclick="openWorksheetDetail('${wsId}')" class="btn btn-outline" style="font-size: 0.82rem; padding: 8px 14px; font-weight: 700; border-radius: 10px;">
+                <i class="fa-solid fa-book-open mr-1"></i> ดูโจทย์
+              </button>
+              <button type="button" onclick="openSubmitModal('${escapeJsAttr(asg.id)}', '${safeAsgTitle}')" class="btn" style="${btnStyle} font-size: 0.84rem; padding: 8px 16px; font-weight: 700; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);">
+                <i class="fa-solid ${btnIcon} mr-1"></i> ${btnText}
+              </button>
+            `;
+          }
         } else {
           // Teacher / Admin
           actionBtnHtml = `
@@ -1460,10 +1938,14 @@ async function loadAssignmentsData() {
   }
 }
 
-// --- PRO MULTI-FILE ASSIGNMENT SUBMISSION & UPLOAD SYSTEM ---
+// --- PRO MULTI-FILE & MULTI-LINK ASSIGNMENT SUBMISSION & EDIT SYSTEM ---
 let currentSubmitMode = 'upload';
-let currentSelectedFiles = [];
+let currentSelectedFiles = []; // Contains File instances (new) and/or { kind:'file', name, size, type, ext, url, isExisting:true }
 let currentSelectedFile = null; // backward compatibility
+let currentSelectedLinks = []; // Contains { kind:'link', name, url, isExisting?:true }
+let currentEditingSubmission = null;
+let isLoadingExistingSubmission = false;
+let submitModalLoadSeq = 0;
 
 function switchSubmitMode(mode) {
   currentSubmitMode = mode;
@@ -1558,6 +2040,165 @@ function clearSelectedFile() {
   clearSelectedFiles();
 }
 
+// --- MULTI-LINK MANAGEMENT ---
+function addSubmissionLink(silent = false) {
+  const urlInput = document.getElementById('submit-file-url');
+  const labelInput = document.getElementById('submit-link-label');
+  const rawUrl = urlInput ? urlInput.value.trim() : '';
+  const customLabel = labelInput ? labelInput.value.trim() : '';
+
+  if (!rawUrl) {
+    if (!silent) {
+      showToast('กรุณาวางลิงก์ผลงานก่อนกดปุ่มเพิ่มลิงก์', 'warning');
+      if (urlInput) urlInput.focus();
+    }
+    return false;
+  }
+
+  const normalizedUrl = normalizeSubmissionUrl(rawUrl);
+  if (!normalizedUrl) {
+    if (!silent) {
+      showToast('รูปแบบลิงก์ไม่ถูกต้อง กรุณาวางลิงก์ที่ขึ้นต้นด้วย https:// หรือ http://', 'error');
+      if (urlInput) urlInput.focus();
+    }
+    return false;
+  }
+
+  const isDup = currentSelectedLinks.some(l => l.url.toLowerCase() === normalizedUrl.toLowerCase());
+  if (isDup) {
+    if (!silent) showToast('ลิงก์นี้ถูกเพิ่มไว้ในรายการแล้ว', 'info');
+    if (urlInput) urlInput.value = '';
+    if (labelInput) labelInput.value = '';
+    return true;
+  }
+
+  const linkName = customLabel || detectLinkPlatformLabel(normalizedUrl);
+  currentSelectedLinks.push({
+    kind: 'link',
+    name: linkName,
+    url: normalizedUrl,
+    ext: 'url',
+    type: 'text/uri-list',
+    size: 0,
+    isExisting: false
+  });
+
+  if (urlInput) urlInput.value = '';
+  if (labelInput) labelInput.value = '';
+
+  renderSelectedLinksList();
+  if (!silent) {
+    showToast(`เพิ่มลิงก์ "${linkName}" เรียบร้อย (รวม ${currentSelectedLinks.length} ลิงก์)`, 'success');
+  }
+  return true;
+}
+
+function removeSubmissionLink(index) {
+  if (index >= 0 && index < currentSelectedLinks.length) {
+    const removed = currentSelectedLinks.splice(index, 1);
+    renderSelectedLinksList();
+    if (removed[0]) {
+      showToast(`นำลิงก์ "${removed[0].name}" ออกแล้ว`, 'info');
+    }
+  }
+}
+
+function clearSelectedLinks() {
+  currentSelectedLinks = [];
+  const urlInput = document.getElementById('submit-file-url');
+  const labelInput = document.getElementById('submit-link-label');
+  if (urlInput) urlInput.value = '';
+  if (labelInput) labelInput.value = '';
+  renderSelectedLinksList();
+}
+
+function renderSelectedLinksList() {
+  const container = document.getElementById('selected-links-container');
+  const listEl = document.getElementById('selected-links-list');
+  const countBadge = document.getElementById('selected-links-count-badge');
+
+  if (container && listEl) {
+    if (currentSelectedLinks.length === 0) {
+      container.style.display = 'none';
+      listEl.innerHTML = '';
+    } else {
+      container.style.display = 'block';
+      listEl.innerHTML = currentSelectedLinks.map((lnk, idx) => {
+        const label = lnk.name || detectLinkPlatformLabel(lnk.url);
+        const tagHtml = currentEditingSubmission
+          ? (lnk.isExisting
+              ? `<span style="font-size: 0.65rem; font-weight: 700; background: #e0f2fe; color: #0369a1; padding: 1px 6px; border-radius: 999px;">ลิงก์เดิม</span>`
+              : `<span style="font-size: 0.65rem; font-weight: 700; background: #dcfce7; color: #15803d; padding: 1px 6px; border-radius: 999px;">เพิ่มใหม่</span>`)
+          : '';
+        return `
+          <div style="display: flex; align-items: center; justify-content: space-between; background: #ffffff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 7px 10px; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 9px; overflow: hidden; flex: 1; min-width: 0;">
+              <div style="width: 30px; height: 30px; border-radius: 8px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.9rem;">
+                <i class="fa-solid fa-link"></i>
+              </div>
+              <div style="overflow: hidden; text-align: left; flex: 1; min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span style="font-weight: 700; font-size: 0.82rem; color: #0f172a;">${idx + 1}. ${escapeHtml(label)}</span>
+                  ${tagHtml}
+                </div>
+                <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" style="display: block; font-size: 0.72rem; color: #2563eb; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; text-decoration: none;" title="${escapeHtml(lnk.url)}">
+                  ${escapeHtml(lnk.url)} ↗
+                </a>
+              </div>
+            </div>
+            <button type="button" onclick="removeSubmissionLink(${idx})" style="background: none; border: none; cursor: pointer; padding: 6px; color: #ef4444; border-radius: 6px; flex-shrink: 0;" title="ลบลิงก์นี้">
+              <i class="fa-solid fa-trash-can" style="font-size: 0.9rem;"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  if (countBadge) {
+    countBadge.innerHTML = `<i class="fa-solid fa-link mr-1"></i> ลิงก์ที่แนบแล้ว (${currentSelectedLinks.length} ลิงก์)`;
+  }
+
+  updateSubmitAttachmentsSummary();
+}
+
+function updateSubmitAttachmentsSummary() {
+  const filesBadge = document.getElementById('tab-badge-files-count');
+  const linksBadge = document.getElementById('tab-badge-links-count');
+  const summaryEl = document.getElementById('submit-attachments-summary');
+
+  const fCount = currentSelectedFiles.length;
+  const lCount = currentSelectedLinks.length;
+
+  if (filesBadge) {
+    filesBadge.innerText = String(fCount);
+    filesBadge.style.display = fCount > 0 ? 'inline-block' : 'none';
+  }
+  if (linksBadge) {
+    linksBadge.innerText = String(lCount);
+    linksBadge.style.display = lCount > 0 ? 'inline-block' : 'none';
+  }
+
+  if (summaryEl) {
+    if (fCount === 0 && lCount === 0) {
+      summaryEl.style.display = 'none';
+    } else {
+      summaryEl.style.display = 'flex';
+      const chunks = [];
+      if (fCount > 0) chunks.push(`<span><i class="fa-solid fa-paperclip text-emerald-700 mr-1"></i>${fCount} ไฟล์แนบ</span>`);
+      if (lCount > 0) chunks.push(`<span><i class="fa-solid fa-link text-blue-600 mr-1"></i>${lCount} ลิงก์ผลงาน</span>`);
+      summaryEl.innerHTML = `
+        <span><i class="fa-solid fa-layer-group mr-1"></i> รายการที่จะส่งทั้งหมด:</span>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">${chunks.join(' <span style="color:#94a3b8;">+</span> ')}</div>
+      `;
+    }
+  }
+
+  // Re-evaluate Google Drive alert across typed URL and added links
+  const urlInput = document.getElementById('submit-file-url');
+  checkDriveUrl(urlInput ? urlInput.value : '');
+}
+
 function renderSelectedFilesList() {
   const container = document.getElementById('selected-files-container');
   const listEl = document.getElementById('selected-files-list');
@@ -1568,6 +2209,7 @@ function renderSelectedFilesList() {
   if (currentSelectedFiles.length === 0) {
     container.style.display = 'none';
     listEl.innerHTML = '';
+    updateSubmitAttachmentsSummary();
     return;
   }
 
@@ -1575,12 +2217,13 @@ function renderSelectedFilesList() {
 
   let totalBytes = 0;
   listEl.innerHTML = currentSelectedFiles.map((file, idx) => {
-    totalBytes += file.size;
-    const sizeStr = file.size < 1024 * 1024 
-      ? (file.size / 1024).toFixed(1) + ' KB' 
-      : (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+    const fSize = Number(file.size) || 0;
+    totalBytes += fSize;
+    const sizeStr = fSize < 1024 * 1024 
+      ? (fSize / 1024).toFixed(1) + ' KB' 
+      : (fSize / (1024 * 1024)).toFixed(2) + ' MB';
 
-    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const ext = (file.ext || (file.name && file.name.includes('.') ? file.name.split('.').pop() : 'bin') || 'bin').toLowerCase();
     let iconClass = 'fa-file-lines text-slate-400';
     let iconBg = 'rgba(100, 116, 139, 0.15)';
     if (ext === 'fprg') {
@@ -1600,6 +2243,12 @@ function renderSelectedFilesList() {
       iconBg = 'rgba(245, 158, 11, 0.15)';
     }
 
+    const tagHtml = currentEditingSubmission
+      ? (file.isExisting
+          ? `<span style="font-size: 0.65rem; font-weight: 700; background: #e0f2fe; color: #0369a1; padding: 1px 6px; border-radius: 999px;">ไฟล์เดิม</span>`
+          : `<span style="font-size: 0.65rem; font-weight: 700; background: #dcfce7; color: #15803d; padding: 1px 6px; border-radius: 999px;">เพิ่มใหม่</span>`)
+      : '';
+
     return `
       <div style="display: flex; align-items: center; justify-content: space-between; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 12px; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px; overflow: hidden; flex: 1;">
@@ -1607,8 +2256,11 @@ function renderSelectedFilesList() {
             <i class="fa-solid ${iconClass}"></i>
           </div>
           <div style="overflow: hidden; text-align: left; flex: 1;">
-            <div style="font-weight: 700; font-size: 0.84rem; color: var(--text-main); white-space: nowrap; text-overflow: ellipsis; overflow: hidden;" title="${escapeHtml(file.name)}">
-              ${escapeHtml(file.name)}
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+              <div style="font-weight: 700; font-size: 0.84rem; color: var(--text-main); white-space: nowrap; text-overflow: ellipsis; overflow: hidden;" title="${escapeHtml(file.name)}">
+                ${escapeHtml(file.name)}
+              </div>
+              ${tagHtml}
             </div>
             <div style="font-size: 0.72rem; color: var(--text-subtle);">
               ${sizeStr} • <span style="text-transform: uppercase; font-weight: 600;">${escapeHtml(ext)}</span>
@@ -1629,6 +2281,8 @@ function renderSelectedFilesList() {
   if (countBadge) {
     countBadge.innerHTML = `<i class="fa-solid fa-paperclip mr-1"></i> แนบแล้ว ${currentSelectedFiles.length} ไฟล์ (ขนาดรวม ${totalStr})`;
   }
+
+  updateSubmitAttachmentsSummary();
 }
 
 // Helper: detect if a File is an image (handles iOS/iPadOS where file.type can be empty)
@@ -1769,9 +2423,9 @@ function readFileAsDataUrl(file) {
   });
 }
 
-// Helper: POST submission to Supabase with timeout + 1 auto-retry for mobile networks
-async function postSubmissionToSupabase(submissionRecord, progressTextEl) {
-  const payloadStr = JSON.stringify(submissionRecord);
+// Helper: Save/Update submission to Supabase with timeout + 1 auto-retry for mobile networks
+// When editing an existing ungraded submission, uses PATCH first (enforces RLS & detects concurrent grading!)
+async function postSubmissionToSupabase(submissionRecord, progressTextEl, isEditMode = false) {
   const maxAttempts = 2;
   let lastError = null;
 
@@ -1782,6 +2436,67 @@ async function postSubmissionToSupabase(submissionRecord, progressTextEl) {
       if (progressTextEl && attempt > 1) {
         progressTextEl.innerText = 'กำลังลองเชื่อมต่อส่งงานอีกครั้ง...';
       }
+
+      if (isEditMode && submissionRecord.id) {
+        const patchBody = JSON.stringify({
+          content: submissionRecord.content,
+          file_url: submissionRecord.file_url,
+          score: null,
+          status: 'submitted',
+          submitted_at: submissionRecord.submitted_at
+        });
+        const patchRes = await fetch(`${SUPABASE_REST_URL}/submissions?id=eq.${encodeURIComponent(submissionRecord.id)}`, {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${typeof getAuthBearerToken === 'function' ? getAuthBearerToken() : SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: patchBody,
+          signal: controller ? controller.signal : undefined
+        });
+        if (timeoutId) clearTimeout(timeoutId);
+
+        if (patchRes.ok) {
+          const updatedRows = await patchRes.json().catch(() => null);
+          if (Array.isArray(updatedRows) && updatedRows.length > 0) {
+            return { ok: true, status: patchRes.status };
+          }
+          // 0 rows updated -> either already graded by teacher OR record only existed locally!
+          // Check current remote status to distinguish cleanly
+          try {
+            const checkRes = await fetch(`${SUPABASE_REST_URL}/submissions?id=eq.${encodeURIComponent(submissionRecord.id)}&select=id,status,score`, {
+              headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${typeof getAuthBearerToken === 'function' ? getAuthBearerToken() : SUPABASE_ANON_KEY}`
+              }
+            });
+            if (checkRes.ok) {
+              const rows = await checkRes.json();
+              if (Array.isArray(rows) && rows.length > 0 && (rows[0].status === 'graded' || rows[0].score !== null)) {
+                return { ok: false, status: 403, message: 'ALREADY_GRADED', gradedScore: rows[0].score };
+              }
+            }
+          } catch (e) {}
+          // Otherwise fall through to POST upsert below
+        } else {
+          const errText = await patchRes.text().catch(() => '');
+          let errMsg = '';
+          try { errMsg = JSON.parse(errText).message || ''; } catch (e) { errMsg = errText.slice(0, 120); }
+          lastError = { status: patchRes.status, message: errMsg };
+          if (patchRes.status === 413 || patchRes.status === 400) {
+            return { ok: false, status: patchRes.status, message: errMsg };
+          }
+          if (attempt < maxAttempts) {
+            await new Promise(r => setTimeout(r, 1500));
+            continue;
+          }
+          return { ok: false, status: lastError.status, message: lastError.message };
+        }
+      }
+
+      const payloadStr = JSON.stringify({ ...submissionRecord, score: null });
       const sbRes = await fetch(`${SUPABASE_REST_URL}/submissions`, {
         method: 'POST',
         headers: {
@@ -1805,8 +2520,8 @@ async function postSubmissionToSupabase(submissionRecord, progressTextEl) {
       lastError = { status: sbRes.status, message: errMsg };
       console.warn(`⚠️ Supabase REST API attempt ${attempt}:`, sbRes.status, errMsg);
 
-      // Don't retry client payload errors (413 / 400)
-      if (sbRes.status === 413 || sbRes.status === 400) {
+      // Don't retry client payload errors (413 / 400 / 403)
+      if (sbRes.status === 413 || sbRes.status === 400 || sbRes.status === 403) {
         return { ok: false, status: sbRes.status, message: errMsg };
       }
     } catch (sbErr) {
@@ -1825,11 +2540,13 @@ async function postSubmissionToSupabase(submissionRecord, progressTextEl) {
 function checkDriveUrl(url) {
   const alertBox = document.getElementById('drive-perm-alert');
   if (!alertBox) return;
-  const isDrive = /drive\.google\.com|docs\.google\.com/i.test(url);
-  alertBox.style.display = isDrive ? 'block' : 'none';
+  const driveRegex = /drive\.google\.com|docs\.google\.com/i;
+  const hasDriveInInput = driveRegex.test(String(url || ''));
+  const hasDriveInList = currentSelectedLinks.some(l => driveRegex.test(String(l.url || '')));
+  alertBox.style.display = (hasDriveInInput || hasDriveInList) ? 'block' : 'none';
 }
 
-function openSubmitModal(asgId, title) {
+async function openSubmitModal(asgId, title) {
   if (!currentUser) {
     showToast('กรุณาเข้าสู่ระบบด้วยบัญชีนักเรียนก่อนส่งงาน', 'warning');
     openLoginModal();
@@ -1840,10 +2557,38 @@ function openSubmitModal(asgId, title) {
     return;
   }
 
+  // Ensure submissions cache is loaded so we accurately know if student already submitted
+  if (!Array.isArray(allSubmissionsGlobalCache) || allSubmissionsGlobalCache.length === 0) {
+    try {
+      await fetchAllSubmissions();
+    } catch (e) {}
+  }
+
+  const existingSub = (Array.isArray(allSubmissionsGlobalCache) ? allSubmissionsGlobalCache : [])
+    .find(s => s.assignment_id === asgId && isMySubmission(s, currentUser)) || null;
+
+  // Block editing if teacher has ALREADY graded this assignment
+  if (existingSub && !isSubmissionEditableByStudent(existingSub)) {
+    const matchedAsg = OFFLINE_ASSIGNMENTS.find(a => a.id === asgId);
+    const maxPts = existingSub.total_points || matchedAsg?.total_points || 10;
+    showToast(`งานนี้ครูตรวจให้คะแนนแล้ว (${existingSub.score}/${maxPts} คะแนน) ไม่สามารถแก้ไขได้ — เปิดดูผลงานที่ส่งไว้`, 'info');
+    previewSubmissionWork(existingSub.id, existingSub.student_name, asgId);
+    return;
+  }
+
+  const mySeq = ++submitModalLoadSeq;
+  currentEditingSubmission = existingSub;
+  isLoadingExistingSubmission = false;
+
   document.getElementById('submit-asg-id').value = asgId;
   const modalTitle = document.getElementById('modal-asg-title');
-  if (modalTitle) modalTitle.innerText = `ยื่นส่งงาน: ${title}`;
-  
+  const isReturned = existingSub && (existingSub.status === 'returned' || existingSub.status === 'revision_requested');
+  if (modalTitle) {
+    if (isReturned) modalTitle.innerText = `แก้ไขงานตามครูแจ้ง: ${title}`;
+    else if (existingSub) modalTitle.innerText = `แก้ไขงานที่ส่งแล้ว: ${title}`;
+    else modalTitle.innerText = `ยื่นส่งงาน: ${title}`;
+  }
+
   const userInfoText = document.getElementById('submit-user-info-text');
   if (userInfoText && currentUser) {
     const rawName = currentUser.full_name || currentUser.username || 'นักเรียน';
@@ -1852,155 +2597,324 @@ function openSubmitModal(asgId, title) {
     userInfoText.innerText = `ผู้ส่งงาน: ${cleanDisplay}`;
   }
 
+  // Edit mode banner setup
+  const editBanner = document.getElementById('submit-edit-mode-banner');
+  const editBannerIcon = document.getElementById('submit-edit-banner-icon');
+  const editBannerTitle = document.getElementById('submit-edit-banner-title');
+  const editBannerDesc = document.getElementById('submit-edit-banner-desc');
+  const loadingBox = document.getElementById('submit-loading-existing');
+  const submitBtn = document.getElementById('btn-submit-work');
+
+  if (editBanner) {
+    if (existingSub) {
+      editBanner.style.display = 'block';
+      if (isReturned) {
+        editBanner.style.background = '#fff7ed';
+        editBanner.style.borderColor = '#fb923c';
+        if (editBannerIcon) { editBannerIcon.className = 'fa-solid fa-rotate-left'; editBannerIcon.style.color = '#ea580c'; }
+        if (editBannerTitle) { editBannerTitle.innerText = 'งานถูกส่งกลับให้แก้ไข (กรุณาแก้ไขและส่งใหม่)'; editBannerTitle.style.color = '#c2410c'; }
+        if (editBannerDesc) {
+          editBannerDesc.style.color = '#9a3412';
+          editBannerDesc.innerText = existingSub.feedback
+            ? `คำแนะนำจากครู: ${existingSub.feedback}`
+            : 'คุณสามารถอัปโหลดไฟล์เพิ่ม เปลี่ยนไฟล์ หรือเพิ่มลิงก์ได้มากกว่า 1 ลิงก์';
+        }
+      } else {
+        editBanner.style.background = '#eff6ff';
+        editBanner.style.borderColor = '#93c5fd';
+        if (editBannerIcon) { editBannerIcon.className = 'fa-solid fa-pen-to-square'; editBannerIcon.style.color = '#2563eb'; }
+        if (editBannerTitle) { editBannerTitle.innerText = 'กำลังแก้ไขงานที่ส่งแล้ว (ครูยังไม่ตรวจ)'; editBannerTitle.style.color = '#1d4ed8'; }
+        if (editBannerDesc) {
+          editBannerDesc.style.color = '#1e40af';
+          editBannerDesc.innerText = 'คุณสามารถแก้ไขข้อความ เพิ่ม/ลบไฟล์ และเพิ่มลิงก์ได้มากกว่า 1 ลิงก์ จนกว่าครูจะตรวจให้คะแนน';
+        }
+      }
+    } else {
+      editBanner.style.display = 'none';
+    }
+  }
+
   // Reset form states
-  clearSelectedFile();
+  currentSelectedFiles = [];
+  currentSelectedFile = null;
+  currentSelectedLinks = [];
+  const fileInput = document.getElementById('submit-file-input');
+  if (fileInput) fileInput.value = '';
   const urlInput = document.getElementById('submit-file-url');
   if (urlInput) urlInput.value = '';
+  const labelInput = document.getElementById('submit-link-label');
+  if (labelInput) labelInput.value = '';
   const contentInput = document.getElementById('submit-content');
-  if (contentInput) contentInput.value = '';
+  if (contentInput) contentInput.value = existingSub ? stripAutoAttachmentSummary(existingSub.content || '') : '';
   const driveAlert = document.getElementById('drive-perm-alert');
   if (driveAlert) driveAlert.style.display = 'none';
   const progressWrap = document.getElementById('upload-progress-wrap');
   if (progressWrap) progressWrap.style.display = 'none';
+  if (loadingBox) loadingBox.style.display = 'none';
+
+  renderSelectedFilesList();
+  renderSelectedLinksList();
+
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = existingSub
+      ? '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการแก้ไขงาน'
+      : '<i class="fa-solid fa-paper-plane mr-1"></i> ยืนยันการส่งงาน';
+  }
 
   switchSubmitMode('upload');
   openModal('modal-submit-assignment');
+
+  // If editing an existing ungraded submission, load its full attachments (files + links)
+  if (existingSub) {
+    let resolvedFileUrl = existingSub.file_url || submissionFileCache[existingSub.id] || '';
+    let resolvedContent = existingSub.content || '';
+
+    // Always fetch full file_url from Supabase if not cached (since list fetch omits large file_url!)
+    const needsRemoteFetch = !resolvedFileUrl && (existingSub.has_file || /\[(ไฟล์แนบ|ลิงก์แนบ)/i.test(resolvedContent) || !submissionFileCache[existingSub.id]);
+    if (needsRemoteFetch) {
+      isLoadingExistingSubmission = true;
+      if (loadingBox) loadingBox.style.display = 'block';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> กำลังโหลดงานเดิม...';
+      }
+      try {
+        const res = await fetch(`${SUPABASE_REST_URL}/submissions?id=eq.${encodeURIComponent(existingSub.id)}&select=file_url,content,status,score`, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${typeof getAuthBearerToken === 'function' ? getAuthBearerToken() : SUPABASE_ANON_KEY}`
+          }
+        });
+        if (mySeq !== submitModalLoadSeq) return; // User opened a different modal
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0]) {
+            // Re-check if teacher graded it in the meantime!
+            if (rows[0].status === 'graded' || (rows[0].score !== null && rows[0].score !== undefined)) {
+              existingSub.status = rows[0].status;
+              existingSub.score = rows[0].score;
+              isLoadingExistingSubmission = false;
+              closeModal('modal-submit-assignment');
+              showToast(`ครูเพิ่งตรวจให้คะแนนงานนี้แล้ว (${rows[0].score} คะแนน) ไม่สามารถแก้ไขได้`, 'warning');
+              loadAssignmentsData();
+              return;
+            }
+            if (rows[0].file_url) {
+              resolvedFileUrl = rows[0].file_url;
+              submissionFileCache[existingSub.id] = resolvedFileUrl;
+              existingSub.file_url = resolvedFileUrl;
+            }
+            if (rows[0].content) {
+              resolvedContent = rows[0].content;
+              existingSub.content = resolvedContent;
+              if (contentInput && !contentInput.value.trim()) {
+                contentInput.value = stripAutoAttachmentSummary(resolvedContent);
+              }
+            }
+          }
+        }
+      } catch (fetchErr) {
+        console.warn('Could not load existing submission attachments:', fetchErr);
+      } finally {
+        if (mySeq === submitModalLoadSeq) {
+          isLoadingExistingSubmission = false;
+          if (loadingBox) loadingBox.style.display = 'none';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการแก้ไขงาน';
+          }
+        }
+      }
+    }
+
+    if (mySeq !== submitModalLoadSeq) return;
+
+    const extracted = extractAttachmentsFromSubmission(resolvedFileUrl, resolvedContent);
+    // Only keep files that actually have data/url (or loaded successfully)
+    currentSelectedFiles = extracted.files.filter(f => Boolean(f.url)).map(f => ({ ...f, isExisting: true }));
+    currentSelectedFile = currentSelectedFiles[0] || null;
+    currentSelectedLinks = extracted.links.map(l => ({ ...l, isExisting: true }));
+
+    renderSelectedFilesList();
+    renderSelectedLinksList();
+
+    // Open Links tab automatically if existing submission has only links (0 files)
+    if (currentSelectedFiles.length === 0 && currentSelectedLinks.length > 0) {
+      switchSubmitMode('link');
+    } else {
+      switchSubmitMode('upload');
+    }
+  }
 }
 
 async function doSubmitAssignment() {
+  if (isLoadingExistingSubmission) {
+    showToast('กรุณารอสักครู่ ระบบกำลังโหลดข้อมูลไฟล์และลิงก์เดิมของคุณ...', 'info');
+    return;
+  }
+
   const assignment_id = document.getElementById('submit-asg-id').value;
   const contentInput = document.getElementById('submit-content');
-  let content = contentInput ? contentInput.value.trim() : '';
+  const userText = contentInput ? contentInput.value.trim() : '';
   const submitBtn = document.getElementById('btn-submit-work');
   const progressWrap = document.getElementById('upload-progress-wrap');
   const progressBar = document.getElementById('upload-progress-bar');
   const progressPct = document.getElementById('upload-progress-pct');
   const progressText = document.getElementById('upload-progress-text');
 
-  let file_url = '';
+  const isEditMode = Boolean(currentEditingSubmission);
+  const restoreBtnHtml = isEditMode
+    ? '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการแก้ไขงาน'
+    : '<i class="fa-solid fa-paper-plane mr-1"></i> ยืนยันการส่งงาน';
 
-  // 1. Process File Upload or Link Mode
-  if (currentSubmitMode === 'upload') {
-    if (currentSelectedFiles.length === 0 && !content) {
-      showToast('กรุณาเลือกไฟล์ที่ต้องการส่ง หรือพิมพ์รายละเอียดงาน', 'error');
-      return;
-    }
+  if (currentEditingSubmission && !isSubmissionEditableByStudent(currentEditingSubmission)) {
+    showToast('งานนี้ได้รับการตรวจให้คะแนนแล้ว ไม่สามารถแก้ไขได้', 'error');
+    closeModal('modal-submit-assignment');
+    return;
+  }
 
-    if (currentSelectedFiles.length > 0) {
-      try {
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> กำลังเตรียมไฟล์...';
-        }
-        if (progressWrap) progressWrap.style.display = 'block';
+  // Auto-capture any link typed in the URL input box even if student didn't click "+ เพิ่มลิงก์"
+  const pendingUrlInput = document.getElementById('submit-file-url');
+  if (pendingUrlInput && pendingUrlInput.value.trim()) {
+    const okLink = addSubmissionLink(false);
+    if (!okLink) return; // Invalid URL error already shown
+  }
 
-        const encodeSelectedFiles = async (maxDim, quality) => {
-          const records = [];
-          const total = currentSelectedFiles.length;
-          for (let i = 0; i < total; i++) {
-            const file = currentSelectedFiles[i];
-            const pct = Math.round(((i + 0.5) / total) * 80);
-            if (progressBar) progressBar.style.width = pct + '%';
-            if (progressPct) progressPct.innerText = pct + '%';
-            const isImg = isImageUploadFile(file);
-            if (progressText) {
-              progressText.innerText = isImg
-                ? `กำลังย่อขนาดรูปภาพ (${i + 1}/${total}): ${file.name}`
-                : `กำลังเตรียมไฟล์ (${i + 1}/${total}): ${file.name}`;
-            }
+  const totalFiles = currentSelectedFiles.length;
+  const totalLinks = currentSelectedLinks.length;
 
-            let fileDataUrl = '';
-            // Compress any image > 300KB, or any image when submitting multiple files (crucial for iPhone/iPad!)
-            const shouldCompress = isImg && (file.size > 300 * 1024 || total > 1 || maxDim < 1400);
-            if (shouldCompress) {
-              fileDataUrl = await compressImageFile(file, maxDim, quality);
-            } else {
-              fileDataUrl = await readFileAsDataUrl(file);
-            }
+  if (totalFiles === 0 && totalLinks === 0 && !userText) {
+    showToast('กรุณาอัปโหลดไฟล์ แนบลิงก์ หรือพิมพ์รายละเอียดงานอย่างน้อย 1 อย่าง', 'error');
+    return;
+  }
 
-            if (!fileDataUrl) {
-              throw new Error(`ไม่สามารถอ่านไฟล์ "${file.name}" ได้ กรุณาลองเลือกไฟล์ใหม่อีกครั้ง`);
-            }
+  let fileRecords = [];
+  const linkRecords = currentSelectedLinks.map(l => ({
+    kind: 'link',
+    name: l.name || detectLinkPlatformLabel(l.url),
+    url: l.url,
+    ext: 'url',
+    type: 'text/uri-list',
+    size: 0
+  }));
 
-            const finalExt = (shouldCompress && fileDataUrl.startsWith('data:image/jpeg'))
-              ? 'jpg'
-              : (file.name.split('.').pop() || '').toLowerCase();
-            const finalType = (shouldCompress && fileDataUrl.startsWith('data:image/jpeg'))
-              ? 'image/jpeg'
-              : (file.type || 'application/octet-stream');
-
-            records.push({
-              name: file.name,
-              size: Math.round((fileDataUrl.length * 3) / 4),
-              type: finalType,
-              ext: finalExt,
-              url: fileDataUrl
-            });
-          }
-          return records;
-        };
-
-        let fileRecords = await encodeSelectedFiles(1400, 0.78);
-        let candidateUrl = fileRecords.length === 1 ? fileRecords[0].url : JSON.stringify(fileRecords);
-
-        // If payload is still > 4.2MB and contains images, auto re-compress more tightly for mobile reliability
-        const hasAnyImages = currentSelectedFiles.some(isImageUploadFile);
-        if (candidateUrl.length > 4.2 * 1024 * 1024 && hasAnyImages) {
-          if (progressText) progressText.innerText = 'ไฟล์ภาพมีขนาดใหญ่ กำลังบีบอัดเพิ่มเติมเพื่อให้ส่งผ่านมือถือได้เร็วขึ้น...';
-          fileRecords = await encodeSelectedFiles(1024, 0.62);
-          candidateUrl = fileRecords.length === 1 ? fileRecords[0].url : JSON.stringify(fileRecords);
-        }
-
-        // Guard against oversized non-image files (e.g., huge 10MB+ GoodNotes PDFs)
-        if (candidateUrl.length > 8.5 * 1024 * 1024) {
-          const mb = (candidateUrl.length / (1024 * 1024)).toFixed(1);
-          throw new Error(`ขนาดไฟล์รวมใหญ่เกินไป (${mb} MB) แนะนำให้แยกส่ง หรืออัปโหลดลง Google Drive แล้วส่งผ่านแท็บ "2. แนบลิงก์"`);
-        }
-
-        if (progressBar) progressBar.style.width = '90%';
-        if (progressPct) progressPct.innerText = '90%';
-        if (progressText) progressText.innerText = 'เตรียมไฟล์เสร็จแล้ว กำลังส่งขึ้นระบบ...';
-
-        file_url = candidateUrl;
-        if (fileRecords.length === 1) {
-          const fileNote = `[ไฟล์แนบ: ${fileRecords[0].name} (${(fileRecords[0].size / 1024).toFixed(1)} KB)]`;
-          if (!content) content = `ส่งไฟล์ผลงาน ${fileNote}`;
-          else if (!content.includes(fileRecords[0].name)) content = `${content}\n${fileNote}`;
-        } else {
-          const fileNotes = fileRecords.map((f, i) => `${i + 1}) ${f.name} (${(f.size / 1024).toFixed(1)} KB)`).join('\n');
-          const summaryNote = `[ไฟล์แนบทั้งหมด ${fileRecords.length} ไฟล์]:\n${fileNotes}`;
-          if (!content) content = summaryNote;
-          else content = `${content}\n\n${summaryNote}`;
-        }
-
-      } catch (uploadErr) {
-        console.error('File process error:', uploadErr);
-        showToast(uploadErr.message || 'เกิดข้อผิดพลาดในการเตรียมไฟล์ กรุณาลองใหม่อีกครั้ง', 'error', 6500);
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> ยืนยันการส่งงาน';
-        }
-        if (progressWrap) progressWrap.style.display = 'none';
-        return;
+  // 1. Encode all selected files (preserving existing files directly + compressing/encoding new files)
+  if (totalFiles > 0) {
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> กำลังเตรียมไฟล์...';
       }
-    }
-  } else {
-    // Mode Link
-    const urlInput = document.getElementById('submit-file-url');
-    file_url = urlInput ? urlInput.value.trim() : '';
-    if (!file_url && !content) {
-      showToast('กรุณากรอกลิงก์ผลงาน หรือพิมพ์คำอธิบายงาน', 'error');
+      if (progressWrap) progressWrap.style.display = 'block';
+
+      const encodeSelectedFiles = async (maxDim, quality) => {
+        const records = [];
+        for (let i = 0; i < totalFiles; i++) {
+          const item = currentSelectedFiles[i];
+          const pct = Math.round(((i + 0.5) / totalFiles) * 80);
+          if (progressBar) progressBar.style.width = pct + '%';
+          if (progressPct) progressPct.innerText = pct + '%';
+
+          // Existing already-encoded file -> preserve directly!
+          if (item && item.isExisting && typeof item.url === 'string' && item.url) {
+            if (progressText) {
+              progressText.innerText = `คงไฟล์เดิม (${i + 1}/${totalFiles}): ${item.name}`;
+            }
+            records.push({
+              kind: 'file',
+              name: item.name,
+              size: Number(item.size) || Math.round((item.url.length * 3) / 4),
+              type: item.type || 'application/octet-stream',
+              ext: (item.ext || (item.name.split('.').pop() || 'bin')).toLowerCase(),
+              url: item.url
+            });
+            continue;
+          }
+
+          const isImg = isImageUploadFile(item);
+          if (progressText) {
+            progressText.innerText = isImg
+              ? `กำลังย่อขนาดรูปภาพ (${i + 1}/${totalFiles}): ${item.name}`
+              : `กำลังเตรียมไฟล์ (${i + 1}/${totalFiles}): ${item.name}`;
+          }
+
+          let fileDataUrl = '';
+          const shouldCompress = isImg && (item.size > 300 * 1024 || totalFiles > 1 || maxDim < 1400);
+          if (shouldCompress) {
+            fileDataUrl = await compressImageFile(item, maxDim, quality);
+          } else {
+            fileDataUrl = await readFileAsDataUrl(item);
+          }
+
+          if (!fileDataUrl) {
+            throw new Error(`ไม่สามารถอ่านไฟล์ "${item.name}" ได้ กรุณาลองเลือกไฟล์ใหม่อีกครั้ง`);
+          }
+
+          const finalExt = (shouldCompress && fileDataUrl.startsWith('data:image/jpeg'))
+            ? 'jpg'
+            : (item.name.split('.').pop() || 'bin').toLowerCase();
+          const finalType = (shouldCompress && fileDataUrl.startsWith('data:image/jpeg'))
+            ? 'image/jpeg'
+            : (item.type || 'application/octet-stream');
+
+          records.push({
+            kind: 'file',
+            name: item.name,
+            size: Math.round((fileDataUrl.length * 3) / 4),
+            type: finalType,
+            ext: finalExt,
+            url: fileDataUrl
+          });
+        }
+        return records;
+      };
+
+      fileRecords = await encodeSelectedFiles(1400, 0.78);
+      let candidateSerialized = serializeSubmissionAttachments(fileRecords, linkRecords) || '';
+
+      // If payload is > 4.2MB and has new images, re-compress new images more tightly for mobile reliability
+      const hasNewImages = currentSelectedFiles.some(f => !f.isExisting && isImageUploadFile(f));
+      if (candidateSerialized.length > 4.2 * 1024 * 1024 && hasNewImages) {
+        if (progressText) progressText.innerText = 'ไฟล์ภาพมีขนาดใหญ่ กำลังบีบอัดเพิ่มเติมเพื่อให้ส่งผ่านมือถือได้เร็วขึ้น...';
+        fileRecords = await encodeSelectedFiles(1024, 0.62);
+        candidateSerialized = serializeSubmissionAttachments(fileRecords, linkRecords) || '';
+      }
+
+      // Guard against oversized payloads (e.g. huge PDFs)
+      if (candidateSerialized.length > 8.5 * 1024 * 1024) {
+        const mb = (candidateSerialized.length / (1024 * 1024)).toFixed(1);
+        throw new Error(`ขนาดไฟล์รวมใหญ่เกินไป (${mb} MB) แนะนำให้ลบไฟล์ขนาดใหญ่บางไฟล์ หรืออัปโหลดลง Google Drive แล้วส่งผ่านแท็บ "2. แนบลิงก์"`);
+      }
+
+      if (progressBar) progressBar.style.width = '90%';
+      if (progressPct) progressPct.innerText = '90%';
+      if (progressText) progressText.innerText = 'เตรียมไฟล์เสร็จแล้ว กำลังส่งขึ้นระบบ...';
+
+    } catch (uploadErr) {
+      console.error('File process error:', uploadErr);
+      showToast(uploadErr.message || 'เกิดข้อผิดพลาดในการเตรียมไฟล์ กรุณาลองใหม่อีกครั้ง', 'error', 6500);
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = restoreBtnHtml;
+      }
+      if (progressWrap) progressWrap.style.display = 'none';
       return;
     }
   }
+
+  const file_url = serializeSubmissionAttachments(fileRecords, linkRecords);
+  const finalContent = buildSubmissionContent(userText, fileRecords, linkRecords);
 
   // 2. Build Submission Record
   try {
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> กำลังส่งงานเข้าระบบ...';
+      submitBtn.innerHTML = isEditMode
+        ? '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> กำลังบันทึกการแก้ไข...'
+        : '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> กำลังส่งงานเข้าระบบ...';
     }
-    if (progressWrap && currentSelectedFiles.length > 0) {
+    if (progressWrap && totalFiles > 0) {
       progressWrap.style.display = 'block';
       if (progressBar) progressBar.style.width = '95%';
       if (progressPct) progressPct.innerText = '95%';
@@ -2014,7 +2928,9 @@ async function doSubmitAssignment() {
     if (classRoom && studentName.includes(`(${classRoom})`)) {
       studentName = studentName.replace(`(${classRoom})`, '').trim();
     }
-    const subId = `sub-${studentId}-${assignment_id}`;
+    const subId = (currentEditingSubmission && currentEditingSubmission.id)
+      ? currentEditingSubmission.id
+      : `sub-${studentId}-${assignment_id}`;
 
     const submissionRecord = {
       id: subId,
@@ -2022,14 +2938,21 @@ async function doSubmitAssignment() {
       student_id: String(studentId),
       student_name: studentName,
       class_room: classRoom,
-      content: content || 'ส่งงานผ่านระบบออนไลน์',
+      content: finalContent,
       file_url: file_url || null,
       status: 'submitted',
       submitted_at: new Date().toISOString()
     };
 
-    // 3. Direct Upsert to Supabase Cloud REST API (return=minimal + timeout + auto-retry)
-    const sbResult = await postSubmissionToSupabase(submissionRecord, progressText);
+    // 3. Direct Save/Update to Supabase Cloud REST API
+    const sbResult = await postSubmissionToSupabase(submissionRecord, progressText, isEditMode);
+    if (sbResult.message === 'ALREADY_GRADED') {
+      closeModal('modal-submit-assignment');
+      showToast(`ครูได้ตรวจและให้คะแนนงานนี้แล้ว (${sbResult.gradedScore ?? ''} คะแนน) จึงไม่สามารถแก้ไขได้`, 'warning');
+      if (typeof loadAssignmentsData === 'function') loadAssignmentsData();
+      return;
+    }
+
     let savedToServer = sbResult.ok;
 
     // 4. Also call local server endpoint if running on localhost/http
@@ -2047,6 +2970,8 @@ async function doSubmitAssignment() {
     if (!savedToServer) {
       if (sbResult.status === 413) {
         throw new Error('ขนาดไฟล์ใหญ่เกินไป กรุณาลดขนาดไฟล์หรือส่งเป็นลิงก์ Google Drive ในแท็บ "2. แนบลิงก์"');
+      } else if (sbResult.status === 403) {
+        throw new Error('ไม่สามารถแก้ไขงานได้ (อาจได้รับการตรวจคะแนนแล้ว หรือหมดสิทธิ์เข้าถึง กรุณารีเฟรชหน้าเว็บ)');
       } else if (sbResult.message === 'TIMEOUT') {
         throw new Error('การอัปโหลดใช้เวลานานเกินไป (อินเทอร์เน็ตช้าหรือไฟล์ใหญ่) กรุณาลองกดส่งอีกครั้ง');
       } else if (!navigator.onLine) {
@@ -2058,32 +2983,45 @@ async function doSubmitAssignment() {
 
     if (progressBar) progressBar.style.width = '100%';
     if (progressPct) progressPct.innerText = '100%';
-    if (progressText) progressText.innerText = 'ส่งงานสำเร็จ!';
+    if (progressText) progressText.innerText = isEditMode ? 'บันทึกการแก้ไขเรียบร้อย!' : 'ส่งงานสำเร็จ!';
 
     // 5. Persist full file in RAM cache and ONLY lightweight metadata in localStorage (prevents iOS QuotaExceededError!)
-    submissionFileCache[subId] = file_url;
+    if (file_url) {
+      submissionFileCache[subId] = file_url;
+    } else {
+      delete submissionFileCache[subId];
+    }
     safeSaveSubmissionToLocalStorage(submissionRecord);
 
     // Update global memory array
     if (Array.isArray(allSubmissionsGlobalCache)) {
       const gIdx = allSubmissionsGlobalCache.findIndex(s => s.id === subId);
+      const updatedCacheEntry = {
+        ...submissionRecord,
+        score: null,
+        has_file: Boolean(file_url)
+      };
       if (gIdx >= 0) {
-        allSubmissionsGlobalCache[gIdx] = { ...allSubmissionsGlobalCache[gIdx], ...submissionRecord, has_file: Boolean(file_url) };
+        allSubmissionsGlobalCache[gIdx] = { ...allSubmissionsGlobalCache[gIdx], ...updatedCacheEntry };
       } else {
-        allSubmissionsGlobalCache.unshift({ ...submissionRecord, has_file: Boolean(file_url) });
+        allSubmissionsGlobalCache.unshift(updatedCacheEntry);
       }
     }
 
-    // UI feedback + Centered Proof Popup Modal (so students on phone/iPad clearly see confirmation!)
-    const fileCount = currentSelectedFiles.length;
+    // UI feedback + Centered Proof Popup Modal
     const matchedAsgObj = OFFLINE_ASSIGNMENTS.find(a => a.id === assignment_id);
-    const asgDisplayTitle = matchedAsgObj ? matchedAsgObj.title : (document.getElementById('modal-asg-title')?.innerText.replace(/^ยื่นส่งงาน:\s*/, '') || assignment_id);
-    const filesSummary = currentSubmitMode === 'link'
-      ? `แนบลิงก์ (${file_url ? file_url.slice(0, 42) + (file_url.length > 42 ? '...' : '') : 'ข้อความ'})`
-      : (fileCount > 1
-          ? `แนบไฟล์ทั้งหมด ${fileCount} ไฟล์`
-          : (fileCount === 1 ? currentSelectedFiles[0].name : 'ส่งคำอธิบาย/ข้อความ'));
+    const asgDisplayTitle = matchedAsgObj
+      ? matchedAsgObj.title
+      : (document.getElementById('modal-asg-title')?.innerText.replace(/^(ยื่นส่งงาน|แก้ไขงานที่ส่งแล้ว|แก้ไขงานตามครูแจ้ง):\s*/, '') || assignment_id);
 
+    const summaryParts = [];
+    if (fileRecords.length === 1) summaryParts.push(`ไฟล์ ${fileRecords[0].name}`);
+    else if (fileRecords.length > 1) summaryParts.push(`${fileRecords.length} ไฟล์แนบ`);
+    if (linkRecords.length === 1) summaryParts.push(`1 ลิงก์ (${linkRecords[0].name})`);
+    else if (linkRecords.length > 1) summaryParts.push(`${linkRecords.length} ลิงก์ผลงาน`);
+    const filesSummary = (isEditMode ? 'บันทึกการแก้ไข: ' : '') + (summaryParts.length > 0 ? summaryParts.join(' + ') : 'ส่งคำอธิบาย/ข้อความ');
+
+    currentEditingSubmission = null;
     closeModal('modal-submit-assignment');
     showSubmitSuccessModal({
       studentName: `${studentName} (${classRoom})`,
@@ -2092,13 +3030,18 @@ async function doSubmitAssignment() {
       submittedAt: submissionRecord.submitted_at
     });
 
-    // Refresh assignments/submissions tab if active
+    // Refresh assignments, worksheets, home workspace, and teacher views
     if (activeTab === 'assignments') {
       loadAssignmentsData();
-      loadSubmissionsData();
     }
-    if (currentUser && currentUser.role === 'teacher') {
-      loadTeacherSubmissions();
+    if (activeTab === 'worksheets' && typeof loadWorksheetsData === 'function') {
+      loadWorksheetsData();
+    }
+    if (typeof renderHomeRoleWorkspace === 'function') {
+      renderHomeRoleWorkspace();
+    }
+    if (currentUser && currentUser.role === 'teacher' && typeof renderTeacherPendingSubmissions === 'function') {
+      renderTeacherPendingSubmissions();
     }
 
   } catch (err) {
@@ -2107,7 +3050,7 @@ async function doSubmitAssignment() {
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> ยืนยันการส่งงาน';
+      submitBtn.innerHTML = restoreBtnHtml;
     }
     if (progressWrap) progressWrap.style.display = 'none';
   }
@@ -2167,25 +3110,7 @@ function openGradeModal(subId, studentName, currentScore) {
     if (asgEl) asgEl.innerText = sub.assignment_title || sub.assignment_id || 'ใบงาน';
     if (contentEl) contentEl.innerText = sub.content || '(ไม่มีข้อความเพิ่มเติม)';
     if (fileContainer) {
-      const fileInfo = analyzeSubmissionFile(sub?.file_url, sub?.content);
-      if (sub.file_url && sub.file_url.startsWith('http')) {
-        fileContainer.innerHTML = `
-          <a href="${escapeHtml(sub.file_url)}" target="_blank" rel="noopener noreferrer" class="btn" style="background: #107548; color: white; font-size: 0.8rem; padding: 7px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px;">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดดูไฟล์งานใน ${fileInfo.label} ↗
-          </a>
-        `;
-      } else {
-        fileContainer.innerHTML = `
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" onclick="previewSubmissionWork('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.assignment_id)}')" class="btn" style="background: #10b981; color: white; font-size: 0.8rem; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; border: none; cursor: pointer;">
-              <i class="fa-solid fa-eye"></i> ${fileInfo.isMultiple ? `เปิดดูผลงาน (${fileInfo.filesCount} ไฟล์)` : `เปิดดูผลงาน (${fileInfo.ext.toUpperCase()})`}
-            </button>
-            <button type="button" onclick="downloadSubmissionFileById('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.class_room)}', '${escapeHtml(sub.assignment_id)}')" class="btn btn-outline" style="font-size: 0.8rem; padding: 7px 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; cursor: pointer;">
-              <i class="fa-solid fa-download"></i> โหลด .${fileInfo.ext}
-            </button>
-          </div>
-        `;
-      }
+      fileContainer.innerHTML = renderSubmissionAttachmentsHtml(sub, 'grade');
     }
   }
 
@@ -2419,6 +3344,16 @@ if (typeof window !== 'undefined') {
   window.openOrDownloadSubmissionFile = openOrDownloadSubmissionFile;
   window.doSubmitAssignment = doSubmitAssignment;
   window.isMySubmission = isMySubmission;
+  window.isSubmissionEditableByStudent = isSubmissionEditableByStudent;
+  window.addSubmissionLink = addSubmissionLink;
+  window.removeSubmissionLink = removeSubmissionLink;
+  window.clearSelectedLinks = clearSelectedLinks;
+  window.renderSubmissionAttachmentsHtml = renderSubmissionAttachmentsHtml;
+  window.analyzeSubmissionFile = analyzeSubmissionFile;
+  window.extractAttachmentsFromSubmission = extractAttachmentsFromSubmission;
+  window.serializeSubmissionAttachments = serializeSubmissionAttachments;
+  window.stripAutoAttachmentSummary = stripAutoAttachmentSummary;
+  window.buildSubmissionContent = buildSubmissionContent;
   window.setViewerZoomPercent = setViewerZoomPercent;
   window.adjustViewerZoom = adjustViewerZoom;
   window.resetViewerZoom = resetViewerZoom;

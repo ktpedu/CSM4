@@ -787,12 +787,29 @@ async function loadWorksheetsData(filterUnit = currentWorksheetSubFilter) {
       return;
     }
 
+    const cachedSubs = (currentUser && currentUser.role === 'student' && typeof fetchAllSubmissions === 'function')
+      ? ((Array.isArray(allSubmissionsGlobalCache) && allSubmissionsGlobalCache.length > 0) ? allSubmissionsGlobalCache : await fetchAllSubmissions())
+      : [];
+
     container.innerHTML = filtered.map(ws => {
       const isFlow = ws.id && ws.id.startsWith('ws-flow-');
       const isPractical = ws.category === 'practical' || ws.unit_id === 'practical' || isFlow;
       const isUnit2 = ws.unit_id === 'mod-2' || ws.unit.includes('2');
       const badgeClass = isPractical ? 'flow' : (isUnit2 ? 'unit-2' : 'unit-1');
       const asgId = ws.asg_id || (ws.id === 'ws-1-1' ? 'asg-1' : ws.id === 'ws-1-2' ? 'asg-2' : ws.id === 'ws-1-3' ? 'asg-3' : ws.id === 'ws-2-1' ? 'asg-4' : ws.id === 'ws-2-2' ? 'asg-5' : ws.id === 'ws-2-3' ? 'asg-6' : ws.id === 'ws-flow-1' ? 'asg-flow-1' : ws.id === 'ws-flow-2' ? 'asg-flow-2' : ws.id === 'ws-flow-3' ? 'asg-flow-3' : ws.id === 'ws-1-7' ? 'asg-1-7' : 'asg-1');
+      const mySub = (currentUser && currentUser.role === 'student' && typeof isMySubmission === 'function')
+        ? cachedSubs.find(s => s.assignment_id === asgId && isMySubmission(s, currentUser))
+        : null;
+      const isGradedSub = mySub && typeof isSubmissionEditableByStudent === 'function' && !isSubmissionEditableByStudent(mySub);
+      const isEditableSub = mySub && !isGradedSub;
+      const submitBtnIcon = isGradedSub ? 'fa-eye' : isEditableSub ? 'fa-pen-to-square' : 'fa-cloud-arrow-up';
+      const submitBtnTitle = isGradedSub
+        ? `ตรวจแล้ว (${mySub.score}/${ws.points} คะแนน) - คลิกดูผลงาน`
+        : isEditableSub
+          ? 'แก้ไขงานที่ส่งแล้ว / เพิ่มไฟล์-ลิงก์'
+          : 'ส่งงาน';
+      const submitBtnClass = isGradedSub ? 'btn btn-outline' : isEditableSub ? 'btn btn-emerald' : 'btn btn-amber';
+      const safeWsTitle = escapeHtml(stripDifficultyTags(ws.title).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
 
       return `
         <div class="ws-card ${isPractical ? 'practical' : (isUnit2 ? 'unit-2' : '')}">
@@ -834,8 +851,8 @@ async function loadWorksheetsData(filterUnit = currentWorksheetSubFilter) {
                 <a href="worksheets/${isFlow ? 'all_flowchart_worksheets_m4.pdf' : `${escapeHtml(ws.id)}.pdf`}" target="_blank" download="${escapeHtml(ws.code)}_ม4.pdf" class="btn btn-outline" style="padding: 8px 8px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; justify-content: center; text-decoration: none; display: inline-flex; align-items: center; border-color: #cbd5e1; color: #1e293b; white-space: nowrap;">
                   <i class="fa-solid fa-file-arrow-down mr-1 text-emerald-700"></i> PDF/iPad
                 </a>
-                <button onclick="openSubmitModal('${asgId}', '${escapeHtml(stripDifficultyTags(ws.title))}')" class="btn btn-amber" style="padding: 8px 12px; font-size: 0.82rem; font-weight: 700; border-radius: 8px; justify-content: center;" title="ส่งงาน">
-                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                <button onclick="openSubmitModal('${asgId}', '${safeWsTitle}')" class="${submitBtnClass}" style="padding: 8px 12px; font-size: 0.82rem; font-weight: 700; border-radius: 8px; justify-content: center;" title="${escapeHtml(submitBtnTitle)}">
+                  <i class="fa-solid ${submitBtnIcon}"></i>
                 </button>
               </div>
             </div>
@@ -873,6 +890,28 @@ function openWorksheetDetail(wsId) {
     toggleBtn.style.display = isTeacherOrAdmin ? 'inline-flex' : 'none';
     toggleBtn.innerHTML = '<i class="fa-solid fa-key mr-1"></i> แสดงแนวคำตอบครู (เฉพาะครู/แอดมิน)';
     toggleBtn.style.background = 'transparent';
+  }
+
+  const wsSubmitBtn = document.getElementById('btn-modal-ws-submit');
+  if (wsSubmitBtn) {
+    if (isTeacherOrAdmin) {
+      wsSubmitBtn.style.display = 'none';
+    } else {
+      wsSubmitBtn.style.display = 'inline-flex';
+      const mappedAsgId = ws.asg_id || (ws.id === 'ws-1-1' ? 'asg-1' : ws.id === 'ws-1-2' ? 'asg-2' : ws.id === 'ws-1-3' ? 'asg-3' : ws.id === 'ws-2-1' ? 'asg-4' : ws.id === 'ws-2-2' ? 'asg-5' : ws.id === 'ws-2-3' ? 'asg-6' : ws.id === 'ws-flow-1' ? 'asg-flow-1' : ws.id === 'ws-flow-2' ? 'asg-flow-2' : ws.id === 'ws-flow-3' ? 'asg-flow-3' : ws.id === 'ws-1-7' ? 'asg-1-7' : 'asg-1');
+      const existingSub = (currentUser && currentUser.role === 'student' && Array.isArray(allSubmissionsGlobalCache) && typeof isMySubmission === 'function')
+        ? allSubmissionsGlobalCache.find(s => s.assignment_id === mappedAsgId && isMySubmission(s, currentUser))
+        : null;
+      if (existingSub && typeof isSubmissionEditableByStudent === 'function' && !isSubmissionEditableByStudent(existingSub)) {
+        wsSubmitBtn.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> ดูผลงานที่ส่ง (ตรวจแล้ว ${existingSub.score}/${ws.points || 10})`;
+      } else if (existingSub && (existingSub.status === 'returned' || existingSub.status === 'revision_requested')) {
+        wsSubmitBtn.innerHTML = '<i class="fa-solid fa-rotate-left mr-1"></i> แก้ไขและส่งงานใหม่';
+      } else if (existingSub) {
+        wsSubmitBtn.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1"></i> แก้ไขงาน / เพิ่มไฟล์-ลิงก์';
+      } else {
+        wsSubmitBtn.innerHTML = '<i class="fa-solid fa-upload mr-1"></i> ส่งงานนี้ออนไลน์';
+      }
+    }
   }
 
   const badgeEl = document.getElementById('modal-ws-badge');

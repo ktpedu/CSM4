@@ -315,30 +315,11 @@ function renderTeacherPendingSubmissions() {
     const isGraded = sub.status === 'graded';
     const isReturned = sub.status === 'returned' || sub.status === 'revision_requested';
     const scoreVal = (sub.score !== undefined && sub.score !== null) ? sub.score : 10;
-    const fileInfo = analyzeSubmissionFile(sub.file_url, sub.content);
     const isPractical = isPracticalSubmission(sub);
 
-    let fileBtnHtml = '';
-    if (sub.file_url && sub.file_url.startsWith('http')) {
-      fileBtnHtml = `
-        <a href="${escapeHtml(sub.file_url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.78rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: #1d4ed8; padding: 6px 12px; border-radius: 8px; border: 1px solid #bfdbfe; transition: all 0.2s;">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดลิงก์ ${fileInfo.label} ↗
-        </a>
-      `;
-    } else {
-      fileBtnHtml = `
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-          <button type="button" onclick="previewSubmissionWork('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.assignment_id)}')" style="font-size: 0.78rem; font-weight: 700; background: #ecfdf5; color: #047857; padding: 6px 12px; border-radius: 8px; border: 1px solid #a7f3d0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
-            <i class="fa-solid fa-eye" style="color: #059669;"></i>
-            <span>${fileInfo.isMultiple ? `เปิดดูผลงาน (${fileInfo.filesCount} ไฟล์)` : `เปิดดูผลงาน (${fileInfo.ext.toUpperCase()})`}</span>
-          </button>
-          <button type="button" onclick="downloadSubmissionFileById('${escapeHtml(sub.id)}', '${escapeHtml(sub.student_name)}', '${escapeHtml(sub.class_room)}', '${escapeHtml(sub.assignment_id)}')" style="font-size: 0.76rem; font-weight: 600; background: #f8fafc; color: #475569; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;" title="ดาวน์โหลดเก็บลงเครื่อง">
-            <i class="fa-solid fa-download" style="color: #64748b;"></i>
-            <span>${fileInfo.isMultiple ? 'โหลดทั้งหมด (.zip)' : `โหลด .${fileInfo.ext}`}</span>
-          </button>
-        </div>
-      `;
-    }
+    const fileBtnHtml = (typeof renderSubmissionAttachmentsHtml === 'function')
+      ? renderSubmissionAttachmentsHtml(sub, 'teacher')
+      : '';
 
     let statusBadgeHtml = '';
     if (isGraded) {
