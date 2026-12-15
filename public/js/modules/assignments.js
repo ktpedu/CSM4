@@ -120,11 +120,11 @@ function filterAssignmentsCategory(category) {
       }
     }
   });
-  loadAssignmentsData();
+  loadAssignmentsData(true);
 }
 
 function loadSubmissionsData() {
-  return loadAssignmentsData();
+  return loadAssignmentsData(false);
 }
 
 // Helper to check if a submission belongs strictly to the currently logged in student
@@ -314,10 +314,30 @@ function extractAttachmentsFromSubmission(fileUrl, contentText) {
       });
     }
 
-    // Single link tag
-    const singleLinkMatch = txt.match(/\[ลิงก์แนบ:\s*(?:([^\]|]+?)\s*\|\s*)?(https?:\/\/[^\s\]]+)\]/i);
-    if (singleLinkMatch) {
-      addFound(singleLinkMatch[2], singleLinkMatch[1]);
+    // Single or pipe-separated link tag(s): e.g. [ลิงก์แนบ: Label | https://...] OR [ลิงก์แนบ: https://url1 | https://url2]
+    const singleLinkTagMatches = txt.match(/\[ลิงก์แนบ:[^\]]+\]/gi);
+    if (singleLinkTagMatches) {
+      singleLinkTagMatches.forEach(tag => {
+        const inner = tag.replace(/^\[ลิงก์แนบ:\s*/i, '').replace(/\]$/, '').trim();
+        if (!inner) return;
+        const segments = inner.split(/\s*\|\s*/).map(s => s.trim()).filter(Boolean);
+        let pendingLabel = '';
+        segments.forEach(seg => {
+          if (/^https?:\/\//i.test(seg)) {
+            addFound(seg, pendingLabel);
+            pendingLabel = '';
+          } else {
+            const urlInSeg = seg.match(/(https?:\/\/\S+)/i);
+            if (urlInSeg) {
+              const beforeUrl = seg.slice(0, urlInSeg.index).replace(/[:\-–—]\s*$/, '').trim();
+              addFound(urlInSeg[1], beforeUrl || pendingLabel);
+              pendingLabel = '';
+            } else {
+              pendingLabel = seg;
+            }
+          }
+        });
+      });
     }
     return found;
   };
@@ -363,9 +383,32 @@ function extractAttachmentsFromSubmission(fileUrl, contentText) {
     }
 
     if (/^https?:\/\//i.test(trimmed)) {
+      // Support legacy pipe/newline-separated multiple HTTP links in file_url
+      const rawUrlParts = trimmed.split(/\s*(?:\||\n)+\s*/).map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+      if (rawUrlParts.length > 1) {
+        const seenUrls = new Set();
+        rawUrlParts.forEach(u => {
+          const norm = normalizeSubmissionUrl(u);
+          if (!norm || seenUrls.has(norm)) return;
+          seenUrls.add(norm);
+          links.push({
+            kind: 'link',
+            name: detectLinkPlatformLabel(norm),
+            url: norm,
+            ext: 'url',
+            type: 'text/uri-list',
+            size: 0,
+            isExisting: true
+          });
+        });
+        return { files, links, hasUnloadedFiles: false };
+      }
+
       let customName = detectLinkPlatformLabel(trimmed);
       const singleLinkTag = contentStr.match(/\[ลิงก์แนบ:\s*([^\]|]+?)\s*\|\s*https?:\/\//i);
-      if (singleLinkTag && singleLinkTag[1]) customName = singleLinkTag[1].trim();
+      if (singleLinkTag && singleLinkTag[1] && !/^https?:\/\//i.test(singleLinkTag[1].trim())) {
+        customName = singleLinkTag[1].trim();
+      }
       links.push({
         kind: 'link',
         name: customName,
@@ -374,6 +417,13 @@ function extractAttachmentsFromSubmission(fileUrl, contentText) {
         type: 'text/uri-list',
         size: 0,
         isExisting: true
+      });
+      // Also include any extra legacy links mentioned in [ลิงก์แนบ: url1 | url2] if present
+      const extraFromContent = parseLinksFromContent(contentStr);
+      extraFromContent.forEach(el => {
+        if (!links.some(existing => existing.url.toLowerCase() === el.url.toLowerCase())) {
+          links.push(el);
+        }
       });
       return { files, links, hasUnloadedFiles: false };
     }
@@ -1297,7 +1347,7 @@ function renderMultiFileViewer(areaEl, files, sub, asgId, btnDownload, btnNewTab
       </div>
 
       <!-- Active File Viewer Area -->
-      <div id="multi-file-active-content" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 440px;">
+      <div id="multi-file-active-content" style="flex: 1; display: flex; align-items: flex-start; justify-content: center; min-height: 200px; padding-top: 6px;">
       </div>
     </div>
   `;
@@ -1420,9 +1470,10 @@ async function previewSubmissionWork(subId, studentName, asgId) {
   if (asgEl) asgEl.innerText = sub?.assignment_title || asgId || 'ใบงาน';
 
   if (noteEl) {
-    if (sub?.content && sub.content.trim()) {
+    const cleanNote = stripAutoAttachmentSummary(sub?.content || '');
+    if (cleanNote) {
       noteEl.style.display = 'block';
-      noteEl.innerHTML = `<strong>ข้อความจากนักเรียน:</strong> ${escapeHtml(sub.content)}`;
+      noteEl.innerHTML = `<strong>ข้อความจากนักเรียน:</strong> ${escapeHtml(cleanNote)}`;
     } else {
       noteEl.style.display = 'none';
     }
@@ -1743,17 +1794,19 @@ function openOrDownloadSubmissionFile(subId, studentName, asgId) {
   previewSubmissionWork(subId, studentName, asgId);
 }
 
-async function loadAssignmentsData() {
+async function loadAssignmentsData(useCachedOnly = false) {
   try {
     let assignments = OFFLINE_ASSIGNMENTS;
-    if (!isStaticOrServerlessHost()) {
+    if (!useCachedOnly && !isStaticOrServerlessHost()) {
       try {
         const fetched = await apiFetch('/assignments');
         if (Array.isArray(fetched) && fetched.length > 0) assignments = fetched;
       } catch (e) {}
     }
 
-    const submissions = await fetchAllSubmissions();
+    const submissions = (useCachedOnly && Array.isArray(allSubmissionsGlobalCache) && allSubmissionsGlobalCache.length > 0)
+      ? allSubmissionsGlobalCache
+      : await fetchAllSubmissions();
 
     // 1. Render Left Column: Assignments list
     const asgContainer = document.getElementById('assignments-list');
